@@ -23,7 +23,12 @@ class SymptomTest {
         assertEquals(Symptom.profile(Condition.FLU),Symptom.active(Condition.FLU,1220,95));
         assertTrue(Symptom.RING.privateSound());
         assertFalse(Symptom.SNEEZE.privateSound());
-        assertTrue(Symptom.pauseSeconds(Condition.Phase.PEAK,7)<Symptom.pauseSeconds(Condition.Phase.RECOVERY,0));
+    }
+
+    @Test void intervalsIncludeEverySecondFromThirtyThroughOneHundredTwenty() {
+        for (int i=0; i<=90; i++) assertEquals(30+i, Symptom.pauseSeconds(i));
+        assertThrows(IllegalArgumentException.class, () -> Symptom.pauseSeconds(-1));
+        assertThrows(IllegalArgumentException.class, () -> Symptom.pauseSeconds(91));
     }
 
     @Test void resourcesAndSubtitles() throws Exception {

@@ -104,9 +104,9 @@ Cada caso tiene una combinación de dos o tres señales. El primer sonido aparec
 
 Las señales físicas se escuchan hasta a 12 bloques. Solo el jugador afectado oye sus latidos, el zumbido, la presión de oído y el eco de Sculk. Activa los subtítulos de Minecraft para identificar los sonidos. El volumen individual depende de la categoría de jugadores.
 
-En la gastroenteritis se empieza con el ruido de estómago. Después se elige entre ruido de estómago, jadeo y arcada sin repetir el último tipo. Cada arcada usa al azar una de dos grabaciones humanas con el mismo peso. El intervalo se calcula al sonar cada síntoma y se conserva aunque cambie la fase.
+En la gastroenteritis se sortea desde el principio entre ruido de estómago, jadeo y arcada sin repetir el último tipo. Cada arcada usa al azar una de dos grabaciones humanas con el mismo peso. El intervalo se calcula al sonar cada síntoma y se conserva aunque cambie la fase.
 
-Las pausas duran entre 13 y 20 segundos al inicio, entre 9 y 16 en fase aguda y entre 20 y 27 en recuperación. Si aparece neumonía secundaria, los siguientes sonidos pasan al perfil respiratorio.
+Cada pausa entre sonidos se sortea entre 30 y 120 segundos de juego inclusive, con la misma probabilidad para cada segundo en todas las fases. Una prueba completa con síntomas continuos tendrá entre 2 y 5 sonidos. Si aparece neumonía secundaria, los siguientes sonidos pasan al perfil respiratorio.
 
 [Créditos de las grabaciones y licencias](src/main/resources/VITALIS-SOUNDS.txt)
 

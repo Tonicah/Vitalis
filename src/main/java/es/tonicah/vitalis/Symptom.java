@@ -46,11 +46,11 @@ enum Symptom {
         return profile(c.complication(roll) && remaining <= 1200 ? Condition.PNEUMONIA : c);
     }
 
-    static int pauseSeconds(Condition.Phase phase, int jitter) {
-        return jitter + switch (phase) {
-            case EARLY -> 13;
-            case PEAK -> 9;
-            case RECOVERY -> 20;
-        };
+    static final int MIN_PAUSE = 30;
+    static final int MAX_PAUSE = 120;
+
+    static int pauseSeconds(int offset) {
+        if (offset < 0 || offset > MAX_PAUSE - MIN_PAUSE) throw new IllegalArgumentException("Invalid pause offset");
+        return MIN_PAUSE + offset;
     }
 }

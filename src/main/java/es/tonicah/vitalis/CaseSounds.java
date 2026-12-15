@@ -32,14 +32,14 @@ final class CaseSounds {
         boolean complication = remaining <= 1200 && c.complication(roll);
         if (state.contains("nextSound") && remaining > state.getInt("nextSound")) return;
 
-        int next = 0;
+        int next = c == Condition.GASTROENTERITIS && !state.contains("lastSound") ? p.getRandom().nextInt(choices.size()) : 0;
         if (state.contains("lastSound") && state.getBoolean("lungSounds") == complication) {
             int previous = state.getInt("lastSound");
             next = (previous + 1 + p.getRandom().nextInt(choices.size() - 1)) % choices.size();
         }
         var cue = choices.get(next);
         var phase = Condition.phase(remaining);
-        int pause = Symptom.pauseSeconds(phase, p.getRandom().nextInt(8));
+        int pause = Symptom.pauseSeconds(p.getRandom().nextInt(Symptom.MAX_PAUSE - Symptom.MIN_PAUSE + 1));
         state.putInt("nextSound", remaining - pause * 20);
         state.putInt("lastSound", next);
         state.putBoolean("lungSounds", complication);
