@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "vitalis:mob_effect/sinusitis"
+    "layer0": "vitalis:item/case_sinusitis"
   }
 }

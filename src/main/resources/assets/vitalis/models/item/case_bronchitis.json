@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "vitalis:mob_effect/bronchitis"
+    "layer0": "vitalis:item/case_bronchitis"
   }
 }
