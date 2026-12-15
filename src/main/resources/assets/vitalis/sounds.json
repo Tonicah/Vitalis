@@ -168,5 +168,18 @@
         "pitch": 1.0
       }
     ]
+  },
+  "retch": {
+    "subtitle": "subtitles.vitalis.retch",
+    "sounds": [
+      {
+        "name": "vitalis:retch1",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:retch2",
+        "weight": 1
+      }
+    ]
   }
 }

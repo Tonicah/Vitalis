@@ -45,4 +45,18 @@ class SymptomTest {
             }
         }
     }
+
+    @Test void retchingUsesBothSelectedRecordings() throws Exception {
+        var cues = Symptom.profile(Condition.GASTROENTERITIS);
+        assertEquals(List.of(Symptom.STOMACH, Symptom.GASP, Symptom.RETCH), cues);
+        assertFalse(Symptom.RETCH.privateSound());
+        var json = Files.readString(Path.of("src/main/resources/assets/vitalis/sounds.json"));
+        var clips = JsonParser.parseString(json).getAsJsonObject().getAsJsonObject("retch").getAsJsonArray("sounds");
+        assertEquals(2, clips.size());
+        for (int i=0; i<2; i++) {
+            var clip = clips.get(i).getAsJsonObject();
+            assertEquals("vitalis:retch"+(i+1), clip.get("name").getAsString());
+            assertEquals(1, clip.get("weight").getAsInt());
+        }
+    }
 }

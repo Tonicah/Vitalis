@@ -4,7 +4,7 @@ import java.util.List;
 
 enum Symptom {
     SNEEZE, SNIFF, COUGH, DEEP_COUGH, BREATH, WHEEZE, GASP, SHIVER, SIGH,
-    PULSE, RING, MUFFLE, STOMACH, SCRATCH, RUB, JOINT, CRYSTAL, ECHO;
+    PULSE, RING, MUFFLE, STOMACH, RETCH, SCRATCH, RUB, JOINT, CRYSTAL, ECHO;
 
     boolean privateSound() {
         return this == PULSE || this == RING || this == MUFFLE || this == ECHO;
@@ -25,7 +25,7 @@ enum Symptom {
             case CONJUNCTIVITIS -> List.of(RUB, SNIFF);
             case MIGRAINE -> List.of(PULSE, SIGH);
             case MENIERE -> List.of(RING, MUFFLE, SIGH);
-            case GASTROENTERITIS -> List.of(STOMACH, GASP);
+            case GASTROENTERITIS -> List.of(STOMACH, GASP, RETCH);
             case APPENDICITIS -> List.of(GASP, SIGH, PULSE);
             case STONES -> List.of(GASP, BREATH);
             case ANEMIA -> List.of(SIGH, PULSE, BREATH);

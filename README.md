@@ -1,7 +1,7 @@
 ![Vitalis · Medicina y exploración en Minecraft 1.21.1](docs/Vitalis.png)
 
 <p align="center">
-  <strong>Vitalis 0.4.2</strong> · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21<br>
+  <strong>Vitalis 0.4.3</strong> · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21<br>
   <a href="#primeros-pasos">Primeros pasos</a> · <a href="#los-26-frascos">Guía de frascos</a> · <a href="#microscopio">Microscopio</a> · <a href="#servidor">Servidor</a> · <a href="#instalación">Instalación</a>
 </p>
 
@@ -104,6 +104,8 @@ Cada caso tiene una combinación de dos o tres señales. El primer sonido aparec
 
 Las señales físicas se escuchan hasta a 12 bloques. Solo el jugador afectado oye sus latidos, el zumbido, la presión de oído y el eco de Sculk. Activa los subtítulos de Minecraft para identificar los sonidos. El volumen individual depende de la categoría de jugadores.
 
+En la gastroenteritis se empieza con el ruido de estómago. Después se elige entre ruido de estómago, jadeo y arcada sin repetir el último tipo. Cada arcada usa al azar una de dos grabaciones humanas con el mismo peso. El intervalo se calcula al sonar cada síntoma y se conserva aunque cambie la fase.
+
 Las pausas duran entre 13 y 20 segundos al inicio, entre 9 y 16 en fase aguda y entre 20 y 27 en recuperación. Si aparece neumonía secundaria, los siguientes sonidos pasan al perfil respiratorio.
 
 [Créditos de las grabaciones y licencias](src/main/resources/VITALIS-SOUNDS.txt)
@@ -120,8 +122,8 @@ Edita `vitalis-server.toml` en la configuración del mundo o del servidor. Los t
 
 ## Instalación
 
-1. Abre la última [compilación correcta de Vitalis 0.4.2](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess) con una cuenta que tenga acceso al repositorio. Descarga el archivo **Vitalis** de la sección *Artifacts* y descomprime el ZIP.
-2. Con el juego cerrado, sustituye la versión anterior por `vitalis-0.4.2.jar` en la carpeta `mods`. Para multijugador, instala la misma versión en el servidor y en los clientes.
+1. Abre la última [compilación correcta de Vitalis 0.4.3](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess) con una cuenta que tenga acceso al repositorio. Descarga el archivo **Vitalis** de la sección *Artifacts* y descomprime el ZIP.
+2. Con el juego cerrado, sustituye la versión anterior por `vitalis-0.4.3.jar` en la carpeta `mods`. Para multijugador, instala la misma versión en el servidor y en los clientes.
 3. Inicia Minecraft con NeoForge y busca la pestaña **Vitalis** en creativo.
 
 Si el artefacto ha caducado, consulta las [compilaciones disponibles](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml) o compila el código con JDK 21.

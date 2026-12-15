@@ -1,7 +1,11 @@
-Vitalis 0.4.2
+Vitalis 0.4.3
 Sneeze.ogg by Neo139, CC0 1.0, trimmed and mixed with a synthesized sniff.
 https://commons.wikimedia.org/wiki/File:Sneeze.ogg
 https://creativecommons.org/publicdomain/zero/1.0/
 Man coughing.ogg by stilgar, public domain, segmented and normalized.
 https://commons.wikimedia.org/wiki/File:Man_coughing.ogg
+retch1.ogg from Gagging 1.wav by Turroe22, CC0 1.0, trimmed and normalized.
+https://freesound.org/people/Turroe22/sounds/135415/
+retch2.ogg from Gag with liquid rising by RavenWolfProds, CC0 1.0, trimmed and normalized.
+https://freesound.org/people/RavenWolfProds/sounds/544219/
 All other symptom cues synthesized for Vitalis. Files encoded as mono Ogg Vorbis.
