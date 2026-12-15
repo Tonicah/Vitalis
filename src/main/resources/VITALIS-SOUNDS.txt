@@ -1,4 +1,4 @@
-Vitalis 0.4.4
+Vitalis 0.4.5
 Freesound · CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
 Trimmed, level-adjusted excerpts encoded as mono Ogg Vorbis.
 retch1.ogg from Gagging 1.wav by Turroe22, CC0 1.0, trimmed and normalized.
@@ -29,4 +29,5 @@ joint_m1.ogg · https://freesound.org/people/pwausc1/sounds/118256/
 joint_m2.ogg · https://freesound.org/people/Joao_Janz/sounds/477639/
 joint_m5.ogg · https://freesound.org/people/kemcdonald11/sounds/325316/
 rub_n2.ogg · https://freesound.org/people/ManDaKi/sounds/843785/
-Crystal, echo, muffle and ring synthesized for Vitalis.
+ring1.ogg (soft), ring2.ogg (high) and ring3.ogg (wavering) synthesized for Vitalis.
+Crystal, echo and muffle synthesized for Vitalis.

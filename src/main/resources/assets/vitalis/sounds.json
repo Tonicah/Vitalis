@@ -125,8 +125,16 @@
     "subtitle": "subtitles.vitalis.ring",
     "sounds": [
       {
-        "name": "vitalis:ring",
-        "pitch": 1.0
+        "name": "vitalis:ring1",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:ring2",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:ring3",
+        "weight": 1
       }
     ]
   },
