@@ -1,46 +1,25 @@
-# Vitalis · 0.3.1
+# Vitalis 0.4.0
 
-Microscopio interactivo para Minecraft Java 1.21.1, NeoForge 21.1.268 y Java 21.
+Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21. Sustituye el JAR antiguo en cliente y servidor. Usa un mundo de pruebas y guarda el inventario antes de probar casos graves.
 
-Sustituye el JAR anterior en mods. El bloque conserva su identificador.
-Para obtenerlo con comandos usa `/give @s vitalis:microscope`. Colócalo y haz clic derecho con la mano vacía.
+## Pruebas manuales
 
-- Ajusta el enfoque con la rueda o el deslizador. Busca figuras con dos núcleos y pulsa sobre ellas. Las marcadas quedan doradas.
-- Usa 4× para orientarte, 10× para buscar y 40× para observar los detalles. El aumento se aplica respecto al centro del ocular.
-- Arrastra la muestra para explorarla. Centrar muestra restablece su posición. Tras localizar las tres anomalías, Nueva muestra genera otro reto.
-- Esc o X cierran la interfaz. El progreso es local y se reinicia al cerrar.
+En la pestaña Vitalis hay 26 casos individuales. Clic derecho al aire activa un caso para tu personaje y sustituye el anterior. En supervivencia combina un papel con una pluma para el catálogo. Agáchate y haz clic derecho para avanzar por la lista. Suelta la tecla de agacharse y haz clic derecho para activar. El primer caso es Fiebre del pantano.
 
-Esta versión incluye una muestra ficticia de Sculk. Quedan pendientes otras muestras, recetas y progreso compartido.
+Papel con palo da la ficha clínica. Clic derecho muestra nivel, tiempo y modificadores. Agáchate y haz clic derecho con la ficha para cancelar. Se mantienen los tres casos de papel con tierra, roca o pedernal. La leche no borra el temporizador. Solo avanza durante el juego.
 
-## Desarrollo
+## Riesgo en supervivencia
 
-Con JDK 21, ejecuta `./gradlew runClient` o `./gradlew build`. En Windows utiliza `.\\gradlew.bat`. Las pruebas de JUnit cubren el puzle y el desplazamiento del ocular. El JAR se genera en build/libs y GitHub Actions lo publica como artefacto.
+En vitalis-server.toml del servidor o del mundo, lethalCases = true permite daño directo. Ponlo en false para desactivarlo antes de iniciar las pruebas. symptomSounds y symptomParticles controlan los sonidos y las partículas que pueden percibir otros jugadores. Los tres ajustes se activan por defecto.
 
-Basado en [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle). Consulta TEMPLATE_LICENSE.txt.
+Cada prueba dura 135 segundos a 20 TPS. Inicio de 45 s, fase aguda de 60 s y recuperación de 30 s. Algunos casos alternan crisis y alivio. Los niveles I a V representan gravedad jugable. El 0 indica ausencia de síntomas. Neumonía, apendicitis, peste, malaria, gripe de 1918 y algunos casos de COVID o gripe complicada alcanzan el nivel V cuando quedan 45 s. Tras 5 s de aviso hay cinco pulsos de 6 puntos de daño mágico cada dos segundos. Creativo y espectador quedan exentos de estos pulsos. Desactivar el daño no elimina las penalizaciones ni protege de peligros del mundo.
 
-## Casos clínicos de prueba
+La gripe, la gripe de 1918 y la COVID pueden añadir neumonía secundaria. Los porcentajes y la evolución son reglas ficticias de juego. La peste reduce hasta 6 corazones de capacidad máxima. Recuperar la capacidad no rellena los corazones. La penalización de curación afecta a todas las fuentes de curación que generan LivingHealEvent.
 
-Los casos funcionan en supervivencia y creativo. Obtén los objetos en la pestaña Vitalis o con las recetas de prueba. Haz clic derecho al aire con el caso para iniciarlo sobre tu personaje. Otro caso reemplaza al anterior. Usa la ficha con clic derecho para consultar el estado, o agáchate al usarla para borrar el caso. Pasa a supervivencia para probar el minado.
+## Microscopio
 
-| Caso | Atributo reducido |
-| --- | --- |
-| Fiebre del pantano | Velocidad de movimiento |
-| Corrupción de Sculk | Velocidad de minado |
-| Cristalización del End | Velocidad de ataque |
+Clic derecho con la mano vacía, enfoca con la rueda y selecciona las tres figuras con doble núcleo. Arrastra para explorar. El puzle es independiente del diagnóstico.
 
-A 20 ticks por segundo, el inicio dura 45 s (−10 %), la fase aguda 60 s (−30 %) y la recuperación 30 s (−5 %). El tiempo solo avanza mientras juegas. Al terminar desaparece el modificador. Los casos se guardan por jugador en el servidor. Todavía no hay contagio natural ni medicamentos. El puzle del microscopio es independiente.
+## Alcance
 
-El microscopio abre al 82 % del espacio disponible. Los botones − y + ajustan el tamaño entre 62 % y 97 % durante la sesión.
-
-## Pruebas en supervivencia
-
-Combina un papel con un ingrediente en la cuadrícula del inventario, en cualquier orden.
-
-| Ingrediente | Resultado |
-| --- | --- |
-| Palo | Ficha clínica |
-| Tierra | Fiebre del pantano |
-| Roca (cobblestone) | Corrupción de Sculk |
-| Pedernal | Cristalización del End |
-
-El icono de estado muestra el tiempo total de enfermedad. La ficha consulta el modificador de Vitalis aplicado al jugador. El temporizador del caso controla el icono, que reaparece si se elimina con leche mientras el caso sigue activo. Usa la ficha agachado para terminar la prueba. Los objetos son reutilizables.
+Prototipo sin contagio automático, recetas de medicamentos ni cirugías. Las señales reutilizan sonidos y partículas del juego. No modifica la skin. Compila con ./gradlew build o gradlew.bat build en Windows.

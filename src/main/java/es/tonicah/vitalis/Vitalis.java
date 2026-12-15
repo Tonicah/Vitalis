@@ -16,17 +16,21 @@ import net.minecraft.world.phys.shapes.*;
 import net.minecraft.world.level.BlockGetter;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod("vitalis")
 public class Vitalis {
-    public Vitalis(IEventBus bus) {
+    public Vitalis(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, ClinicalItem.CONFIG);
         CaseEffect.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());
         var scope = items.registerSimpleBlockItem("microscope", microscope);
         items.register("chart", () -> new ClinicalItem(null));
+        items.register("catalog", () -> new ClinicalItem(null, true));
         for (Condition condition : Condition.values()) {
             items.register("case_" + condition.id, () -> new ClinicalItem(condition));
         }
@@ -38,6 +42,7 @@ public class Vitalis {
                 .build());
         tabs.register(bus);
         NeoForge.EVENT_BUS.addListener(ClinicalItem::tick);
+        NeoForge.EVENT_BUS.addListener(ClinicalItem::heal);
         blocks.register(bus);
         items.register(bus);
     }

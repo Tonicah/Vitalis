@@ -22,11 +22,7 @@ final class CaseEffect extends MobEffect {
     static void register(IEventBus bus) {
         DeferredRegister<MobEffect> effects = DeferredRegister.create(Registries.MOB_EFFECT, "vitalis");
         for (Condition c : Condition.values()) {
-            int color = switch (c) {
-                case SWAMP -> 0x9aca45;
-                case SCULK -> 0x25d7c6;
-                case END -> 0xc28cf9;
-            };
+            int color = c.color;
             TYPES.put(c, effects.register(c.id, () -> new CaseEffect(color)));
         }
         effects.register(bus);
