@@ -1,4 +1,4 @@
-# Vitalis 0.4.0
+# Vitalis 0.4.1
 
 Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21. Sustituye el JAR antiguo en cliente y servidor. Usa un mundo de pruebas y guarda el inventario antes de probar casos graves.
 
@@ -23,3 +23,7 @@ Clic derecho con la mano vacía, enfoca con la rueda y selecciona las tres figur
 ## Alcance
 
 Prototipo sin contagio automático, recetas de medicamentos ni cirugías. Las señales reutilizan sonidos y partículas del juego. No modifica la skin. Compila con ./gradlew build o gradlew.bat build en Windows.
+
+## Texturas de inventario
+
+Los modelos de objeto usan PNG transparentes de 32 × 32 en `assets/vitalis/textures/item`. El microscopio conserva su modelo de bloque al colocarlo. Las muestras usan vidrio tintado, tapas metálicas y etiquetas de papel. Los efectos de estado siguen usando sus propios iconos. Cada nuevo objeto debe incluir su textura de inventario con el mismo identificador que su modelo.

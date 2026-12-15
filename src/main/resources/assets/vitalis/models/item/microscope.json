@@ -1,3 +1,6 @@
 {
-  "parent": "vitalis:block/microscope"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vitalis:item/microscope"
+  }
 }
