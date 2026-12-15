@@ -3,7 +3,8 @@ package es.tonicah.vitalis;
 import java.util.Random;
 
 public class PuzzleCheck {
-    public static void main(String[] args) {
+    @org.junit.jupiter.api.Test
+    void solvesThousandPuzzles() {
         for (int seed = 0; seed < 1000; seed++) {
             Puzzle p = new Puzzle(new Random(seed));
             p.adjust(-1);
