@@ -61,11 +61,13 @@ final class ClinicalItem extends Item {
         adjust(p,Attributes.MAX_HEALTH,c==Condition.PLAGUE ? -12*f : 0);
         if(p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         CaseEffect.sync(p,c,t);
+        FaceState.set(p, VISUAL.get() ? FacePattern.frame(c, t) : 0);
         if(c.complication(roll) && t<=1200) CaseEffect.sync(p,Condition.PNEUMONIA,t);
     }
     private static void clear(ServerPlayer p) {
         p.getPersistentData().remove(KEY);
         CaseEffect.clear(p);
+        FaceState.set(p, 0);
         adjust(p,Attributes.MOVEMENT_SPEED,0);
         adjust(p,Attributes.BLOCK_BREAK_SPEED,0);
         adjust(p,Attributes.ATTACK_SPEED,0);
@@ -167,7 +169,7 @@ final class ClinicalItem extends Item {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
-        if(VISUAL.get()) {
+        if(VISUAL.get() && c != Condition.CHICKENPOX) {
             var particle=switch(signal) {
                 case SNEEZE -> ParticleTypes.SNEEZE;
                 case COUGH,BREATH -> ParticleTypes.CLOUD;
