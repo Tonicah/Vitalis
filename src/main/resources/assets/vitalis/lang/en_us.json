@@ -1,3 +1,8 @@
 {
-  "block.vitalis.microscope": "Microscope"
+  "block.vitalis.microscope": "Microscope",
+  "itemGroup.vitalis": "Vitalis",
+  "item.vitalis.chart": "Patient chart",
+  "item.vitalis.case_swamp": "Test case · Swamp fever",
+  "item.vitalis.case_sculk": "Test case · Sculk corruption",
+  "item.vitalis.case_end": "Test case · End crystallization"
 }

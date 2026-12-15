@@ -1,6 +1,10 @@
 package es.tonicah.vitalis;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -20,7 +24,19 @@ public class Vitalis {
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());
-        items.registerSimpleBlockItem("microscope", microscope);
+        var scope = items.registerSimpleBlockItem("microscope", microscope);
+        items.register("chart", () -> new ClinicalItem(null));
+        for (Condition condition : Condition.values()) {
+            items.register("case_" + condition.id, () -> new ClinicalItem(condition));
+        }
+        DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "vitalis");
+        tabs.register("equipment", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.vitalis"))
+                .icon(() -> scope.get().getDefaultInstance())
+                .displayItems((params, output) -> items.getEntries().forEach(item -> output.accept(item.get())))
+                .build());
+        tabs.register(bus);
+        NeoForge.EVENT_BUS.addListener(ClinicalItem::tick);
         blocks.register(bus);
         items.register(bus);
     }

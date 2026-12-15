@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 final class ScopeScreen extends Screen {
-    private static final int W=360, H=254, X=126, Y=129;
+    private static final int W=360, H=270, X=126, Y=129;
     private static final int INK=0xff071525, TEXT=0xffd3f5ff, MINT=0xff68f5e1, GOLD=0xffffc65a;
     private final Random rng=new Random();
     private Puzzle puzzle=new Puzzle(rng);
@@ -31,10 +31,16 @@ final class ScopeScreen extends Screen {
     static void open() { Minecraft.getInstance().setScreen(new ScopeScreen()); }
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override protected void init() {
-        scale=Math.min((width-6f)/W,(height-6f)/H);
+    private static int sizePercent=82;
+    private void resizePanel(int delta) {
+        sizePercent=Math.clamp(sizePercent+delta,62,97);
+        pan=sliding=false;
+        scale=Math.min(width/(float)W,height/(float)H)*sizePercent/100f;
         left=(int)((width-W*scale)/2);
         top=(int)((height-H*scale)/2);
+    }
+    @Override protected void init() {
+        resizePanel(0);
         if (atlas!=null) return;
         NativeImage pixels=new NativeImage(Optics.SIZE,Optics.SIZE,false);
         for(int y=0;y<Optics.SIZE;y++) for(int x=0;x<Optics.SIZE;x++) {
@@ -119,13 +125,16 @@ final class ScopeScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(left,top,0);
         g.pose().scale(scale,scale,1);
-        panel(g,3,3,354,248,0xff10263c,0xff6088a6);
-        panel(g,7,7,346,240,INK,0xff213e58);
+        panel(g,3,3,354,264,0xff10263c,0xff6088a6);
+        panel(g,7,7,346,256,INK,0xff213e58);
         for(int x:new int[]{48,300}) panel(g,x,1,13,7,0xffb87553,0xffedb78a);
         for(int y:new int[]{53,197}) panel(g,0,y,8,12,0xffb87553,0xffedb78a);
         lens(g,mx,my);
         panel(g,69,2,209,18,0xff071728,0xff527b97);
         label(g,"VITALIS   /   Microscopio",173,7,MINT);
+        button(g,"−",245,241,17,17,false,mx,my);
+        label(g,sizePercent+"%",295,246,TEXT);
+        button(g,"+",328,241,17,17,false,mx,my);
         button(g,"X",334,6,16,15,false,mx,my);
         panel(g,242,26,106,52,0xff0a1c30,0xff386079);
         label(g,"Muestra de Sculk",295,32,TEXT);
@@ -150,7 +159,7 @@ final class ScopeScreen extends Screen {
         for(int n=0;n<=10;n++) g.fill(255+n*8,182,256+n*8,190,MINT);
         panel(g,252+puzzle.focus*8,179,7,14,0xffbe792c,GOLD);
         button(g,puzzle.solved()?"Nueva muestra":"Centrar muestra",242,209,106,24,puzzle.solved(),mx,my);
-        label(g,"Arrastra para mover  /  Rueda para enfocar",126,235,TEXT);
+        label(g,"Arrastra para mover  /  Rueda para enfocar",126,248,TEXT);
         g.pose().popPose();
     }
 
@@ -169,6 +178,11 @@ final class ScopeScreen extends Screen {
     @Override public boolean mouseClicked(double x,double y,int key) {
         if(key!=0) return false;
         double u=(x-left)/scale,v=(y-top)/scale;
+        if(inside(u,v,245,241,17,17) || inside(u,v,328,241,17,17)) {
+            resizePanel(u<295?-5:5);
+            tickSound(1);
+            return true;
+        }
         if(inside(u,v,334,6,16,15)) { onClose(); return true; }
         if(inside(u,v,242,209,106,24)) {
             if(puzzle.solved()) { puzzle=new Puzzle(rng); field=new Field(rng); }

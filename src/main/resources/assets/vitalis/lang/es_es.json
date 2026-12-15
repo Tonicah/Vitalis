@@ -1,3 +1,8 @@
 {
-  "block.vitalis.microscope": "Microscopio"
+  "block.vitalis.microscope": "Microscopio",
+  "itemGroup.vitalis": "Vitalis",
+  "item.vitalis.chart": "Ficha clínica",
+  "item.vitalis.case_swamp": "Caso de prueba · Fiebre del pantano",
+  "item.vitalis.case_sculk": "Caso de prueba · Corrupción de Sculk",
+  "item.vitalis.case_end": "Caso de prueba · Cristalización del End"
 }
