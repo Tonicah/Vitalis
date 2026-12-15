@@ -1,4 +1,4 @@
-# Vitalis · 0.3.0
+# Vitalis · 0.3.1
 
 Microscopio interactivo para Minecraft Java 1.21.1, NeoForge 21.1.268 y Java 21.
 
@@ -20,7 +20,7 @@ Basado en [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle
 
 ## Casos clínicos de prueba
 
-En la pestaña Vitalis de creativo, coge la ficha clínica y un caso. Haz clic derecho al aire con el caso para iniciarlo sobre tu personaje. Otro caso reemplaza al anterior. Usa la ficha con clic derecho para consultar el estado, o agáchate al usarla en creativo para borrar el caso. Pasa a supervivencia para probar el minado.
+Los casos funcionan en supervivencia y creativo. Obtén los objetos en la pestaña Vitalis o con las recetas de prueba. Haz clic derecho al aire con el caso para iniciarlo sobre tu personaje. Otro caso reemplaza al anterior. Usa la ficha con clic derecho para consultar el estado, o agáchate al usarla para borrar el caso. Pasa a supervivencia para probar el minado.
 
 | Caso | Atributo reducido |
 | --- | --- |
@@ -31,3 +31,16 @@ En la pestaña Vitalis de creativo, coge la ficha clínica y un caso. Haz clic d
 A 20 ticks por segundo, el inicio dura 45 s (−10 %), la fase aguda 60 s (−30 %) y la recuperación 30 s (−5 %). El tiempo solo avanza mientras juegas. Al terminar desaparece el modificador. Los casos se guardan por jugador en el servidor. Todavía no hay contagio natural ni medicamentos. El puzle del microscopio es independiente.
 
 El microscopio abre al 82 % del espacio disponible. Los botones − y + ajustan el tamaño entre 62 % y 97 % durante la sesión.
+
+## Pruebas en supervivencia
+
+Combina un papel con un ingrediente en la cuadrícula del inventario, en cualquier orden.
+
+| Ingrediente | Resultado |
+| --- | --- |
+| Palo | Ficha clínica |
+| Tierra | Fiebre del pantano |
+| Roca (cobblestone) | Corrupción de Sculk |
+| Pedernal | Cristalización del End |
+
+El icono de estado muestra el tiempo total de enfermedad. La ficha consulta el modificador de Vitalis aplicado al jugador. El temporizador del caso controla el icono, que reaparece si se elimina con leche mientras el caso sigue activo. Usa la ficha agachado para terminar la prueba. Los objetos son reutilizables.

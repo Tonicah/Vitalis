@@ -4,5 +4,8 @@
   "item.vitalis.chart": "Ficha clínica",
   "item.vitalis.case_swamp": "Caso de prueba · Fiebre del pantano",
   "item.vitalis.case_sculk": "Caso de prueba · Corrupción de Sculk",
-  "item.vitalis.case_end": "Caso de prueba · Cristalización del End"
+  "item.vitalis.case_end": "Caso de prueba · Cristalización del End",
+  "effect.vitalis.swamp": "Fiebre del pantano",
+  "effect.vitalis.sculk": "Corrupción de Sculk",
+  "effect.vitalis.end": "Cristalización del End"
 }

@@ -21,6 +21,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @Mod("vitalis")
 public class Vitalis {
     public Vitalis(IEventBus bus) {
+        CaseEffect.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());

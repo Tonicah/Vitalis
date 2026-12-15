@@ -38,6 +38,7 @@ final class ClinicalItem extends Item {
     // Only remove Vitalis modifiers. Potions and equipment keep their own bonuses.
     private static void clear(ServerPlayer p) {
         p.getPersistentData().remove(KEY);
+        CaseEffect.clear(p);
         for (Condition c : Condition.values()) {
             var a = p.getAttribute(attribute(c));
             if (a != null) a.removeModifier(MODIFIER);
@@ -63,10 +64,10 @@ final class ClinicalItem extends Item {
         }
         int seconds = (ticks + 19) / 20;
         String timer = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
-        p.sendSystemMessage(Component.literal("✚ " + c.title + " · " + phase.label)
+        p.displayClientMessage(Component.literal(c.title + " · " + phase.label)
                 .withStyle(ChatFormatting.AQUA)
-                .append(Component.literal("\n" + c.symptom + " −" + phase.penalty + "%  ·  Tiempo restante " + timer)
-                        .withStyle(ChatFormatting.WHITE)));
+                .append(Component.literal(" · −" + phase.penalty + "% · " + timer)
+                        .withStyle(ChatFormatting.WHITE)), true);
     }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
@@ -74,19 +75,30 @@ final class ClinicalItem extends Item {
         if (player instanceof ServerPlayer p) {
             var state = p.getPersistentData().getCompound(KEY);
             if (scenario == null) {
-                if (p.isCreative() && p.isShiftKeyDown()) {
+                if (p.isShiftKeyDown()) {
                     clear(p);
                     report(p, null, 0);
-                } else report(p, Condition.fromId(state.getString("id")), state.getInt("ticks"));
-            } else if (p.isCreative()) {
+                } else {
+                    var c = Condition.fromId(state.getString("id"));
+                    var phase = Condition.phase(state.getInt("ticks"));
+                    if (c != null && phase != null) {
+                        var a = p.getAttribute(attribute(c));
+                        var mod = a == null ? null : a.getModifier(MODIFIER);
+                        String penalty = mod == null ? "sin aplicar" : "−" + Math.round(-100 * mod.amount()) + "%";
+                        p.displayClientMessage(Component.literal(c.symptom + " " + penalty + " · " + phase.label
+                                + " · " + (state.getInt("ticks")+19)/20 + " s").withStyle(ChatFormatting.AQUA), true);
+                    } else report(p, null, 0);
+                }
+            } else {
                 clear(p);
                 state = new CompoundTag();
                 state.putString("id", scenario.id);
                 state.putInt("ticks", Condition.DURATION);
                 p.getPersistentData().put(KEY, state);
                 update(p, scenario, Condition.Phase.EARLY);
+                CaseEffect.sync(p, scenario, Condition.DURATION);
                 report(p, scenario, Condition.DURATION);
-            } else p.displayClientMessage(Component.literal("Caso de prueba exclusivo de creativo"), true);
+            }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
@@ -107,6 +119,7 @@ final class ClinicalItem extends Item {
         var c = Condition.fromId(state.getString("id"));
         if (c == null) { clear(p); return; }
         update(p, c, phase);
+        CaseEffect.sync(p, c, remaining);
         if (changed) report(p, c, remaining);
     }
 }
