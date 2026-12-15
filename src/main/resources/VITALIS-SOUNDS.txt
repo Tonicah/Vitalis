@@ -1,11 +1,32 @@
-Vitalis 0.4.3
-Sneeze.ogg by Neo139, CC0 1.0, trimmed and mixed with a synthesized sniff.
-https://commons.wikimedia.org/wiki/File:Sneeze.ogg
-https://creativecommons.org/publicdomain/zero/1.0/
-Man coughing.ogg by stilgar, public domain, segmented and normalized.
-https://commons.wikimedia.org/wiki/File:Man_coughing.ogg
+Vitalis 0.4.4
+Freesound · CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+Trimmed, level-adjusted excerpts encoded as mono Ogg Vorbis.
 retch1.ogg from Gagging 1.wav by Turroe22, CC0 1.0, trimmed and normalized.
 https://freesound.org/people/Turroe22/sounds/135415/
 retch2.ogg from Gag with liquid rising by RavenWolfProds, CC0 1.0, trimmed and normalized.
 https://freesound.org/people/RavenWolfProds/sounds/544219/
-All other symptom cues synthesized for Vitalis. Files encoded as mono Ogg Vorbis.
+sneeze_a2.ogg · https://freesound.org/people/Manim8/sounds/469122/
+sneeze_a3.ogg · https://freesound.org/people/JGrayArt/sounds/156843/
+sneeze_a4.ogg · https://freesound.org/people/robiso32/sounds/339414/
+cough_b1.ogg · https://freesound.org/people/elle-trudgett/sounds/146873/
+cough_b2.ogg · https://freesound.org/people/giddster/sounds/336529/
+breath_c1.ogg · https://freesound.org/people/drewsimko/sounds/682882/
+sniff_d3.ogg · https://freesound.org/people/Breviceps/sounds/445975/
+deep_cough_e2.ogg · https://freesound.org/people/poorenglishjuggler/sounds/155650/
+deep_cough_e3.ogg · https://freesound.org/people/loganzsound/sounds/852786/
+deep_cough_e4.ogg · https://freesound.org/people/poorenglishjuggler/sounds/155650/
+deep_cough_e6.ogg · https://freesound.org/people/Sadiquecat/sounds/880756/
+sigh_f1.ogg · https://freesound.org/people/giddster/sounds/336539/
+gasp_g3.ogg · https://freesound.org/people/bertiehs/sounds/271245/
+wheeze_h2.ogg · https://freesound.org/people/calmingcrunch/sounds/514793/
+shiver_i4.ogg · https://freesound.org/people/lantiphon/sounds/637002/
+stomach_j5.ogg · https://freesound.org/people/UnderASpell/sounds/691594/
+pulse_k1.ogg · https://freesound.org/people/modusmogulus/sounds/831630/
+pulse_k2.ogg · https://freesound.org/people/under_the_hood/sounds/455089/
+pulse_k5.ogg · https://freesound.org/people/modusmogulus/sounds/831630/
+scratch_l1.ogg · https://freesound.org/people/Sheyvan/sounds/831408/
+joint_m1.ogg · https://freesound.org/people/pwausc1/sounds/118256/
+joint_m2.ogg · https://freesound.org/people/Joao_Janz/sounds/477639/
+joint_m5.ogg · https://freesound.org/people/kemcdonald11/sounds/325316/
+rub_n2.ogg · https://freesound.org/people/ManDaKi/sounds/843785/
+Crystal, echo, muffle and ring synthesized for Vitalis.

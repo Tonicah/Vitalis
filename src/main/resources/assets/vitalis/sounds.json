@@ -3,12 +3,16 @@
     "subtitle": "subtitles.vitalis.sneeze",
     "sounds": [
       {
-        "name": "vitalis:sneeze1",
-        "pitch": 1.0
+        "name": "vitalis:sneeze_a2",
+        "weight": 1
       },
       {
-        "name": "vitalis:sneeze2",
-        "pitch": 1.0
+        "name": "vitalis:sneeze_a3",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:sneeze_a4",
+        "weight": 1
       }
     ]
   },
@@ -16,8 +20,8 @@
     "subtitle": "subtitles.vitalis.sniff",
     "sounds": [
       {
-        "name": "vitalis:sniff",
-        "pitch": 1.0
+        "name": "vitalis:sniff_d3",
+        "weight": 1
       }
     ]
   },
@@ -25,12 +29,12 @@
     "subtitle": "subtitles.vitalis.cough",
     "sounds": [
       {
-        "name": "vitalis:cough1",
-        "pitch": 1.0
+        "name": "vitalis:cough_b1",
+        "weight": 1
       },
       {
-        "name": "vitalis:cough3",
-        "pitch": 1.0
+        "name": "vitalis:cough_b2",
+        "weight": 1
       }
     ]
   },
@@ -38,8 +42,20 @@
     "subtitle": "subtitles.vitalis.deep_cough",
     "sounds": [
       {
-        "name": "vitalis:cough2",
-        "pitch": 0.87
+        "name": "vitalis:deep_cough_e2",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:deep_cough_e3",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:deep_cough_e4",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:deep_cough_e6",
+        "weight": 1
       }
     ]
   },
@@ -47,8 +63,8 @@
     "subtitle": "subtitles.vitalis.breath",
     "sounds": [
       {
-        "name": "vitalis:breath",
-        "pitch": 1.0
+        "name": "vitalis:breath_c1",
+        "weight": 1
       }
     ]
   },
@@ -56,8 +72,8 @@
     "subtitle": "subtitles.vitalis.wheeze",
     "sounds": [
       {
-        "name": "vitalis:wheeze",
-        "pitch": 1.0
+        "name": "vitalis:wheeze_h2",
+        "weight": 1
       }
     ]
   },
@@ -65,8 +81,8 @@
     "subtitle": "subtitles.vitalis.gasp",
     "sounds": [
       {
-        "name": "vitalis:gasp",
-        "pitch": 1.0
+        "name": "vitalis:gasp_g3",
+        "weight": 1
       }
     ]
   },
@@ -74,8 +90,8 @@
     "subtitle": "subtitles.vitalis.shiver",
     "sounds": [
       {
-        "name": "vitalis:shiver",
-        "pitch": 1.0
+        "name": "vitalis:shiver_i4",
+        "weight": 1
       }
     ]
   },
@@ -83,8 +99,8 @@
     "subtitle": "subtitles.vitalis.sigh",
     "sounds": [
       {
-        "name": "vitalis:sigh",
-        "pitch": 1.0
+        "name": "vitalis:sigh_f1",
+        "weight": 1
       }
     ]
   },
@@ -92,8 +108,16 @@
     "subtitle": "subtitles.vitalis.pulse",
     "sounds": [
       {
-        "name": "vitalis:pulse",
-        "pitch": 1.0
+        "name": "vitalis:pulse_k1",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:pulse_k2",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:pulse_k5",
+        "weight": 1
       }
     ]
   },
@@ -119,8 +143,8 @@
     "subtitle": "subtitles.vitalis.stomach",
     "sounds": [
       {
-        "name": "vitalis:stomach",
-        "pitch": 1.0
+        "name": "vitalis:stomach_j5",
+        "weight": 1
       }
     ]
   },
@@ -128,8 +152,8 @@
     "subtitle": "subtitles.vitalis.scratch",
     "sounds": [
       {
-        "name": "vitalis:scratch",
-        "pitch": 1.0
+        "name": "vitalis:scratch_l1",
+        "weight": 1
       }
     ]
   },
@@ -137,8 +161,8 @@
     "subtitle": "subtitles.vitalis.rub",
     "sounds": [
       {
-        "name": "vitalis:rub",
-        "pitch": 1.0
+        "name": "vitalis:rub_n2",
+        "weight": 1
       }
     ]
   },
@@ -146,8 +170,16 @@
     "subtitle": "subtitles.vitalis.joint",
     "sounds": [
       {
-        "name": "vitalis:joint",
-        "pitch": 1.0
+        "name": "vitalis:joint_m1",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:joint_m2",
+        "weight": 1
+      },
+      {
+        "name": "vitalis:joint_m5",
+        "weight": 1
       }
     ]
   },
