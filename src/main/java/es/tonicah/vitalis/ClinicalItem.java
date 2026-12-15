@@ -171,7 +171,7 @@ final class ClinicalItem extends Item {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
-        if(VISUAL.get() && c != Condition.CHICKENPOX) {
+        if(VISUAL.get() && c != Condition.CHICKENPOX && signal != Condition.Signal.EAR) {
             var particle=switch(signal) {
                 case SNEEZE -> ParticleTypes.SNEEZE;
                 case COUGH,BREATH -> ParticleTypes.CLOUD;
@@ -180,7 +180,6 @@ final class ClinicalItem extends Item {
                 case JOINT -> ParticleTypes.CRIT;
                 case CHILL -> ParticleTypes.SNOWFLAKE;
                 case EYE -> ParticleTypes.FALLING_WATER;
-                case EAR -> ParticleTypes.NOTE;
                 default -> ParticleTypes.SPLASH;
             };
             p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
