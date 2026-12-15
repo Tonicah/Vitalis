@@ -12,7 +12,7 @@ final class Puzzle {
     Puzzle(Random rng) {
         plane = 2 + rng.nextInt(7);
         while (targets.size() < GOAL) {
-            int slot = rng.nextInt(21);
+            int slot = rng.nextInt(Field.COUNT);
             if (!targets.contains(slot)) targets.add(slot);
         }
     }

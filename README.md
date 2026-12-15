@@ -1,24 +1,19 @@
-# Vitalis · 0.1.0
+# Vitalis · 0.2.0
 
-Prototipo para Minecraft Java 1.21.1, NeoForge 21.1.268 y JDK 21.
+Microscopio interactivo para Minecraft Java 1.21.1, NeoForge 21.1.268 y Java 21.
 
-## Primera partida
+Sustituye el JAR anterior en mods. El bloque conserva el identificador de 0.1.0.
+Para obtenerlo con comandos usa `/give @s vitalis:microscope`. Colócalo y haz clic derecho con la mano vacía.
 
-1. Ejecuta `./gradlew runClient` (Windows PowerShell `.\gradlew.bat runClient`).
-2. Crea un mundo con comandos y ejecuta `/give @s vitalis:microscope`.
-3. Coloca el microscopio y haz clic derecho con la mano vacía.
-4. Ajusta la rueda hasta distinguir los puntos. Marca las tres figuras con dos puntos. Otro clic genera un nuevo reto. Esc cierra el ocular.
+- Ajusta el enfoque con la rueda o el deslizador. Busca figuras con dos núcleos y pulsa sobre ellas. Las marcadas quedan doradas.
+- Usa 4× para orientarte, 10× para buscar y 40× para observar los detalles. El aumento se aplica respecto al centro del ocular.
+- Arrastra la muestra para explorarla. Centrar muestra restablece su posición. Tras localizar las tres anomalías, Nueva muestra genera otro reto.
+- Esc o X cierran la interfaz. El progreso es local y se reinicia al cerrar.
 
-La muestra de Sculk es ficticia. El reto es local y se reinicia al cerrar. Todavía no hay recetas, recompensas ni progreso compartido.
+Esta versión incluye una muestra ficticia de Sculk. Quedan pendientes otras muestras, recetas y progreso compartido.
 
 ## Desarrollo
 
-`./gradlew build` compila, comprueba 1000 partidas y genera el JAR en `build/libs`. En Windows usa `.\gradlew.bat build`. GitHub Actions incluye un flujo de compilación y descarga del artefacto. Falta verificar la integración en el juego.
+Con JDK 21, ejecuta `./gradlew runClient` o `./gradlew build`. En Windows utiliza `.\\gradlew.bat`. Las pruebas de JUnit cubren el puzle y el desplazamiento del ocular. El JAR se genera en build/libs y GitHub Actions lo publica como artefacto.
 
-Próximos hitos previstos para el servidor de dos jugadores
-
-- Validar el progreso en el servidor y compartir el diario de descubrimientos.
-- Añadir la corrupción del Sculk y un puzle de símbolos para desbloquear su remedio.
-- Incorporar el monitor y una mesa de operaciones con retos cooperativos de precisión.
-
-Basado en [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle). La licencia de la plantilla se conserva en TEMPLATE_LICENSE.txt.
+Basado en [NeoForge MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle). Consulta TEMPLATE_LICENSE.txt.

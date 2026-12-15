@@ -19,4 +19,22 @@ public class PuzzleCheck {
         }
         System.out.println("1000 puzzles OK");
     }
+
+    @org.junit.jupiter.api.Test
+    void fieldAndLens() {
+        for(int seed=0;seed<100;seed++) {
+            Field f=new Field(new Random(seed));
+            for(int i=0;i<Field.COUNT;i++) {
+                double x=f.u(i,seed),y=f.v(i,seed);
+                if(f.pick(x,y,seed)!=i) throw new AssertionError();
+                f.zoom=2;
+                f.move(-4*x,-4*y);
+                if(f.pick(0,0,seed)!=i) throw new AssertionError();
+                f.center();
+                f.zoom=1;
+            }
+            if(f.pick(95,0,0)!=-1) throw new AssertionError();
+        }
+        if(Optics.pixel(0,0)!=0 || Optics.pixel(112,112)==0) throw new AssertionError();
+    }
 }
