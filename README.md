@@ -1,7 +1,7 @@
 ![Vitalis · Medicina y exploración en Minecraft 1.21.1](docs/Vitalis.png)
 
 <p align="center">
-  <strong>Vitalis 0.4.1</strong> · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21<br>
+  <strong>Vitalis 0.4.2</strong> · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21<br>
   <a href="#primeros-pasos">Primeros pasos</a> · <a href="#los-26-frascos">Guía de frascos</a> · <a href="#microscopio">Microscopio</a> · <a href="#servidor">Servidor</a> · <a href="#instalación">Instalación</a>
 </p>
 
@@ -98,9 +98,19 @@ Ajusta el enfoque con la rueda del ratón y haz clic en las anomalías. Las que 
 
 El microscopio funciona como minijuego independiente. En la versión actual los casos se activan manualmente. El diagnóstico mediante muestras, los contagios automáticos, los remedios y las cirugías siguen en desarrollo.
 
+## Sonidos de los síntomas
+
+Cada caso tiene una combinación de dos o tres señales. El primer sonido aparece a los tres segundos si hay síntomas. El resfriado empieza con un estornudo, la bronquitis con tos profunda y el asma con un silbido. Los episodios sin síntomas permanecen en silencio.
+
+Las señales físicas se escuchan hasta a 12 bloques. Solo el jugador afectado oye sus latidos, el zumbido, la presión de oído y el eco de Sculk. Activa los subtítulos de Minecraft para identificar los sonidos. El volumen individual depende de la categoría de jugadores.
+
+Las pausas duran entre 13 y 20 segundos al inicio, entre 9 y 16 en fase aguda y entre 20 y 27 en recuperación. Si aparece neumonía secundaria, los siguientes sonidos pasan al perfil respiratorio.
+
+[Créditos de las grabaciones y licencias](src/main/resources/VITALIS-SOUNDS.txt)
+
 ## Servidor
 
-Edita `vitalis-server.toml` en la configuración del mundo o del servidor. Las tres opciones vienen activadas.
+Edita `vitalis-server.toml` en la configuración del mundo o del servidor. Los tres interruptores vienen activados. El ajuste adicional de volumen `symptomVolume` acepta valores de 0.0 a 1.0 y empieza en 0.75.
 
 | Opción | Qué cambia al ponerla en `false` |
 | :--- | :--- |
@@ -110,8 +120,8 @@ Edita `vitalis-server.toml` en la configuración del mundo o del servidor. Las t
 
 ## Instalación
 
-1. Abre la [compilación de Vitalis 0.4.1](https://github.com/Tonicah/Vitalis/actions/runs/49615427093) con una cuenta que tenga acceso al repositorio. Descarga el archivo **Vitalis** de la sección *Artifacts* y descomprime el ZIP.
-2. Con el juego cerrado, sustituye la versión anterior por `vitalis-0.4.1.jar` en la carpeta `mods`. Para multijugador, instala la misma versión en el servidor y en los clientes.
+1. Abre la última [compilación correcta de Vitalis 0.4.2](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess) con una cuenta que tenga acceso al repositorio. Descarga el archivo **Vitalis** de la sección *Artifacts* y descomprime el ZIP.
+2. Con el juego cerrado, sustituye la versión anterior por `vitalis-0.4.2.jar` en la carpeta `mods`. Para multijugador, instala la misma versión en el servidor y en los clientes.
 3. Inicia Minecraft con NeoForge y busca la pestaña **Vitalis** en creativo.
 
 Si el artefacto ha caducado, consulta las [compilaciones disponibles](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml) o compila el código con JDK 21.

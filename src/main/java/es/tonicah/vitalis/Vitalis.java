@@ -25,6 +25,7 @@ public class Vitalis {
     public Vitalis(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ClinicalItem.CONFIG);
         CaseEffect.register(bus);
+        CaseSounds.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());

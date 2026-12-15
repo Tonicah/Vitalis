@@ -1,0 +1,48 @@
+package es.tonicah.vitalis;
+
+import com.google.gson.JsonParser;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SymptomTest {
+    @Test void allCasesHaveCues() {
+        var used=EnumSet.noneOf(Symptom.class);
+        for (Condition c:Condition.values()) {
+            var profile=Symptom.profile(c);
+            assertTrue(profile.size()>=2);
+            assertEquals(profile.size(),new HashSet<>(profile).size());
+            used.addAll(profile);
+            assertTrue(Symptom.active(c,0,50).isEmpty());
+        }
+        assertEquals(EnumSet.allOf(Symptom.class),used);
+        assertTrue(Symptom.active(Condition.COVID,900,10).isEmpty());
+        assertEquals(Symptom.profile(Condition.PNEUMONIA),Symptom.active(Condition.FLU,1200,95));
+        assertEquals(Symptom.profile(Condition.FLU),Symptom.active(Condition.FLU,1220,95));
+        assertTrue(Symptom.RING.privateSound());
+        assertFalse(Symptom.SNEEZE.privateSound());
+        assertTrue(Symptom.pauseSeconds(Condition.Phase.PEAK,7)<Symptom.pauseSeconds(Condition.Phase.RECOVERY,0));
+    }
+
+    @Test void resourcesAndSubtitles() throws Exception {
+        Path assets=Path.of("src/main/resources/assets/vitalis");
+        var events=JsonParser.parseString(Files.readString(assets.resolve("sounds.json"))).getAsJsonObject();
+        for (Symptom s:Symptom.values()) {
+            var entry=events.getAsJsonObject(s.name().toLowerCase(Locale.ROOT));
+            assertNotNull(entry);
+            for (String lang:List.of("es_es","en_us")) {
+                var translations=JsonParser.parseString(Files.readString(assets.resolve("lang/"+lang+".json"))).getAsJsonObject();
+                assertTrue(translations.has(entry.get("subtitle").getAsString()));
+            }
+            assertTrue(entry.getAsJsonArray("sounds").size()>0);
+            for (var clip:entry.getAsJsonArray("sounds")) {
+                String name=clip.getAsJsonObject().get("name").getAsString();
+                assertTrue(name.startsWith("vitalis:"));
+                byte[] audio=Files.readAllBytes(assets.resolve("sounds/"+name.substring(8)+".ogg"));
+                assertEquals("OggS",new String(audio,0,4,java.nio.charset.StandardCharsets.US_ASCII));
+            }
+        }
+    }
+}

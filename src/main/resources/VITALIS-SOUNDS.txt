@@ -1,0 +1,7 @@
+Vitalis 0.4.2
+Sneeze.ogg by Neo139, CC0 1.0, trimmed and mixed with a synthesized sniff.
+https://commons.wikimedia.org/wiki/File:Sneeze.ogg
+https://creativecommons.org/publicdomain/zero/1.0/
+Man coughing.ogg by stilgar, public domain, segmented and normalized.
+https://commons.wikimedia.org/wiki/File:Man_coughing.ogg
+All other symptom cues synthesized for Vitalis. Files encoded as mono Ogg Vorbis.

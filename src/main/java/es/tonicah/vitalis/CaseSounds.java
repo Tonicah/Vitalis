@@ -1,0 +1,57 @@
+package es.tonicah.vitalis;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+final class CaseSounds {
+    private static final EnumMap<Symptom, Supplier<SoundEvent>> EVENTS = new EnumMap<>(Symptom.class);
+
+    static void register(IEventBus bus) {
+        DeferredRegister<SoundEvent> registry = DeferredRegister.create(Registries.SOUND_EVENT, "vitalis");
+        for (Symptom symptom : Symptom.values()) {
+            String name = symptom.name().toLowerCase(Locale.ROOT);
+            EVENTS.put(symptom, registry.register(name, id -> SoundEvent.createFixedRangeEvent(id, 12f)));
+        }
+        registry.register(bus);
+    }
+
+    // Called once per game second. The timer belongs to the case, even after reconnecting.
+    static void tick(ServerPlayer p, CompoundTag state, Condition c, int remaining, int roll, float volume) {
+        if (volume <= 0 || remaining > Condition.DURATION - 60 || p.isSpectator()) return;
+        var choices = Symptom.active(c, remaining, roll);
+        if (choices.isEmpty()) return;
+        boolean complication = remaining <= 1200 && c.complication(roll);
+        if (state.contains("nextSound") && remaining > state.getInt("nextSound")) return;
+
+        int next = 0;
+        if (state.contains("lastSound") && state.getBoolean("lungSounds") == complication) {
+            int previous = state.getInt("lastSound");
+            next = (previous + 1 + p.getRandom().nextInt(choices.size() - 1)) % choices.size();
+        }
+        var cue = choices.get(next);
+        var phase = Condition.phase(remaining);
+        int pause = Symptom.pauseSeconds(phase, p.getRandom().nextInt(8));
+        state.putInt("nextSound", remaining - pause * 20);
+        state.putInt("lastSound", next);
+        state.putBoolean("lungSounds", complication);
+
+        float gain = volume * (phase == Condition.Phase.PEAK ? .64f : .45f);
+        float pitch = .95f + .1f * p.getRandom().nextFloat();
+        var sound = EVENTS.get(cue).get();
+        if (cue.privateSound()) {
+            p.playNotifySound(sound, SoundSource.PLAYERS, gain * .65f, pitch);
+        } else {
+            p.serverLevel().playSound(null, p.getX(), p.getEyeY(), p.getZ(), sound,
+                    SoundSource.PLAYERS, gain, pitch);
+        }
+    }
+}

@@ -18,8 +18,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 
@@ -28,10 +26,12 @@ final class ClinicalItem extends Item {
     private static final ResourceLocation ID=ResourceLocation.fromNamespaceAndPath("vitalis","symptom");
     static final ModConfigSpec CONFIG;
     private static final ModConfigSpec.BooleanValue LETHAL, AUDIO, VISUAL;
+    private static final ModConfigSpec.DoubleValue VOLUME;
     static {
         var b=new ModConfigSpec.Builder();
         LETHAL=b.comment("Critical cases can cause lethal damage in survival.").define("lethalCases",true);
         AUDIO=b.comment("Play occasional symptom sounds nearby.").define("symptomSounds",true);
+        VOLUME=b.comment("Symptom volume from 0.0 (silent) to 1.0.").defineInRange("symptomVolume",.75,0.0,1.0);
         VISUAL=b.comment("Show symptoms including sweat in third person.").define("symptomParticles",true);
         CONFIG=b.build();
     }
@@ -181,19 +181,6 @@ final class ClinicalItem extends Item {
             };
             p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
         }
-        if(AUDIO.get()) {
-            var sound=switch(signal) {
-                case SNEEZE -> SoundEvents.PANDA_SNEEZE;
-                case COUGH,BREATH,FATIGUE -> SoundEvents.PLAYER_BREATH;
-                case GUT -> SoundEvents.PLAYER_BURP;
-                case EAR -> SoundEvents.AMETHYST_BLOCK_CHIME;
-                case EYE,SKIN -> SoundEvents.WOOL_HIT;
-                case JOINT -> SoundEvents.BONE_BLOCK_HIT;
-                case CHILL -> SoundEvents.PLAYER_HURT_FREEZE;
-                default -> SoundEvents.PLAYER_HURT;
-            };
-            p.serverLevel().playSound(null,p.blockPosition(),sound,SoundSource.PLAYERS,.28f,.9f);
-        }
     }
 
     static void tick(PlayerTickEvent.Post event) {
@@ -212,6 +199,7 @@ final class ClinicalItem extends Item {
         int roll=state.getInt("roll");
         apply(p,c,t,roll);
         symptoms(p,c,t,roll);
+        if(AUDIO.get()) CaseSounds.tick(p,state,c,t,roll,VOLUME.get().floatValue());
         if(t==1200 && c.complication(roll)) msg(p,"Complicación · Neumonía",true);
         if(t==1800 || t==600 || (c.critical(t,roll) && t%40==20)) report(p,c,t,roll);
         if(c.damagePulse(t,roll,LETHAL.get()) && !p.isCreative() && !p.isSpectator())
