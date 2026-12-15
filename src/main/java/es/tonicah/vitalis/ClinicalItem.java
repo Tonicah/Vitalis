@@ -25,7 +25,7 @@ final class ClinicalItem extends Item {
     private static final String KEY="vitalis:case", INDEX="vitalis:index";
     private static final ResourceLocation ID=ResourceLocation.fromNamespaceAndPath("vitalis","symptom");
     static final ModConfigSpec CONFIG;
-    private static final ModConfigSpec.BooleanValue LETHAL, AUDIO, VISUAL;
+    private static final ModConfigSpec.BooleanValue LETHAL, AUDIO, VISUAL, GESTURES;
     private static final ModConfigSpec.DoubleValue VOLUME;
     static {
         var b=new ModConfigSpec.Builder();
@@ -33,6 +33,7 @@ final class ClinicalItem extends Item {
         AUDIO=b.comment("Play occasional symptom sounds nearby.").define("symptomSounds",true);
         VOLUME=b.comment("Symptom volume from 0.0 (silent) to 1.0.").defineInRange("symptomVolume",.75,0.0,1.0);
         VISUAL=b.comment("Show symptoms including sweat in third person.").define("symptomParticles",true);
+        GESTURES=b.comment("Animate coughs, shivering and abdominal pain.").define("symptomGestures",true);
         CONFIG=b.build();
     }
     private final Condition scenario;
@@ -65,6 +66,7 @@ final class ClinicalItem extends Item {
         if(c.complication(roll) && t<=1200) CaseEffect.sync(p,Condition.PNEUMONIA,t);
     }
     private static void clear(ServerPlayer p) {
+        if (p.getPersistentData().getCompound(KEY).contains("gestureUntil")) GesturePayload.send(p, Gesture.NONE);
         p.getPersistentData().remove(KEY);
         CaseEffect.clear(p);
         FaceState.set(p, 0);
@@ -201,7 +203,7 @@ final class ClinicalItem extends Item {
         int roll=state.getInt("roll");
         apply(p,c,t,roll);
         symptoms(p,c,t,roll);
-        if(AUDIO.get()) CaseSounds.tick(p,state,c,t,roll,VOLUME.get().floatValue());
+        CaseSounds.tick(p,state,c,t,roll,AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
         if(t==1200 && c.complication(roll)) msg(p,"Complicación · Neumonía",true);
         if(t==1800 || t==600 || (c.critical(t,roll) && t%40==20)) report(p,c,t,roll);
         if(c.damagePulse(t,roll,LETHAL.get()) && !p.isCreative() && !p.isSpectator())

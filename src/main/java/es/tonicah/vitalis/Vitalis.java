@@ -26,6 +26,7 @@ public class Vitalis {
         container.registerConfig(ModConfig.Type.SERVER, ClinicalItem.CONFIG);
         CaseEffect.register(bus);
         CaseSounds.register(bus);
+        bus.addListener(GesturePayload::register);
         FaceState.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");

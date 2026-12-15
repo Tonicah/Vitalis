@@ -25,8 +25,9 @@ final class CaseSounds {
     }
 
     // Called once per game second. The timer belongs to the case, even after reconnecting.
-    static void tick(ServerPlayer p, CompoundTag state, Condition c, int remaining, int roll, float volume) {
-        if (volume <= 0 || remaining > Condition.DURATION - 60 || p.isSpectator()) return;
+    static void tick(ServerPlayer p, CompoundTag state, Condition c, int remaining, int roll, float volume, boolean gestures) {
+        if (state.contains("gestureUntil") && remaining <= state.getInt("gestureUntil")) state.remove("gestureUntil");
+        if ((!gestures && volume <= 0) || remaining > Condition.DURATION - 60 || p.isSpectator()) return;
         var choices = Symptom.active(c, remaining, roll);
         if (choices.isEmpty()) return;
         boolean complication = remaining <= 1200 && c.complication(roll);
@@ -43,6 +44,13 @@ final class CaseSounds {
         state.putInt("nextSound", remaining - pause * 20);
         state.putInt("lastSound", next);
         state.putBoolean("lungSounds", complication);
+
+        var gesture = Gesture.forCue(c, cue);
+        if (gestures && gesture != Gesture.NONE) {
+            GesturePayload.send(p, gesture);
+            state.putInt("gestureUntil", remaining - gesture.ticks);
+        }
+        if (volume <= 0) return;
 
         float gain = volume * (phase == Condition.Phase.PEAK ? .64f : .45f);
         float pitch = .95f + .1f * p.getRandom().nextFloat();
