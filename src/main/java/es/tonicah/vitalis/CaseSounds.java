@@ -73,7 +73,7 @@ final class CaseSounds {
         if (state.contains("nextSound") && remaining > state.getInt("nextSound")) return;
 
         int next = c == Condition.GASTROENTERITIS && !state.contains("lastSound") ? p.getRandom().nextInt(choices.size()) : 0;
-        if (state.contains("lastSound") && state.getBoolean("lungSounds") == complication) {
+        if (choices.size() > 1 && state.contains("lastSound") && state.getBoolean("lungSounds") == complication) {
             int previous = state.getInt("lastSound");
             next = (previous + 1 + p.getRandom().nextInt(choices.size() - 1)) % choices.size();
         }

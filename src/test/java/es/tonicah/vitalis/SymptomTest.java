@@ -12,7 +12,8 @@ class SymptomTest {
         var used=EnumSet.noneOf(Symptom.class);
         for (Condition c:Condition.values()) {
             var profile=Symptom.profile(c);
-            assertTrue(profile.size()>=2);
+            if (c == Condition.CONJUNCTIVITIS) assertEquals(List.of(Symptom.SNIFF), profile);
+            else assertTrue(profile.size()>=2);
             assertEquals(profile.size(),new HashSet<>(profile).size());
             used.addAll(profile);
             assertTrue(Symptom.active(c,0,50).isEmpty());

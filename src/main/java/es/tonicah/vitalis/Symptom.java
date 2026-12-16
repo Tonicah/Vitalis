@@ -22,7 +22,7 @@ enum Symptom {
             case ASTHMA -> List.of(WHEEZE, BREATH);
             case SINUSITIS -> List.of(SNIFF, SNEEZE);
             case OTITIS -> List.of(MUFFLE, RING);
-            case CONJUNCTIVITIS -> List.of(RUB, SNIFF);
+            case CONJUNCTIVITIS -> List.of(SNIFF);
             case MIGRAINE -> List.of(PULSE, SIGH);
             case MENIERE -> List.of(RING, MUFFLE, SIGH);
             case GASTROENTERITIS -> List.of(STOMACH, GASP, RETCH);
