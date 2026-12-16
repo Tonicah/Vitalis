@@ -171,7 +171,8 @@ final class ClinicalItem extends Item {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
-        if(VISUAL.get() && c != Condition.CHICKENPOX && signal != Condition.Signal.EAR) {
+        if(VISUAL.get() && c != Condition.CHICKENPOX && c != Condition.SHINGLES
+                && signal != Condition.Signal.EAR) {
             var particle=switch(signal) {
                 case SNEEZE -> ParticleTypes.SNEEZE;
                 case COUGH,BREATH -> ParticleTypes.CLOUD;
