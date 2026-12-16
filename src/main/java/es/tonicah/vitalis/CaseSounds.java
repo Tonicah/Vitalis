@@ -15,19 +15,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 final class CaseSounds {
     private static final EnumMap<Symptom, Supplier<SoundEvent>> EVENTS = new EnumMap<>(Symptom.class);
 
-    private static Supplier<SoundEvent> eyeRub;
-
-    private static SoundEvent sound(Condition condition, Symptom cue) {
-        return condition == Condition.CONJUNCTIVITIS && cue == Symptom.RUB ? eyeRub.get() : EVENTS.get(cue).get();
-    }
-
     static void register(IEventBus bus) {
         DeferredRegister<SoundEvent> registry = DeferredRegister.create(Registries.SOUND_EVENT, "vitalis");
         for (Symptom symptom : Symptom.values()) {
             String name = symptom.name().toLowerCase(Locale.ROOT);
             EVENTS.put(symptom, registry.register(name, id -> SoundEvent.createFixedRangeEvent(id, 12f)));
         }
-        eyeRub = registry.register("eye_rub", id -> SoundEvent.createFixedRangeEvent(id, 12f));
         registry.register(bus);
     }
 
@@ -41,7 +34,7 @@ final class CaseSounds {
             var timer = candidate.state();
             if (!timer.contains("nextNaturalSound")) timer.putLong("nextNaturalSound", age + 3);
             long due = timer.getLong("nextNaturalSound");
-            if (due <= age && due < oldest && (volume > 0 || candidate == dominant)) {
+            if (due <= age && due < oldest && (volume > 0 ? candidate.soundTurn() : candidate == dominant)) {
                 oldest = due;
                 symptoms = candidate;
             }
@@ -58,8 +51,9 @@ final class CaseSounds {
         var gesture = Gesture.forCue(condition, cue);
         if (gestures && symptoms == dominant && gesture != Gesture.NONE) GesturePayload.send(player, gesture);
         if (volume <= 0) return;
+        state.putLong("lastNaturalSound", age);
         data.putLong("soundAfter", age + 3);
-        var sound = sound(condition, cue);
+        var sound = EVENTS.get(cue).get();
         float gain = volume * (Condition.phase(symptoms.phaseTicks()) == Condition.Phase.PEAK ? .64f : .45f);
         float pitch = .95f + .1f * player.getRandom().nextFloat();
         if (cue.privateSound()) {
@@ -99,7 +93,7 @@ final class CaseSounds {
 
         float gain = volume * (phase == Condition.Phase.PEAK ? .64f : .45f);
         float pitch = .95f + .1f * p.getRandom().nextFloat();
-        var sound = sound(c, cue);
+        var sound = EVENTS.get(cue).get();
         if (cue.privateSound()) {
             p.playNotifySound(sound, SoundSource.PLAYERS, gain * .65f, pitch);
         } else {

@@ -12,7 +12,11 @@ final class NaturalCases {
     private static final String KEY = "vitalis:natural";
     private static final Condition[] CONDITIONS = Condition.values();
 
-    record Symptoms(Condition condition, CompoundTag state, int phaseTicks, int severity, int seconds) {
+    record Symptoms(Condition condition, CompoundTag state, int phaseTicks, int severity, int seconds, CompoundTag partner) {
+        boolean soundTurn() {
+            return partner == null || state.getLong("lastNaturalSound") <= partner.getLong("lastNaturalSound");
+        }
+
         double intensity() {
             if (severity == 0) return 0;
             double phase = switch (Condition.phase(phaseTicks)) {
@@ -176,13 +180,17 @@ final class NaturalCases {
             int seconds = (int) (state.getLong("end") - age);
             boolean acute = age >= state.getLong("acute") && age < state.getLong("recover");
             int phaseTicks = age < state.getLong("acute") ? 2000 : acute ? 1000 : 400;
-            var symptom = new Symptoms(condition, state, phaseTicks, state.getInt("severity"), seconds);
-            if (symptom.severity() > 0) visible.add(symptom);
             Condition complication = Condition.fromId(state.getString("complication"));
-            if (acute && complication != null && !cases.contains(complication.id)) {
-                if (!state.contains("complicationSounds")) state.put("complicationSounds", new CompoundTag());
-                visible.add(new Symptoms(complication, state.getCompound("complicationSounds"),
-                        phaseTicks, Math.max(2, symptom.severity()), (int) (state.getLong("recover") - age)));
+            boolean paired = acute && complication != null && !cases.contains(complication.id);
+            if (paired && !state.contains("complicationSounds")) state.put("complicationSounds", new CompoundTag());
+            var secondary = paired ? state.getCompound("complicationSounds") : null;
+            int severity = state.getInt("severity");
+            if (severity > 0) {
+                visible.add(new Symptoms(condition, state, phaseTicks, severity, seconds, secondary));
+                if (paired) {
+                    visible.add(new Symptoms(complication, secondary, phaseTicks, Math.max(2, severity),
+                            (int) (state.getLong("recover") - age), state));
+                }
             }
         }
         return visible;

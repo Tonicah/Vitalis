@@ -165,10 +165,6 @@
       }
     ]
   },
-  "eye_rub": {
-    "subtitle": "subtitles.vitalis.eye_rub",
-    "sounds": ["vitalis:eye_rub"]
-  },
   "rub": {
     "subtitle": "subtitles.vitalis.rub",
     "sounds": [
