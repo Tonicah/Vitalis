@@ -8,10 +8,14 @@
 - [x] Microscopio con puzle de Sculk independiente del diagnóstico.
 - [x] Sonidos, partículas, marcas faciales y tres gestos probados en el juego.
 
-## Próximas etapas propuestas
+## Próximas etapas
 
-- [ ] **01 · Tratamientos.** Asociar cada remedio con su efecto. Definir después las recetas.
-- [ ] **02 · Contagios.** Decidir cómo se contrae y previene cada enfermedad.
+- [ ] **01 · Adquisición, contagios y prevención.** Diseño acordado; implementación y pruebas pendientes. [Especificación técnica](docs/design/contagios.md).
+  - Proximidad a mobs y jugadores, densidad, aparición espontánea, ambiente, minería y alimentación.
+  - Integración estacional opcional con Serene Seasons; probabilidades y reglas configurables.
+  - Incubación, duración, gravedad, complicaciones, simultaneidad, inmunidad, protección y persistencia.
+  - Verificar rendimiento, compatibilidad y valores pendientes antes de habilitar los contagios naturales.
+- [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
 - [ ] **05 · Create.** Explorar una centrifugadora mecánica para el laboratorio.
