@@ -22,3 +22,7 @@ flowchart TD
 [Ver el plan y las decisiones del proyecto](ROADMAP.md) · [Diseño de contagios y prevención](docs/design/contagios.md)
 
 La fase 01 tiene el diseño acordado, pero todavía no está implementada. El orden de las etapas posteriores es provisional.
+
+## Desarrollo
+
+El código nuevo o modificado debe escribirse sin comentarios (incluidos Javadoc y código comentado). Las explicaciones se mantienen en la documentación externa. Consulta [AGENTS.md](AGENTS.md) para las normas de desarrollo.
