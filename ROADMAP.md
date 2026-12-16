@@ -14,7 +14,8 @@
   - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
   - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
   - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
-  - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales.
+  - [x] Efectos en primera persona para fiebre, conjuntivitis y peste bubónica crítica, con intensidad ajustable. [Vistas ilustrativas](README.md#efectos-en-primera-persona).
+  - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales. Comprobar los efectos con frascos y casos naturales, cambio de cámara y convivencia con shaders.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.

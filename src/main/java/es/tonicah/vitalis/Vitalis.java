@@ -28,9 +28,12 @@ public class Vitalis {
     public Vitalis(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ClinicalItem.CONFIG);
         container.registerConfig(ModConfig.Type.SERVER, AcquisitionConfig.SPEC, "vitalis-acquisition.toml");
+        container.registerConfig(ModConfig.Type.CLIENT, VisionSettings.SPEC, "vitalis-vision-client.toml");
         CaseEffect.register(bus);
         CaseSounds.register(bus);
         bus.addListener(GesturePayload::register);
+        bus.addListener(VisionPayload::register);
+        NeoForge.EVENT_BUS.addListener(VisionPayload::changeDimension);
         FaceState.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");

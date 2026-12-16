@@ -65,6 +65,8 @@ final class ClinicalItem extends Item {
         adjust(p,Attributes.MAX_HEALTH,c==Condition.PLAGUE ? -12*f : 0);
         if(p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         CaseEffect.sync(p,c,t);
+        boolean critical = c.critical(t, roll);
+        VisionPayload.sync(p, VisionProfile.forCase(c, critical ? 1 : f, critical));
         FaceState.set(p, VISUAL.get() ? FacePattern.frame(c, t) : 0);
         if(c.complication(roll) && t<=1200) CaseEffect.sync(p,Condition.PNEUMONIA,t);
     }
@@ -72,6 +74,7 @@ final class ClinicalItem extends Item {
         if (p.getPersistentData().getCompound(KEY).contains("gestureUntil")) GesturePayload.send(p, Gesture.NONE);
         p.getPersistentData().remove(KEY);
         CaseEffect.clear(p);
+        VisionPayload.sync(p, VisionProfile.CLEAR);
         FaceState.set(p, 0);
         adjust(p,Attributes.MOVEMENT_SPEED,0);
         adjust(p,Attributes.BLOCK_BREAK_SPEED,0);
@@ -210,6 +213,7 @@ final class ClinicalItem extends Item {
         var effects = new EnumMap<Condition, Integer>(Condition.class);
         long age = data.getLong("age");
         boolean critical = false;
+        var vision = VisionProfile.CLEAR;
         for (var symptom : symptoms) {
             var condition = symptom.condition();
             double intensity = symptom.intensity();
@@ -219,7 +223,10 @@ final class ClinicalItem extends Item {
             healing = Math.max(healing, condition.heal * intensity / 100);
             if (condition == Condition.PLAGUE) maxHealth = -12 * intensity;
             effects.merge(condition, symptom.seconds() * 20, Math::max);
-            critical |= symptom.severity() == 4 && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
+            boolean acuteCritical = symptom.severity() == 4
+                    && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
+            critical |= acuteCritical;
+            vision = vision.combine(VisionProfile.forCase(condition, intensity, acuteCritical));
         }
         var dominant = symptoms.stream().max(Comparator.comparingDouble(NaturalCases.Symptoms::intensity));
         FaceState.set(player, VISUAL.get() && dominant.isPresent() ? FacePattern.frame(
@@ -230,6 +237,7 @@ final class ClinicalItem extends Item {
             CaseSounds.natural(player, symptom, age, AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
         }
         CaseEffect.syncNatural(player, effects);
+        VisionPayload.sync(player, vision);
         adjust(player, Attributes.MOVEMENT_SPEED, -movement);
         adjust(player, Attributes.BLOCK_BREAK_SPEED, -mining);
         adjust(player, Attributes.ATTACK_SPEED, -attack);
