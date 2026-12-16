@@ -12,7 +12,7 @@
 
 - [ ] **01 · Adquisición, contagios y prevención.** Diseño acordado; implementación y pruebas pendientes. [Especificación técnica](docs/design/contagios.md).
   - Proximidad a mobs y jugadores, densidad, aparición espontánea, ambiente, minería y alimentación.
-  - Integración estacional opcional con Serene Seasons; probabilidades y reglas configurables.
+  - Compatibilidad opcional con Serene Seasons (riesgos estacionales) y Farmer's Delight (riesgos alimentarios mediante etiquetas y reglas JSON); probabilidades configurables.
   - Incubación, duración, gravedad, complicaciones, simultaneidad, inmunidad, protección y persistencia.
   - Verificar rendimiento, compatibilidad y valores pendientes antes de habilitar los contagios naturales.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
@@ -20,6 +20,7 @@
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
 - [ ] **05 · Create.** Explorar una centrifugadora mecánica para el laboratorio.
 - [ ] **06 · Alimentación variada.** Dar a cada alimento ventajas propias y premiar la combinación de distintos nutrientes.
+  - **Compatibilidad opcional con Farmer's Delight y complementos.** Clasificar ingredientes y platos preparados mediante perfiles nutricionales configurables; validar sus etiquetas y excepciones.
   - **Escáner nutricional.** Mostrar con barras los niveles del jugador y el aporte de cada comida en proteínas, carbohidratos, lípidos, fibra, vitaminas y minerales.
   - **Etiquetas visuales.** Al pasar el cursor sobre un alimento, mostrar iconos y textos como «Rico en proteínas», «Rico en carbohidratos» o «Rico en lípidos».
   - **Variedad.** Para mantener todas las bonificaciones a la vez, el jugador tendrá que combinar alimentos con aportes complementarios.
