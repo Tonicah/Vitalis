@@ -1,6 +1,6 @@
 # Vitalis · Diseño de adquisición y prevención
 
-Estado: diseño acordado, pendiente de implementación y pruebas. Valores iniciales ajustables; son reglas ficticias de juego, no recomendaciones médicas.
+Estado: implementación en revisión. Adquisición natural deshabilitada por defecto hasta validar en Minecraft. Valores iniciales ajustables; son reglas ficticias de juego, no recomendaciones médicas.
 
 ## Motor común y configuración
 - Servidor autoritativo; supervivencia solamente para adquisición natural. Conservar frascos de prueba (135 s).
@@ -53,3 +53,14 @@ Al finalizar consumo, una tirada de gastroenteritis: cocinado 0%, fruta 0,5%, ve
 - Gripe/COVID/bronquitis → neumonía; resfriado → sinusitis/otitis; gastroenteritis → deshidratación futura; varicela → reactivación futura de zóster; Sculk → agravamiento. Mantener compatibilidad con complicaciones actuales.
 - Persistir casos e inmunidad tras muerte; 2 min sin daño de enfermedad tras reaparecer; evitar bucles de muerte. Pausar enfermedad, incubación e inmunidad al desconectar. Nuevos jugadores: 10 min de protección propuesta; comandos admin de infectar, curar, consultar y gestionar inmunidad (detalle pendiente). Creativo/espectador exentos de adquisición natural.
 - No introducir nuevos casos fuera de los 26 sin acordarlo. Completar reglas por enfermedad (incluidas las no asignadas), pesos, valores restantes y pruebas antes de habilitar en supervivencia. Priorizar pruebas de límites, persistencia, configuración inválida, compatibilidad opcional, densidad y rendimiento real. No dar por implementado lo documentado.
+
+
+## Decisiones de implementación
+
+- El TOML del servidor se llama `vitalis-acquisition.toml`. Las reglas se copian a `config/vitalis-acquisition.json` al arrancar. Reiniciar el servidor tras editar el JSON. Si el archivo es inválido, se detienen las adquisiciones nuevas y los casos guardados continúan con las reglas integradas.
+- En cada ciclo se evalúan proximidad compartida, ambiente con minería y aparición espontánea en ese orden. El consumo se evalúa al finalizar el uso del alimento. Cada vía tiene como máximo un resultado. Si los pesos de una vía superan el 100%, se dividen por su suma. Si varias exposiciones ambientales proponen la misma enfermedad, se usa el mayor riesgo por enfermedad, incluido Sculk en Deep Dark.
+- En frío, lluvia y pantano, los pesos de enfermedades comparten el porcentaje indicado para la exposición. El 1% de calor se asigna a migraña mientras faltan nutrición e hidratación. La profundidad usa los cinco tramos acordados y la actividad de minería aplica ×0,25, ×1, ×1,5 y ×2. Los periodos de descanso tras dormir reducen la migraña durante diez minutos.
+- La protección se multiplica por pieza y conserva el hueco del resultado original en el sorteo. Si evita el caso, cada pieza que contribuyó pierde un punto de durabilidad. Las máscaras y el traje están disponibles en creativo. Curios reconoce las máscaras si existe una ranura de cabeza.
+- Un caso principal ocupa plaza desde la incubación. Las complicaciones duran la fase aguda del caso principal y los casos crónicos conservan su predisposición entre crisis. Los frascos mantienen sus 135 segundos, sus propios efectos y su ficha de prueba. Mientras hay un frasco activo se muestran sus síntomas. Los relojes naturales siguen avanzando.
+- Comandos de operador: `/vitalis infectar <jugador> <enfermedad>`, `/vitalis curar <jugador>`, `/vitalis consultar <jugador>` y `/vitalis inmunidad <jugador> <enfermedad> <segundos>`. Infectar fuerza el caso respetando plazas y duplicados. Curar termina los casos naturales activos y conserva el historial.
+- Pruebas dentro de Minecraft: frascos, ficha e incubación silenciosa, contagio presintomático entre dos jugadores, densidad y carga con granjas, muerte/reconexión, daño tras reaparecer, comida y sushi, desgaste y ranuras opcionales, estaciones por dimensión, clima bajo techo, nieve y estructuras móviles de Aeronautics.

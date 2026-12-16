@@ -24,6 +24,32 @@ final class CaseSounds {
         registry.register(bus);
     }
 
+    static void natural(ServerPlayer player, NaturalCases.Symptoms symptoms, long age, float volume, boolean gestures) {
+        if ((!gestures && volume <= 0) || player.isSpectator()) return;
+        var state = symptoms.state();
+        if (!state.contains("nextNaturalSound")) state.putLong("nextNaturalSound", age + 3);
+        if (age < state.getLong("nextNaturalSound")) return;
+        var condition = symptoms.condition();
+        var choices = Symptom.active(condition, symptoms.phaseTicks(), condition == Condition.COVID ? 65 : 0);
+        if (choices.isEmpty()) return;
+        int next = player.getRandom().nextInt(choices.size());
+        var cue = choices.get(next);
+        int pause = Symptom.pauseSeconds(player.getRandom().nextInt(Symptom.MAX_PAUSE - Symptom.MIN_PAUSE + 1));
+        state.putLong("nextNaturalSound", age + pause);
+        var gesture = Gesture.forCue(condition, cue);
+        if (gestures && gesture != Gesture.NONE) GesturePayload.send(player, gesture);
+        if (volume <= 0) return;
+        var sound = EVENTS.get(cue).get();
+        float gain = volume * (Condition.phase(symptoms.phaseTicks()) == Condition.Phase.PEAK ? .64f : .45f);
+        float pitch = .95f + .1f * player.getRandom().nextFloat();
+        if (cue.privateSound()) {
+            player.playNotifySound(sound, SoundSource.PLAYERS, gain * .65f, pitch);
+        } else {
+            player.serverLevel().playSound(null, player.getX(), player.getEyeY(), player.getZ(), sound,
+                    SoundSource.PLAYERS, gain, pitch);
+        }
+    }
+
     // Called once per game second. The timer belongs to the case, even after reconnecting.
     static void tick(ServerPlayer p, CompoundTag state, Condition c, int remaining, int roll, float volume, boolean gestures) {
         if (state.contains("gestureUntil") && remaining <= state.getInt("gestureUntil")) state.remove("gestureUntil");

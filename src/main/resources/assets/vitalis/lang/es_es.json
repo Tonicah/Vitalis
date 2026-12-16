@@ -74,5 +74,8 @@
   "subtitles.vitalis.joint": "Crujido articular",
   "subtitles.vitalis.crystal": "Tintineo de cristales",
   "subtitles.vitalis.echo": "Eco de Sculk",
-  "subtitles.vitalis.retch": "Arcada"
+  "subtitles.vitalis.retch": "Arcada",
+  "item.vitalis.basic_mask": "Mascarilla básica",
+  "item.vitalis.advanced_mask": "Mascarilla avanzada",
+  "item.vitalis.bio_suit": "Traje biológico"
 }

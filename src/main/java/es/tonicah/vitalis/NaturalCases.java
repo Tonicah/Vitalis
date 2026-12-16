@@ -1,0 +1,180 @@
+package es.tonicah.vitalis;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+final class NaturalCases {
+    private static final String KEY = "vitalis:natural";
+    private static final Condition[] CONDITIONS = Condition.values();
+
+    record Symptoms(Condition condition, CompoundTag state, int phaseTicks, int severity, int seconds) {
+        double intensity() {
+            if (severity == 0) return 0;
+            double phase = switch (Condition.phase(phaseTicks)) {
+                case EARLY -> .40;
+                case PEAK -> 1;
+                case RECOVERY -> .20;
+            };
+            return phase * severity / 4;
+        }
+    }
+
+    static CompoundTag read(ServerPlayer player) {
+        return player.getPersistentData().getCompound(KEY);
+    }
+
+    static CompoundTag initialize(ServerPlayer player) {
+        var persistent = player.getPersistentData();
+        if (persistent.contains(KEY)) return persistent.getCompound(KEY);
+        var data = new CompoundTag();
+        data.put("cases", new CompoundTag());
+        data.put("immunity", new CompoundTag());
+        data.put("history", new CompoundTag());
+        data.put("relapses", new CompoundTag());
+        if (player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) < 100) {
+            data.putLong("protectedUntil", AcquisitionConfig.WELCOME_SECONDS.get());
+        }
+        persistent.put(KEY, data);
+        return data;
+    }
+
+    static void clonePlayer(PlayerEvent.Clone event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var original = event.getOriginal().getPersistentData();
+        if (!original.contains(KEY)) return;
+        var data = original.getCompound(KEY).copy();
+        if (event.isWasDeath()) {
+            data.putLong("damageAfter", data.getLong("age") + AcquisitionConfig.RESPAWN_SECONDS.get());
+        }
+        player.getPersistentData().put(KEY, data);
+    }
+
+    static boolean hasSpace(CompoundTag data) {
+        int limit = AcquisitionConfig.SIMULTANEOUS.get() ? AcquisitionConfig.MAX_CASES.get() : 1;
+        return data.getCompound("cases").size() < limit;
+    }
+
+    static boolean eligible(CompoundTag data, Condition condition) {
+        long age = data.getLong("age");
+        return age >= data.getLong("protectedUntil") && hasSpace(data)
+                && !data.getCompound("cases").contains(condition.id)
+                && (AcquisitionConfig.REINFECTION.get() || !data.getCompound("history").contains(condition.id))
+                && (!AcquisitionConfig.IMMUNITY.get() || age >= data.getCompound("immunity").getLong(condition.id));
+    }
+
+    static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {
+        var cases = data.getCompound("cases");
+        if (cases.contains(condition.id)) return;
+        var state = new CompoundTag();
+        var random = player.getRandom();
+        int incubation = rule.incubation()[0] + random.nextInt(rule.incubation()[1] - rule.incubation()[0] + 1);
+        double variation = AcquisitionConfig.VARIATION.get();
+        int duration = Math.max(incubation + 3, (int) Math.round(rule.duration()
+                * (1 + (2 * random.nextDouble() - 1) * variation)));
+        int symptomatic = duration - incubation;
+        int[] stages = rule.stages();
+        int total = stages[0] + stages[1] + stages[2];
+        int early = Math.max(1, Math.min(symptomatic - 2, (int) ((long) symptomatic * stages[0] / total)));
+        int recovery = Math.max(1, Math.min(symptomatic - early - 1, (int) ((long) symptomatic * stages[2] / total)));
+        long age = data.getLong("age");
+        state.putLong("onset", age + incubation);
+        state.putLong("acute", age + incubation + early);
+        state.putLong("recover", age + duration - recovery);
+        state.putLong("end", age + duration);
+        double sum = 0;
+        for (double weight : rule.severity()) sum += weight;
+        double point = random.nextDouble() * sum;
+        int severity = rule.severity().length - 1;
+        for (int i = 0; i < rule.severity().length; i++) {
+            if (point < rule.severity()[i]) {
+                severity = i;
+                break;
+            }
+            point -= rule.severity()[i];
+        }
+        state.putInt("severity", severity);
+        cases.put(condition.id, state);
+        if (rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
+        data.getCompound("history").putBoolean(condition.id, true);
+    }
+
+    static List<Symptoms> advance(ServerPlayer player, CompoundTag data, AcquisitionRules rules) {
+        long age = data.getLong("age") + 1;
+        data.putLong("age", age);
+        var cases = data.getCompound("cases");
+        var visible = new ArrayList<Symptoms>();
+        for (Condition condition : CONDITIONS) {
+            if (!cases.contains(condition.id)) continue;
+            var state = cases.getCompound(condition.id);
+            var rule = rules.disease(condition);
+            if (age >= state.getLong("end")) {
+                cases.remove(condition.id);
+                if (rule.immunity() > 0) data.getCompound("immunity").putLong(condition.id, age + rule.immunity());
+                data.putLong("protectedUntil", Math.max(data.getLong("protectedUntil"),
+                        age + AcquisitionConfig.RECOVERY_SECONDS.get()));
+                continue;
+            }
+            if (age < state.getLong("onset")) continue;
+            if (age >= state.getLong("acute") && !state.getBoolean("rolledComplication")) {
+                state.putBoolean("rolledComplication", true);
+                if (state.getInt("severity") > 0 && !rule.complications().isEmpty()) {
+                    double[] weights = new double[CONDITIONS.length];
+                    for (Condition candidate : CONDITIONS) {
+                        if (candidate == condition || !cases.contains(candidate.id)) {
+                            weights[candidate.ordinal()] = rule.complications().getOrDefault(candidate.id, 0.0);
+                        }
+                    }
+                    int selected = AcquisitionRoll.choose(player.getRandom().nextDouble(), weights);
+                    if (selected == condition.ordinal()) {
+                        state.putInt("severity", Math.min(4, state.getInt("severity") + 1));
+                    } else if (selected >= 0) {
+                        state.putString("complication", CONDITIONS[selected].id);
+                    }
+                }
+            }
+            int seconds = (int) (state.getLong("end") - age);
+            boolean acute = age >= state.getLong("acute") && age < state.getLong("recover");
+            int phaseTicks = age < state.getLong("acute") ? 2000 : acute ? 1000 : 400;
+            var symptom = new Symptoms(condition, state, phaseTicks, state.getInt("severity"), seconds);
+            if (symptom.severity() > 0) visible.add(symptom);
+            Condition complication = Condition.fromId(state.getString("complication"));
+            if (acute && complication != null && !cases.contains(complication.id)) {
+                if (!state.contains("complicationSounds")) state.put("complicationSounds", new CompoundTag());
+                visible.add(new Symptoms(complication, state.getCompound("complicationSounds"),
+                        phaseTicks, Math.max(2, symptom.severity()), (int) (state.getLong("recover") - age)));
+            }
+        }
+        return visible;
+    }
+
+    static boolean contagious(CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {
+        if (rule.player() <= 0) return false;
+        var cases = data.getCompound("cases");
+        if (!cases.contains(condition.id)) return false;
+        long age = data.getLong("age");
+        var state = cases.getCompound(condition.id);
+        return age < state.getLong("recover") && (age >= state.getLong("onset") || rule.presymptomatic());
+    }
+
+    static void chart(ServerPlayer player) {
+        var data = read(player);
+        long age = data.getLong("age");
+        var cases = data.getCompound("cases");
+        int severity = 0;
+        int visible = 0;
+        for (String id : cases.getAllKeys()) {
+            var state = cases.getCompound(id);
+            if (age >= state.getLong("onset") && state.getInt("severity") > 0) {
+                visible++;
+                severity = Math.max(severity, state.getInt("severity"));
+            }
+        }
+        player.displayClientMessage(Component.literal(visible == 0 ? "Vitalis · Sin síntomas activos"
+                : "Vitalis · Casos con síntomas: " + visible + " · Nivel máximo: " + severity), true);
+    }
+}

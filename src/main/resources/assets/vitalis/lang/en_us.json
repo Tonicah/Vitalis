@@ -74,5 +74,8 @@
   "subtitles.vitalis.joint": "Joint crack",
   "subtitles.vitalis.crystal": "Crystal chime",
   "subtitles.vitalis.echo": "Sculk echo",
-  "subtitles.vitalis.retch": "Retching"
+  "subtitles.vitalis.retch": "Retching",
+  "item.vitalis.basic_mask": "Basic Mask",
+  "item.vitalis.advanced_mask": "Advanced Mask",
+  "item.vitalis.bio_suit": "Biological Suit"
 }

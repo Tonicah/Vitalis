@@ -1,6 +1,7 @@
 package es.tonicah.vitalis;
 
 import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +31,17 @@ final class CaseEffect extends MobEffect {
 
     static void clear(ServerPlayer player) {
         for (var type : TYPES.values()) player.removeEffect(type);
+    }
+
+    static void syncNatural(ServerPlayer player, Map<Condition, Integer> active) {
+        for (var entry : TYPES.entrySet()) {
+            Integer remaining = active.get(entry.getKey());
+            if (remaining == null) {
+                if (player.hasEffect(entry.getValue())) player.removeEffect(entry.getValue());
+            } else {
+                sync(player, entry.getKey(), remaining);
+            }
+        }
     }
 
     static void sync(ServerPlayer player, Condition c, int ticks) {

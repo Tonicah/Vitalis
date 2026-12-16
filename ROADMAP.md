@@ -10,11 +10,11 @@
 
 ## Próximas etapas
 
-- [ ] **01 · Adquisición, contagios y prevención.** Diseño acordado; implementación y pruebas pendientes. [Especificación técnica](docs/design/contagios.md).
-  - Proximidad a mobs y jugadores, densidad, aparición espontánea, ambiente, minería y alimentación.
-  - Compatibilidad opcional con Serene Seasons (riesgos estacionales) y Farmer's Delight (riesgos alimentarios mediante etiquetas y reglas JSON); probabilidades configurables.
-  - Incubación, duración, gravedad, complicaciones, simultaneidad, inmunidad, protección y persistencia.
-  - Verificar rendimiento, compatibilidad y valores pendientes antes de habilitar los contagios naturales.
+- [ ] **01 · Adquisición, contagios y prevención.** Implementación en revisión. Activación natural deshabilitada por defecto hasta validar en Minecraft. [Especificación técnica](docs/design/contagios.md).
+  - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
+  - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
+  - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
+  - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
