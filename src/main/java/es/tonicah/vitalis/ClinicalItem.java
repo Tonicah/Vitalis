@@ -66,7 +66,12 @@ final class ClinicalItem extends Item {
         if(p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         CaseEffect.sync(p,c,t);
         boolean critical = c.critical(t, roll);
-        VisionPayload.sync(p, VisionProfile.forCase(c, critical ? 1 : f, critical));
+        int grade = c.severity(t, roll);
+        var profile = VisionProfile.forCase(c, critical ? 1 : f, grade);
+        if (c.complication(roll) && t <= 1200) {
+            profile = profile.combine(VisionProfile.forCase(Condition.PNEUMONIA, f, grade));
+        }
+        VisionPayload.sync(p, profile);
         FaceState.set(p, VISUAL.get() ? FacePattern.frame(c, t) : 0);
         if(c.complication(roll) && t<=1200) CaseEffect.sync(p,Condition.PNEUMONIA,t);
     }
@@ -166,10 +171,7 @@ final class ClinicalItem extends Item {
     }
 
     private static void emitSymptoms(ServerPlayer p, Condition c, int t, Condition.Signal signal) {
-        boolean sweat=switch(signal) {
-            case FEVER, CHILL, BREATH, PAIN, FATIGUE -> true;
-            default -> c==Condition.FLU1918 || c==Condition.PLAGUE;
-        };
+        boolean sweat = VisionProfile.sweats(c);
         if(VISUAL.get() && sweat && t%40==0) {
             for(int side:new int[]{-1,1}) {
                 double angle=Math.toRadians(p.getYHeadRot()+side*55);
@@ -184,12 +186,11 @@ final class ClinicalItem extends Item {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
-        if(VISUAL.get() && c != Condition.CHICKENPOX && c != Condition.SHINGLES
+        if(VISUAL.get() && signal != Condition.Signal.SKIN
                 && signal != Condition.Signal.EAR) {
             var particle=switch(signal) {
                 case SNEEZE -> ParticleTypes.SNEEZE;
                 case COUGH,BREATH -> ParticleTypes.CLOUD;
-                case SKIN -> ParticleTypes.DAMAGE_INDICATOR;
                 case GUT -> ParticleTypes.ITEM_SLIME;
                 case JOINT -> ParticleTypes.CRIT;
                 case CHILL -> ParticleTypes.SNOWFLAKE;
@@ -226,7 +227,12 @@ final class ClinicalItem extends Item {
             boolean acuteCritical = symptom.severity() == 4
                     && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
             critical |= acuteCritical;
-            vision = vision.combine(VisionProfile.forCase(condition, intensity, acuteCritical));
+            int grade = switch (Condition.phase(symptom.phaseTicks())) {
+                case EARLY -> Math.min(2, symptom.severity() + 1);
+                case PEAK -> symptom.severity() + 1;
+                case RECOVERY -> 1;
+            };
+            vision = vision.combine(VisionProfile.forCase(condition, intensity, grade));
         }
         var dominant = symptoms.stream().max(Comparator.comparingDouble(NaturalCases.Symptoms::intensity));
         FaceState.set(player, VISUAL.get() && dominant.isPresent() ? FacePattern.frame(

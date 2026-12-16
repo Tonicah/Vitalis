@@ -14,7 +14,9 @@
   - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
   - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
   - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
-  - [x] Efectos en primera persona para fiebre, conjuntivitis y peste bubónica crítica, con intensidad ajustable. [Vistas ilustrativas](README.md#efectos-en-primera-persona).
+  - [x] Perfiles visuales para los 26 casos, con sudor, empañado, mareos y niebla gradual según síntomas.
+  - [x] Monitor DEBUG de administrador, con peligrosidad y diez evaluaciones reales. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
+  - [ ] Ajustar la visibilidad y la cadencia del mareo tras las pruebas. Validar permisos, retirada del monitor y aislamiento entre jugadores.
   - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales. Comprobar los efectos con frascos y casos naturales, cambio de cámara y convivencia con shaders.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.

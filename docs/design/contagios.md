@@ -64,3 +64,21 @@ Al finalizar consumo, una tirada de gastroenteritis: cocinado 0%, fruta 0,5%, ve
 - Un caso principal ocupa plaza desde la incubación. Las complicaciones duran la fase aguda del caso principal y los casos crónicos conservan su predisposición entre crisis. Los frascos mantienen sus 135 segundos, sus propios efectos y su ficha de prueba. Mientras hay un frasco activo se muestran sus síntomas. Los relojes naturales siguen avanzando.
 - Comandos de operador: `/vitalis infectar <jugador> <enfermedad>`, `/vitalis curar <jugador>`, `/vitalis consultar <jugador>` y `/vitalis inmunidad <jugador> <enfermedad> <segundos>`. Infectar fuerza el caso respetando plazas y duplicados. Curar termina los casos naturales activos y conserva el historial.
 - Pruebas dentro de Minecraft: frascos, ficha e incubación silenciosa, contagio presintomático entre dos jugadores, densidad y carga con granjas, muerte/reconexión, daño tras reaparecer, comida y sushi, desgaste y ranuras opcionales, estaciones por dimensión, clima bajo techo, nieve y estructuras móviles de Aeronautics.
+
+
+## Monitor de desarrollo
+
+En creativo o con `/give @s vitalis:debug_monitor`. Requiere permiso 2 en el servidor. Se activa al llevarlo en el inventario. Clic derecho alterna el HUD y Re Pág / Av Pág cambia de página. Para observar adquisición, habilitarla en la configuración del servidor y pasar a supervivencia. El monitor no salta la protección inicial ni fuerza tiradas.
+
+- El servidor comprueba inventario y permisos, actualiza cada 20 ticks escalonados por UUID y mantiene hasta diez evaluaciones en memoria por observador. Al desactivar se descarta la sesión. Los datos no se difunden a otros jugadores.
+- El contador marca la próxima comprobación programada, incluso si terminará omitida. La comida se evalúa al consumir. Las muestras indican hora del servidor y se conservan hasta la siguiente evaluación de esa vía. N/D indica que falta una medición aplicable. La minería cuenta hasta 61 y muestra el último bloque contado mientras se observaba.
+- Azul indica estado, amarillo omisión, verde negativo (incluida protección eficaz) y rojo positivo. El tiempo en µs incluye la instrumentación hasta registrar el resultado. Una vía sin peso elegible puede consumir la tirada original sin iniciar un caso.
+- Peligrosidad clasifica la probabilidad final de la evaluación, condicionada al foco y candidato seleccionados en proximidad. Usa los umbrales de rareza del JSON: bajo por debajo de uncommon, moderado desde uncommon, alto desde common y crítico desde very_common. Con los valores iniciales los cortes son 1,5 %, 3 % y 5 %. No representa un riesgo acumulado.
+- Cada candidato parte de la probabilidad de su regla. Se aplican los factores de actividad, descanso, densidad, configuración y estación que correspondan. Por enfermedad se toman máximos independientes antes y después del equipo. Las sumas se dividen por el máximo entre 1 y el peso total previo al equipo. La cabecera muestra riesgo conjunto antes y después de protección. El sorteo recorre los intervalos originales y puede quedar dentro de una zona protegida. No basta comparar el azar con el total reducido.
+- Se muestran los equipos coincidentes y la reducción efectiva de cada evaluación. Curios, Farmer's Delight y Serene Seasons siguen siendo opcionales. Se reutilizan las entidades y los sorteos de la partida. No se guardan trazas en disco.
+
+## Síntomas en primera persona
+
+[Tabla de perfiles y distancias](fase-01-correcciones.md). La gravedad natural interna 0 es asintomática. Los grados 1–4 se muestran como II–V. En inicio se usa II, en fase aguda el grado completo y en recuperación I. Los frascos usan su escala I–V y su temporizador original. Cada componente toma el máximo de los casos sintomáticos. Solo se sincronizan cambios de perfil.
+
+El cliente interpola opacidad y alcance relativo de la niebla sin tocar chunks. El mareo usa la distorsión nativa durante 80 ticks, con una pausa de 42 menos 6 segundos por grado (36 a 12 s). Respeta la intensidad de Vitalis y la escala de distorsión del juego. No añade efectos de estado. Quedan pendientes el ajuste visual y la comprobación en multijugador.

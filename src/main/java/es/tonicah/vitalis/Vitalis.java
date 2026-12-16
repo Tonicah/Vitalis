@@ -33,12 +33,14 @@ public class Vitalis {
         CaseSounds.register(bus);
         bus.addListener(GesturePayload::register);
         bus.addListener(VisionPayload::register);
+        bus.addListener(DebugPayload::register);
         NeoForge.EVENT_BUS.addListener(VisionPayload::changeDimension);
         FaceState.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());
         var scope = items.registerSimpleBlockItem("microscope", microscope);
+        items.register("debug_monitor", DebugMonitor::new);
         items.register("chart", () -> new ClinicalItem(null));
         items.register("catalog", () -> new ClinicalItem(null, true));
         for (Condition condition : Condition.values()) {

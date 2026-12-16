@@ -76,14 +76,27 @@ final class NaturalDiseaseEvents {
     }
 
     private static void stopServer(ServerStoppedEvent event) {
+        DebugMonitor.clear();
         exposure = null;
         rules = null;
     }
 
-    private static boolean acquiring(ServerPlayer player, CompoundTag data) {
-        return exposure != null && AcquisitionConfig.ENABLED.get() && player.isAlive()
-                && player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
-                && data.getLong("age") >= data.getLong("protectedUntil") && NaturalCases.hasSpace(data);
+    private static String blocked(ServerPlayer player, CompoundTag data) {
+        if (exposure == null) return "reglas inválidas";
+        if (!AcquisitionConfig.ENABLED.get()) return "desactivada";
+        if (!player.isAlive()) return "muerto";
+        if (player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) return "fuera de supervivencia";
+        if (data.getLong("age") < data.getLong("protectedUntil")) return "protección general";
+        return NaturalCases.hasSpace(data) ? null : "límite de casos";
+    }
+
+    private static boolean begin(ServerPlayer player, CompoundTag data, String source, DebugMonitor.Session debug) {
+        String reason = blocked(player, data);
+        if (debug != null) {
+            debug.begin(source);
+            if (reason != null) debug.skip(reason);
+        }
+        return reason == null;
     }
 
     private static void tick(PlayerTickEvent.Post event) {
@@ -91,6 +104,8 @@ final class NaturalDiseaseEvents {
         int offset = player.getUUID().hashCode();
         if (Math.floorMod(player.tickCount + offset, 20) != 0) return;
         var data = NaturalCases.initialize(player);
+        DebugMonitor.refresh(player);
+        var debug = DebugMonitor.observing(player);
         long age = data.getLong("age");
         boolean presenting = data.getBoolean("presenting");
         List<NaturalCases.Symptoms> symptoms;
@@ -107,19 +122,22 @@ final class NaturalDiseaseEvents {
         if (Math.floorMod(age + offset, AcquisitionConfig.EXPOSURE_SECONDS.get()) == 0) {
             int broken = data.getInt("minedBlocks");
             data.remove("minedBlocks");
-            if (acquiring(player, data)) exposure.proximity(player, data);
-            if (acquiring(player, data)) exposure.environment(player, data, broken);
+            if (begin(player, data, "Proximidad", debug)) exposure.proximity(player, data, debug);
+            if (begin(player, data, "Entorno", debug)) exposure.environment(player, data, broken, debug);
+            if (debug != null) debug.block = "N/D";
         }
         if (age >= AcquisitionConfig.SPONTANEOUS_SECONDS.get()
                 && Math.floorMod(age + offset, AcquisitionConfig.SPONTANEOUS_SECONDS.get()) == 0
-                && acquiring(player, data)) exposure.spontaneous(player, data);
+                && begin(player, data, "Espontánea", debug)) exposure.spontaneous(player, data, debug);
+        if (debug != null) debug.send(player, data, blocked(player, data), offset, exposure);
     }
 
     private static void consume(LivingEntityUseItemEvent.Finish event) {
         if (rules == null || !(event.getEntity() instanceof ServerPlayer player)
                 || !event.getItem().has(DataComponents.FOOD)) return;
         var data = NaturalCases.initialize(player);
-        if (acquiring(player, data)) exposure.food(player, data, event.getItem());
+        var debug = DebugMonitor.observing(player);
+        if (begin(player, data, "Comida", debug)) exposure.food(player, data, event.getItem(), debug);
     }
 
     private static void mine(BlockEvent.BreakEvent event) {
@@ -131,6 +149,9 @@ final class NaturalDiseaseEvents {
         int blocks = data.getInt("minedBlocks");
         if (blocks < 61 && exposure.miningBlock(event.getState().getBlockHolder())) {
             data.putInt("minedBlocks", blocks + 1);
+            var debug = DebugMonitor.observing(player);
+            if (debug != null) debug.block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getKey(event.getState().getBlock()).toString();
         }
     }
 

@@ -21,7 +21,11 @@ import net.minecraft.world.phys.AABB;
 final class Exposure {
     private static final Condition[] CONDITIONS = Condition.values();
 
-    private record Candidate(Condition condition, double chance, Trigger trigger) {}
+    private record Candidate(Condition condition, double chance, Trigger trigger, double base) {
+        Candidate(Condition condition, double chance, Trigger trigger) {
+            this(condition, chance, trigger, chance);
+        }
+    }
     private record Protection(ItemStack stack, EquipmentSlot slot, double reduction) {}
     private record Source(List<Candidate> options) {}
     private record Selector(ResourceLocation id, boolean tag) {
@@ -67,16 +71,24 @@ final class Exposure {
         return !stack.isEmpty() && matches(items, Registries.ITEM, stack.getItemHolder());
     }
 
-    void proximity(ServerPlayer player, CompoundTag data) {
+    void proximity(ServerPlayer player, CompoundTag data, DebugMonitor.Session debug) {
         boolean mobs = AcquisitionConfig.MOBS.get();
         boolean players = AcquisitionConfig.PLAYERS.get();
-        if (!mobs && !players) return;
+        if (!mobs && !players) {
+            if (debug != null) debug.skip("mobs y jugadores desactivados");
+            return;
+        }
         double radius = AcquisitionConfig.RADIUS.get();
-        if (radius == 0) return;
+        if (radius == 0) {
+            if (debug != null) debug.skip("radio cero");
+            return;
+        }
         var area = AABB.ofSize(player.position(), 2 * radius, 2 * radius, 2 * radius);
         var nearby = player.serverLevel().getEntities(player, area, entity -> entity.isAlive()
                 && entity.distanceToSqr(player) <= radius * radius
                 && (entity instanceof ServerPlayer ? players && !entity.isSpectator() : mobs));
+        var distances = debug == null ? null : new java.util.TreeMap<String, java.util.DoubleSummaryStatistics>();
+        String selectedSource = null;
         int compatible = 0;
         Source chosen = null;
         var random = player.getRandom();
@@ -98,14 +110,39 @@ final class Exposure {
             }
             if (source.options.isEmpty()) continue;
             compatible++;
-            if (random.nextInt(compatible) == 0) chosen = source;
+            boolean selected = random.nextInt(compatible) == 0;
+            if (selected) chosen = source;
+            if (debug != null) {
+                String type = entity instanceof ServerPlayer ? "jugador contagioso"
+                        : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+                double distance = entity.distanceTo(player);
+                distances.computeIfAbsent(type, key -> new java.util.DoubleSummaryStatistics()).accept(distance);
+                if (selected) selectedSource = type + " " + DebugMonitor.number(distance) + " m";
+            }
         }
-        if (chosen == null) return;
+        if (debug != null) {
+            var summary = new StringBuilder("radio ").append(radius).append(" · compatibles ").append(compatible)
+                    .append("/").append(nearby.size());
+            distances.forEach((type, stats) -> {
+                if (summary.length() < 500) summary.append(" ").append(stats.getCount()).append("× ").append(type)
+                        .append(" ").append(DebugMonitor.number(stats.getMin())).append("–")
+                        .append(DebugMonitor.number(stats.getMax())).append(" m");
+            });
+            if (selectedSource != null) summary.append(" · foco ").append(selectedSource);
+            debug.context(summary.toString());
+        }
+        if (chosen == null) {
+            if (debug != null) debug.skip("sin fuentes compatibles");
+            return;
+        }
         var eligible = chosen.options.stream().filter(option -> NaturalCases.eligible(data, option.condition)).toList();
-        if (eligible.isEmpty()) return;
+        if (eligible.isEmpty()) {
+            if (debug != null) debug.skip(chosen.options.stream().map(c -> excluded(data, c.condition)).toList().toString());
+            return;
+        }
         var candidate = eligible.get(random.nextInt(eligible.size()));
         double density = AcquisitionConfig.DENSITY.get(AcquisitionRoll.density(compatible)).get();
-        evaluate(player, data, Route.PROXIMITY, List.of(candidate), density);
+        evaluate(player, data, Route.PROXIMITY, List.of(candidate), density, debug);
     }
 
     private Source mobSource(net.minecraft.world.entity.EntityType<?> type) {
@@ -124,8 +161,11 @@ final class Exposure {
         return new Source(options);
     }
 
-    void environment(ServerPlayer player, CompoundTag data, int blocks) {
-        if (!AcquisitionConfig.ENVIRONMENT.get() && !AcquisitionConfig.MINING.get()) return;
+    void environment(ServerPlayer player, CompoundTag data, int blocks, DebugMonitor.Session debug) {
+        if (!AcquisitionConfig.ENVIRONMENT.get() && !AcquisitionConfig.MINING.get()) {
+            if (debug != null) debug.skip("entorno y minería desactivados");
+            return;
+        }
         var level = player.serverLevel();
         var position = player.blockPosition();
         var biome = level.getBiome(position);
@@ -136,6 +176,12 @@ final class Exposure {
         boolean rain = level.isRainingAt(position);
         boolean water = player.isUnderWater();
         var dimension = level.dimension().location();
+        if (debug != null) {
+            debug.context(biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
+                    + " lluvia " + (rain ? "sí" : "no") + " inmersión " + (water ? "sí" : "no")
+                    + " Y " + position.getY() + " minería " + blocks + " " + debug.block
+                    + " ×" + DebugMonitor.number(miningFactor));
+        }
         var candidates = new ArrayList<Candidate>();
         for (var rule : rules.environment()) {
             double scale;
@@ -164,14 +210,17 @@ final class Exposure {
                 if (condition == Condition.ASTHMA && rule.trigger() == Trigger.MINING
                         && !data.getCompound("relapses").contains(condition.id)) continue;
                 double chance = rule.chances().getOrDefault(condition.id, 0.0) * scale;
-                if (chance > 0) candidates.add(new Candidate(condition, chance, rule.trigger()));
+                if (chance > 0) candidates.add(new Candidate(condition, chance, rule.trigger(), rule.chances().get(condition.id)));
             }
         }
-        evaluate(player, data, Route.ENVIRONMENT, candidates, 1);
+        evaluate(player, data, Route.ENVIRONMENT, candidates, 1, debug);
     }
 
-    void spontaneous(ServerPlayer player, CompoundTag data) {
-        if (!AcquisitionConfig.SPONTANEOUS.get()) return;
+    void spontaneous(ServerPlayer player, CompoundTag data, DebugMonitor.Session debug) {
+        if (!AcquisitionConfig.SPONTANEOUS.get()) {
+            if (debug != null) debug.skip("desactivada");
+            return;
+        }
         long age = data.getLong("age");
         var candidates = new ArrayList<Candidate>();
         var relapses = data.getCompound("relapses");
@@ -181,32 +230,69 @@ final class Exposure {
             if (condition == Condition.MIGRAINE && age < data.getLong("restedUntil")) {
                 chance *= AcquisitionConfig.RESTED_MIGRAINE.get();
             }
-            if (chance > 0) candidates.add(new Candidate(condition, chance, null));
+            if (chance > 0) candidates.add(new Candidate(condition, chance, null, rules.disease(condition).spontaneous()));
         }
-        evaluate(player, data, Route.SPONTANEOUS, candidates, 1);
+        evaluate(player, data, Route.SPONTANEOUS, candidates, 1, debug);
     }
 
-    void food(ServerPlayer player, CompoundTag data, ItemStack stack) {
-        if (!AcquisitionConfig.FOOD.get()) return;
+    void food(ServerPlayer player, CompoundTag data, ItemStack stack, DebugMonitor.Session debug) {
+        if (debug != null) debug.context(DebugMonitor.item(stack));
+        if (!AcquisitionConfig.FOOD.get()) {
+            if (debug != null) debug.skip("desactivada");
+            return;
+        }
         for (boolean tags : new boolean[]{false, true}) {
             for (var rule : rules.food()) {
                 if (rule.farmersDelight() && (!mods.farmersDelight || !AcquisitionConfig.FARMERS_DELIGHT.get())) continue;
                 for (String value : rule.items()) {
                     var selector = selectors.get(value);
                     if (selector.tag != tags || !selector.matches(Registries.ITEM, stack.getItemHolder())) continue;
+                    if (debug != null) debug.context(DebugMonitor.item(stack) + " " + value
+                            + (rule.farmersDelight() ? " Farmer's Delight" : ""));
                     evaluate(player, data, Route.FOOD,
-                            List.of(new Candidate(Condition.GASTROENTERITIS, rule.chance(), null)), 1);
+                            List.of(new Candidate(Condition.GASTROENTERITIS, rule.chance(), null)), 1, debug);
                     return;
                 }
             }
         }
+        if (debug != null) debug.skip("sin regla alimentaria aplicable");
     }
 
-    private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale) {
-        if (candidates.isEmpty() || !NaturalCases.hasSpace(data)) return;
+    private String excluded(CompoundTag data, Condition condition) {
+        return condition.id + (NaturalCases.hasCurrentCase(data, condition) ? " ya activa"
+                : !AcquisitionConfig.REINFECTION.get() && data.getCompound("history").contains(condition.id)
+                ? " reinfección desactivada" : " inmunidad");
+    }
+
+    String gear(ServerPlayer player) {
+        var items = new java.util.LinkedHashSet<String>();
+        for (var rule : rules.gear()) {
+            if (rule.slot().equals("curios")) continue;
+            var stack = player.getItemBySlot(EquipmentSlot.byName(rule.slot()));
+            if (matchesItem(rule.items(), stack)) items.add(DebugMonitor.item(stack));
+        }
+        for (var stack : mods.curios(player, item -> rules.gear().stream().anyMatch(
+                rule -> rule.slot().equals("curios") && matchesItem(rule.items(), item)))) {
+            items.add(DebugMonitor.item(stack));
+        }
+        return items.isEmpty() ? "sin coincidencias" : String.join(", ", items);
+    }
+
+    private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
+                          DebugMonitor.Session debug) {
+        if (candidates.isEmpty() || !NaturalCases.hasSpace(data)) {
+            if (debug != null) debug.skip(candidates.isEmpty() ? "sin candidatos" : "límite de casos");
+            return;
+        }
         double multiplier = scale * AcquisitionConfig.GLOBAL.get();
-        if (multiplier == 0) return;
+        if (multiplier == 0) {
+            if (debug != null) debug.skip("multiplicador cero");
+            return;
+        }
         int season = mods.season(player.serverLevel(), player.serverLevel().getBiome(player.blockPosition()));
+        var trace = debug == null ? null : new StringBuilder("global ×").append(AcquisitionConfig.GLOBAL.get())
+                .append(" densidad ×").append(scale).append(" estación ").append(seasonName(season));
+        var sources = debug == null ? null : new Candidate[CONDITIONS.length];
         var baseline = new double[CONDITIONS.length];
         var reduced = new double[CONDITIONS.length];
         var protections = new HashMap<Condition, List<Protection>>();
@@ -215,32 +301,82 @@ final class Exposure {
                     gear -> gear.slot().equals("curios") && matchesItem(gear.items(), stack))) : List.<ItemStack>of();
         for (var candidate : candidates) {
             Condition condition = candidate.condition;
-            if (!NaturalCases.eligible(data, condition)) continue;
+            if (!NaturalCases.eligible(data, condition)) {
+                if (debug != null) trace.append(" · ").append(excluded(data, condition));
+                continue;
+            }
             int index = condition.ordinal();
             var disease = rules.disease(condition);
             double raw = candidate.chance * multiplier * (season < 0 ? 1 : disease.seasons()[season]);
-            if (raw <= 0) continue;
+            if (raw <= 0) {
+                if (debug != null) trace.append(" · ").append(condition.id).append(" peso cero");
+                continue;
+            }
             Route actualRoute = candidate.trigger == Trigger.MINING ? Route.MINING : route;
             var worn = equipment(player, actualRoute, candidate.trigger, disease.respiratory(), curios);
             double risk = raw;
             for (var protection : worn) risk *= 1 - protection.reduction;
             baseline[index] = Math.max(baseline[index], raw);
             if (risk >= reduced[index]) {
+                if (debug != null) sources[index] = candidate;
                 reduced[index] = risk;
                 protections.put(condition, worn);
             }
         }
-        var outcome = AcquisitionRoll.protectedOutcome(player.getRandom().nextDouble(), baseline, reduced);
-        if (outcome.index() < 0) return;
-        Condition chosen = CONDITIONS[outcome.index()];
-        if (!outcome.prevented()) {
-            if (NaturalCases.eligible(data, chosen)) NaturalCases.start(player, data, chosen, rules.disease(chosen));
-            return;
+        double draw = player.getRandom().nextDouble();
+        var outcome = AcquisitionRoll.protectedOutcome(draw, baseline, reduced);
+        Condition chosen = outcome.index() < 0 ? null : CONDITIONS[outcome.index()];
+        boolean started = false;
+        if (chosen != null && !outcome.prevented() && NaturalCases.eligible(data, chosen)) {
+            NaturalCases.start(player, data, chosen, rules.disease(chosen));
+            started = true;
         }
+        if (debug != null) {
+            double total = java.util.Arrays.stream(baseline).sum();
+            double divisor = Math.max(1, total);
+            double effective = java.util.Arrays.stream(reduced).sum() / divisor;
+            if (total == 0) {
+                debug.skip(trace + " · sin peso elegible · azar " + DebugMonitor.number(draw));
+            } else {
+                if (chosen != null) trace.append(" · ").append(chosen.id);
+                if (outcome.prevented()) trace.append(" evitada por equipo");
+                if (started) trace.append(" incubación iniciada ")
+                        .append(data.getCompound("cases").getCompound(chosen.id).getLong("onset") - data.getLong("age"))
+                        .append(" s");
+                for (int i = 0; i < sources.length; i++) {
+                    var source = sources[i];
+                    if (source == null) continue;
+                    trace.append(" · ").append(source.condition.id).append(" ");
+                    if (source.trigger != null) trace.append(source.trigger).append(" ");
+                    trace.append(DebugMonitor.percent(source.base));
+                    if (source.base != source.chance) trace.append(" ×").append(DebugMonitor.number(source.chance / source.base));
+                    if (season >= 0) trace.append(" est. ×").append(rules.disease(source.condition).seasons()[season]);
+                    trace.append(" → ").append(DebugMonitor.percent(reduced[i] / divisor));
+                    if (baseline[i] > reduced[i]) {
+                        trace.append(" reducción ").append(DebugMonitor.percent(1 - reduced[i] / baseline[i]));
+                        for (var protection : protections.get(source.condition)) {
+                            trace.append(" ").append(DebugMonitor.item(protection.stack));
+                        }
+                    }
+                }
+                debug.result(total / divisor, effective, draw, started, trace.toString(), rules);
+            }
+        }
+        if (!outcome.prevented()) return;
         for (var protection : protections.getOrDefault(chosen, List.of())) {
             if (protection.slot != null) protection.stack.hurtAndBreak(1, player, protection.slot);
             else protection.stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
         }
+    }
+
+    private String seasonName(int season) {
+        return switch (season) {
+            case 0 -> "primavera";
+            case 1 -> "verano";
+            case 2 -> "otoño";
+            case 3 -> "invierno";
+            default -> "N/D";
+        };
     }
 
     private List<Protection> equipment(ServerPlayer player, Route route, Trigger trigger, boolean respiratory,

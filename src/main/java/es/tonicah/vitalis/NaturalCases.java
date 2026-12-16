@@ -134,6 +134,8 @@ final class NaturalCases {
             if (age < state.getLong("onset")) continue;
             if (age >= state.getLong("acute") && !state.getBoolean("rolledComplication")) {
                 state.putBoolean("rolledComplication", true);
+                var debug = DebugMonitor.observing(player);
+                if (debug != null) debug.begin("Complicación " + condition.id);
                 if (state.getInt("severity") > 0 && !rule.complications().isEmpty()) {
                     double[] weights = new double[CONDITIONS.length];
                     for (Condition candidate : CONDITIONS) {
@@ -141,12 +143,28 @@ final class NaturalCases {
                             weights[candidate.ordinal()] = rule.complications().getOrDefault(candidate.id, 0.0);
                         }
                     }
-                    int selected = AcquisitionRoll.choose(player.getRandom().nextDouble(), weights);
+                    double draw = player.getRandom().nextDouble();
+                    int selected = AcquisitionRoll.choose(draw, weights);
                     if (selected == condition.ordinal()) {
+                        state.putBoolean("worsened", true);
                         state.putInt("severity", Math.min(4, state.getInt("severity") + 1));
                     } else if (selected >= 0) {
                         state.putString("complication", CONDITIONS[selected].id);
                     }
+                    if (debug != null) {
+                        double total = java.util.Arrays.stream(weights).sum();
+                        var detail = new StringBuilder("opciones ");
+                        for (var entry : rule.complications().entrySet()) {
+                            var target = Condition.fromId(entry.getKey());
+                            detail.append(entry.getKey()).append(" ").append(DebugMonitor.percent(entry.getValue()))
+                                    .append(" → ").append(DebugMonitor.percent(weights[target.ordinal()] / Math.max(1, total))).append(" ");
+                        }
+                        if (selected >= 0) detail.append(selected == condition.ordinal() ? "agravamiento" : CONDITIONS[selected].id);
+                        debug.result(rule.complications().values().stream().mapToDouble(Double::doubleValue).sum(),
+                                Math.min(1, total), draw, selected >= 0, detail.toString(), rules);
+                    }
+                } else if (debug != null) {
+                    debug.skip(state.getInt("severity") == 0 ? "asintomática" : "sin complicaciones posibles");
                 }
             }
             int seconds = (int) (state.getLong("end") - age);

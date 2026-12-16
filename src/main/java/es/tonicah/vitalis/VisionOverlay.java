@@ -13,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -25,6 +26,9 @@ final class VisionOverlay {
     private static final float[] DROP_X = {.10f, .86f, .94f};
     private static final float[] DROP_Y = {.05f, .10f, .24f};
     private static LocalPlayer player;
+    private static int interval, episode;
+    private static LocalPlayer overridden;
+    private static float original, previous;
     private static float fever, irritation, darkness;
     private static float previousFever, previousIrritation, previousDarkness;
 
@@ -46,18 +50,50 @@ final class VisionOverlay {
         if (current != player) {
             player = current;
             fever = irritation = darkness = 0;
+            interval = episode = 0;
         }
         var target = current == null || !current.isAlive() ? VisionProfile.CLEAR : VisionPayload.received(current);
+        if (Minecraft.getInstance().isPaused()) return;
+        if (target.dizziness() == 0) {
+            interval = episode = 0;
+        } else if (episode > 0) {
+            episode--;
+        } else if (++interval >= 20 * (42 - 6 * target.dizziness())) {
+            episode = 80;
+            interval = 0;
+        }
         previousFever = fever;
         previousIrritation = irritation;
         previousDarkness = darkness;
         fever = approach(fever, target.fever() / 4f);
         irritation = approach(irritation, target.irritation() / 4f);
-        darkness = approach(darkness, target.darkness() / 4f);
+        darkness = approach(darkness, target.darkness() / 100f);
+    }
+
+    @SubscribeEvent
+    static void beforeFrame(RenderFrameEvent.Pre event) {
+        var client = Minecraft.getInstance();
+        if (episode == 0 || !firstPerson(client) || client.screen != null
+                || client.options.screenEffectScale().get() <= 0) return;
+        float wave = Mth.sin((80.5f - episode) * Mth.PI / 80);
+        float strength = .48f * wave * VisionSettings.INTENSITY.get().floatValue();
+        overridden = player;
+        original = player.spinningEffectIntensity;
+        previous = player.oSpinningEffectIntensity;
+        player.spinningEffectIntensity = Math.max(original, strength);
+        player.oSpinningEffectIntensity = Math.max(previous, strength);
+    }
+
+    @SubscribeEvent
+    static void afterFrame(RenderFrameEvent.Post event) {
+        if (overridden == null) return;
+        overridden.spinningEffectIntensity = original;
+        overridden.oSpinningEffectIntensity = previous;
+        overridden = null;
     }
 
     private static float approach(float current, float target) {
-        return current + Mth.clamp(target - current, -.08f, .08f);
+        return current + Mth.clamp(target - current, -.025f, .025f);
     }
 
     private static boolean firstPerson(Minecraft client) {
@@ -79,8 +115,16 @@ final class VisionOverlay {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         if (eyes > 0) {
-            graphics.setColor(1, 1, 1, eyes * .62f);
-            graphics.blit(IRRITATION, 0, 0, width, height, 0f, 0f, 64, 64, 64, 64);
+            graphics.setColor(1, 1, 1, Mth.sqrt(eyes) * .94f);
+            int half = width / 2;
+            int extra = width / 12;
+            int bottom = height - 26;
+            graphics.enableScissor(0, 0, half - 14, bottom);
+            graphics.blit(IRRITATION, 0, 0, width + extra, height, 0f, 0f, 64, 64, 64, 64);
+            graphics.disableScissor();
+            graphics.enableScissor(half + 14, 0, width, bottom);
+            graphics.blit(IRRITATION, -extra, 0, width + extra, height, 0f, 0f, 64, 64, 64, 64);
+            graphics.disableScissor();
         }
         if (sweat > 0) {
             int tick = player.tickCount % 100;
@@ -89,8 +133,8 @@ final class VisionOverlay {
                 if (cycle >= .65f) continue;
                 float slide = cycle / .65f;
                 float alpha = Math.min(1, Math.min(slide, 1 - slide) * 5);
-                int size = Mth.clamp(width / (i == 1 ? 36 : 28), 5, 14);
-                graphics.setColor(1, 1, 1, sweat * alpha * .85f);
+                int size = Mth.clamp(width / (i == 1 ? 24 : 20), 8, 22);
+                graphics.setColor(1, 1, 1, Mth.sqrt(sweat) * alpha);
                 graphics.blit(DROP, (int) (width * DROP_X[i]), (int) (height * (DROP_Y[i] + .24f * slide)),
                         size, size * 2, 0f, 0f, 8, 16, 8, 16);
             }
@@ -112,10 +156,9 @@ final class VisionOverlay {
         if (event.isCanceled()) return;
         float strength = fogStrength(event);
         float far = event.getFarPlaneDistance();
-        if (strength <= 0 || far <= 12) return;
-        event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(),
-                Mth.lerp(strength, event.getNearPlaneDistance(), 6)));
-        event.setFarPlaneDistance(Mth.lerp(strength, far, 12));
+        if (strength <= 0 || far <= 0) return;
+        event.setNearPlaneDistance(event.getNearPlaneDistance() * (1 - strength));
+        event.setFarPlaneDistance(far * (1 - strength));
         event.setCanceled(true);
     }
 
