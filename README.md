@@ -6,6 +6,7 @@
 | :--- | :--- |
 | [Qué incluye Vitalis](#qué-incluye-vitalis) | [Instalación](docs/guia.md#instalación) |
 | [Novedades de la fase 01](#novedades-de-la-fase-01) | [Primeros pasos](docs/guia.md#primeros-pasos) |
+| [Efectos en primera persona](#efectos-en-primera-persona) | [Microscopio](docs/guia.md#microscopio) |
 | [Hoja de ruta](#hoja-de-ruta) | [Los 26 frascos](docs/guia.md#los-26-frascos) |
 | [Desarrollo](#desarrollo) | [Ajustes del servidor](docs/guia.md#servidor) |
 
@@ -38,6 +39,17 @@ Disponible en **0.5.3**.
 Los frascos siguen disponibles para activar casos manualmente. Queda por comprobar en Minecraft el contagio entre jugadores, la carga cerca de granjas, la persistencia, el desgaste del equipo y las interacciones con mods opcionales y estructuras móviles de Aeronautics.
 
 [Reglas y decisiones de la fase 01](docs/design/contagios.md) · [Compilación y pruebas](https://github.com/Tonicah/Vitalis/actions/runs/49767705805)
+
+## Efectos en primera persona
+
+Vistas ilustrativas de los efectos incluidos en el [PR #1](https://github.com/Tonicah/Vitalis/pull/1). También se pueden activar con los frascos de prueba. La mira y la barra de objetos quedan despejadas.
+
+| Fiebre | Conjuntivitis | Fase crítica de peste bubónica |
+| :---: | :---: | :---: |
+| ![Gotas pixeladas en los laterales](docs/efectos/fiebre.png) | ![Velo rosado en los bordes](docs/efectos/conjuntivitis.png) | ![Niebla gris carbón que oculta el fondo](docs/efectos/fase-critica.png) |
+| Gotas de sudor que resbalan por los lados con gripe o fiebre del pantano. | Velo rosado que simula la visión empañada en los bordes. | La niebla conserva la visión cercana y oculta progresivamente lo que queda a distancia. |
+
+Puedes bajar la intensidad o desactivar los efectos en `config/vitalis-vision-client.toml` con `firstPersonSymptomIntensity` (de 0 a 1).
 
 ## Hoja de ruta
 
