@@ -14,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -85,7 +86,16 @@ final class VisionOverlay {
     }
 
     @SubscribeEvent
+    static void beforeGui(RenderGuiEvent.Pre event) {
+        restoreSpin();
+    }
+
+    @SubscribeEvent
     static void afterFrame(RenderFrameEvent.Post event) {
+        restoreSpin();
+    }
+
+    private static void restoreSpin() {
         if (overridden == null) return;
         overridden.spinningEffectIntensity = original;
         overridden.oSpinningEffectIntensity = previous;

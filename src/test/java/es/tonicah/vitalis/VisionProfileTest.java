@@ -22,4 +22,10 @@ class VisionProfileTest {
         assertEquals(combined, VisionProfile.unpack(combined.packed()));
         assertEquals(VisionProfile.CLEAR, VisionProfile.unpack(0));
     }
+    @Test void silentGradesAndOtitis() {
+        for (Condition condition : Condition.values()) {
+            assertEquals(VisionProfile.CLEAR, VisionProfile.forCase(condition, 1, 0));
+        }
+        assertEquals(new VisionProfile(0, 0, 0, 3), VisionProfile.forCase(Condition.OTITIS, 1, 3));
+    }
 }

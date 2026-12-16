@@ -27,32 +27,14 @@ final class CaseSounds {
     static void natural(ServerPlayer player, CompoundTag data, java.util.List<NaturalCases.Symptoms> cases,
                         NaturalCases.Symptoms dominant, float volume, boolean gestures) {
         if ((!gestures && volume <= 0) || player.isSpectator()) return;
-        long age = data.getLong("age");
-        NaturalCases.Symptoms symptoms = null;
-        long oldest = Long.MAX_VALUE;
-        for (var candidate : cases) {
-            var timer = candidate.state();
-            if (!timer.contains("nextNaturalSound")) timer.putLong("nextNaturalSound", age + 3);
-            long due = timer.getLong("nextNaturalSound");
-            if (due <= age && due < oldest && (volume > 0 ? candidate.soundTurn() : candidate == dominant)) {
-                oldest = due;
-                symptoms = candidate;
-            }
-        }
-        if (symptoms == null || age < data.getLong("soundAfter")) return;
-        var state = symptoms.state();
+        var emission = schedule(data, cases, dominant, volume > 0, player.getRandom()::nextInt);
+        if (emission == null) return;
+        var symptoms = emission.source();
         var condition = symptoms.condition();
-        var choices = Symptom.active(condition, symptoms.phaseTicks(), condition == Condition.COVID ? 65 : 0);
-        if (choices.isEmpty()) return;
-        int next = player.getRandom().nextInt(choices.size());
-        var cue = choices.get(next);
-        int pause = Symptom.pauseSeconds(player.getRandom().nextInt(Symptom.MAX_PAUSE - Symptom.MIN_PAUSE + 1));
-        state.putLong("nextNaturalSound", age + pause);
+        var cue = emission.cue();
         var gesture = Gesture.forCue(condition, cue);
         if (gestures && symptoms == dominant && gesture != Gesture.NONE) GesturePayload.send(player, gesture);
         if (volume <= 0) return;
-        state.putLong("lastNaturalSound", age);
-        data.putLong("soundAfter", age + 3);
         var sound = EVENTS.get(cue).get();
         float gain = volume * (Condition.phase(symptoms.phaseTicks()) == Condition.Phase.PEAK ? .64f : .45f);
         float pitch = .95f + .1f * player.getRandom().nextFloat();
@@ -62,6 +44,64 @@ final class CaseSounds {
             player.serverLevel().playSound(null, player.getX(), player.getEyeY(), player.getZ(), sound,
                     SoundSource.PLAYERS, gain, pitch);
         }
+    }
+
+    record Emission(NaturalCases.Symptoms source, Symptom cue) {}
+
+    static Emission schedule(CompoundTag data, java.util.List<NaturalCases.Symptoms> cases,
+                             NaturalCases.Symptoms dominant, boolean audible, java.util.function.IntUnaryOperator random) {
+        if (cases.isEmpty()) return null;
+        long age = data.getLong("age");
+        var clock = data.getCompound("cueClock");
+        var owners = new EnumMap<Symptom, NaturalCases.Symptoms>(Symptom.class);
+        for (var candidate : cases) {
+            var timer = candidate.state();
+            if (!timer.contains("nextNaturalSound")) timer.putLong("nextNaturalSound", age + 3);
+            if (!audible && candidate != dominant) continue;
+            var condition = candidate.condition();
+            for (var cue : Symptom.active(condition, candidate.phaseTicks(), condition == Condition.COVID ? 65 : 0)) {
+                owners.putIfAbsent(cue, candidate);
+            }
+        }
+        if (age < data.getLong("soundAfter")) return null;
+        NaturalCases.Symptoms selected = null;
+        long oldest = Long.MAX_VALUE;
+        for (var candidate : cases) {
+            long due = candidate.state().getLong("nextNaturalSound");
+            if (due > age || due >= oldest) continue;
+            boolean ready = false;
+            boolean partnerActive = false;
+            for (var entry : owners.entrySet()) {
+                var timer = entry.getValue().state();
+                if (timer == candidate.partner()) partnerActive = true;
+                if (timer == candidate.state() && age >= clock.getLong(entry.getKey().name())) ready = true;
+            }
+            if (!ready || partnerActive && !candidate.soundTurn()) continue;
+            selected = candidate;
+            oldest = due;
+        }
+        if (selected == null) return null;
+        var choices = new java.util.ArrayList<Symptom>(3);
+        long leastRecent = Long.MAX_VALUE;
+        for (var entry : owners.entrySet()) {
+            if (entry.getValue() != selected) continue;
+            var cue = entry.getKey();
+            long until = clock.getLong(cue.name());
+            if (until > age || until > leastRecent) continue;
+            if (until < leastRecent) choices.clear();
+            leastRecent = until;
+            choices.add(cue);
+        }
+        var cue = choices.get(random.applyAsInt(choices.size()));
+        int pause = Symptom.pauseSeconds(random.applyAsInt(Symptom.MAX_PAUSE - Symptom.MIN_PAUSE + 1));
+        selected.state().putLong("nextNaturalSound", age + pause);
+        if (audible) {
+            clock.putLong(cue.name(), age + pause);
+            if (!data.contains("cueClock")) data.put("cueClock", clock);
+            selected.state().putLong("lastNaturalSound", age);
+            data.putLong("soundAfter", age + 3);
+        }
+        return new Emission(selected, cue);
     }
 
     static void tick(ServerPlayer p, CompoundTag state, Condition c, int remaining, int roll, float volume, boolean gestures) {

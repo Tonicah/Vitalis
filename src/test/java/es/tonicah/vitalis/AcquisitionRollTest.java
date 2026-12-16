@@ -63,4 +63,16 @@ class AcquisitionRollTest {
                 rules.gear(), rules.miningBlocks(), rules.rarity());
         assertThrows(IllegalArgumentException.class, invalid::validated);
     }
+    @Test void exactCutsAndZeroWeightsPreserveBothVectors() {
+        double[] weights = {0, 1, 1};
+        double[] protectedWeights = {0, .5, 1};
+        assertEquals(new AcquisitionRoll.Outcome(1, false),
+                AcquisitionRoll.protectedOutcome(Math.nextDown(.25), weights, protectedWeights));
+        assertEquals(new AcquisitionRoll.Outcome(1, true),
+                AcquisitionRoll.protectedOutcome(.25, weights, protectedWeights));
+        assertEquals(new AcquisitionRoll.Outcome(2, false),
+                AcquisitionRoll.protectedOutcome(.5, weights, protectedWeights));
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new double[]{0, 1, 1}, weights);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new double[]{0, .5, 1}, protectedWeights);
+    }
 }

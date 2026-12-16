@@ -24,7 +24,12 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
     record Environment(Trigger trigger, List<String> locations, Map<String, Double> chances) {}
     record Food(List<String> items, double chance, boolean farmersDelight) {}
     record Gear(List<String> items, Set<Route> routes, Set<Trigger> triggers, boolean respiratory,
-                double reduction, String slot) {}
+                double reduction, String slot) {
+        boolean covers(Route route, Trigger trigger, boolean respiratoryCase) {
+            return routes.contains(route) && (!respiratory || respiratoryCase)
+                    && (triggers.isEmpty() || triggers.contains(trigger));
+        }
+    }
 
     private static final Gson GSON = new Gson();
     static final String FILE = "vitalis-acquisition.json";

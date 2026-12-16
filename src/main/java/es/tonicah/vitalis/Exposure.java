@@ -26,7 +26,7 @@ final class Exposure {
             this(condition, chance, trigger, chance);
         }
     }
-    private record Protection(ItemStack stack, EquipmentSlot slot, double reduction) {}
+    record Protection(ItemStack stack, EquipmentSlot slot, double reduction) {}
     private record Source(List<Candidate> options) {}
     private record Selector(ResourceLocation id, boolean tag) {
         <T> boolean matches(ResourceKey<? extends net.minecraft.core.Registry<T>> registry, Holder<T> value) {
@@ -117,18 +117,18 @@ final class Exposure {
                         : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
                 double distance = entity.distanceTo(player);
                 distances.computeIfAbsent(type, key -> new java.util.DoubleSummaryStatistics()).accept(distance);
-                if (selected) selectedSource = type + " " + DebugMonitor.number(distance) + " m";
+                if (selected) selectedSource = type + " " + DebugText.number(distance) + " m";
             }
         }
         if (debug != null) {
-            var summary = new StringBuilder("radio ").append(radius).append(" · compatibles ").append(compatible)
+            var summary = new StringBuilder("Radio: ").append(DebugText.number(radius)).append("\nCompatibles: ").append(compatible)
                     .append("/").append(nearby.size());
             distances.forEach((type, stats) -> {
-                if (summary.length() < 500) summary.append(" ").append(stats.getCount()).append("× ").append(type)
-                        .append(" ").append(DebugMonitor.number(stats.getMin())).append("–")
-                        .append(DebugMonitor.number(stats.getMax())).append(" m");
+                if (summary.length() < 500) summary.append("\n").append(stats.getCount()).append("× ").append(type)
+                        .append(" ").append(DebugText.number(stats.getMin())).append("–")
+                        .append(DebugText.number(stats.getMax())).append(" m");
             });
-            if (selectedSource != null) summary.append(" · foco ").append(selectedSource);
+            if (selectedSource != null) summary.append( "\nFoco: ").append(selectedSource);
             debug.context(summary.toString());
         }
         if (chosen == null) {
@@ -177,11 +177,11 @@ final class Exposure {
         boolean water = player.isUnderWater();
         var dimension = level.dimension().location();
         if (debug != null) {
-            debug.miningSample = mining ? "×" + DebugMonitor.number(miningFactor) : "N/D · cielo abierto";
+            debug.miningSample = mining ? "×" + DebugText.number(miningFactor) : "N/D · cielo abierto";
             debug.context(biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
-                    + " lluvia " + (rain ? "sí" : "no") + " inmersión " + (water ? "sí" : "no")
-                    + " Y " + position.getY() + " minería " + blocks + " " + debug.block
-                    + " ×" + DebugMonitor.number(miningFactor));
+                    + "\nLluvia: " + (rain ? "sí" : "no") + "\nInmersión: " + (water ? "sí" : "no")
+                    + "\nY: " + position.getY() + "\nBloques: " + blocks + "\nÚltimo bloque: " + debug.block
+                    + "\nMinería ×" + DebugText.number(miningFactor));
         }
         var candidates = new ArrayList<Candidate>();
         for (var rule : rules.environment()) {
@@ -266,9 +266,10 @@ final class Exposure {
     }
 
     private String coverage(ItemStack stack, AcquisitionRules.Gear rule) {
-        return DebugMonitor.item(stack) + " · " + DebugMonitor.percent(rule.reduction())
-                + (rule.respiratory() ? " respiratorias" : "") + " "
-                + (rule.triggers().isEmpty() ? rule.routes() : rule.triggers());
+        return "Pieza: " + DebugMonitor.item(stack) + "\nRanura: " + rule.slot()
+                + "\nReducción: " + DebugText.percent(rule.reduction())
+                + "\nVías: " + rule.routes() + (rule.respiratory() ? "\nSolo respiratorias" : "")
+                + (rule.triggers().isEmpty() ? "" : "\nDesencadenantes: " + rule.triggers());
     }
 
     String gear(ServerPlayer player) {
@@ -301,8 +302,8 @@ final class Exposure {
         }
         int season = mods.season(player.serverLevel(), player.serverLevel().getBiome(player.blockPosition()));
         if (debug != null) debug.season(seasonName(season));
-        var trace = debug == null ? null : new StringBuilder("global ×").append(AcquisitionConfig.GLOBAL.get())
-                .append(" densidad ×").append(scale);
+        var trace = debug == null ? null : new StringBuilder("Global ×").append(DebugText.number(AcquisitionConfig.GLOBAL.get()));
+        if (debug != null && route == Route.PROXIMITY) trace.append("\nDensidad ×").append(DebugText.number(scale));
         var originals = debug == null ? null : new Candidate[CONDITIONS.length];
         var sources = debug == null ? null : new Candidate[CONDITIONS.length];
         var baseline = new double[CONDITIONS.length];
@@ -314,20 +315,19 @@ final class Exposure {
         for (var candidate : candidates) {
             Condition condition = candidate.condition;
             if (!NaturalCases.eligible(data, condition, food)) {
-                if (debug != null) trace.append(" · ").append(excluded(data, condition));
+                if (debug != null) trace.append("\n").append(excluded(data, condition));
                 continue;
             }
             int index = condition.ordinal();
             var disease = rules.disease(condition);
             double raw = candidate.chance * multiplier * (season < 0 ? 1 : disease.seasons()[season]);
             if (raw <= 0) {
-                if (debug != null) trace.append(" · ").append(condition.id).append(" peso cero");
+                if (debug != null) trace.append("\n").append(condition.id).append(" peso cero");
                 continue;
             }
             Route actualRoute = candidate.trigger == Trigger.MINING ? Route.MINING : route;
             var worn = equipment(player, actualRoute, candidate.trigger, disease.respiratory(), curios);
-            double risk = raw;
-            for (var protection : worn) risk *= 1 - protection.reduction;
+            double risk = protectedRisk(raw, worn);
             if (debug != null && raw > baseline[index]) originals[index] = candidate;
             baseline[index] = Math.max(baseline[index], raw);
             if (risk >= reduced[index]) {
@@ -357,23 +357,22 @@ final class Exposure {
                 var source = sources[i];
                 if (source == null) continue;
                 var original = originals[i];
-                trace.append("\n").append(source.condition.id).append(" · ");
+                trace.append("\n# Candidato: ").append(source.condition.id).append("\nBase: ");
                 describe(trace, original);
                 if (source != original) {
-                    trace.append(" · máximo con equipo ");
+                    trace.append("\nMáximo con equipo: ");
                     describe(trace, source);
                 }
-                if (season >= 0) trace.append(" est. ×").append(rules.disease(source.condition).seasons()[season]);
-                trace.append(" · ").append(DebugMonitor.percent(baseline[i] / divisor))
-                        .append(" → ").append(DebugMonitor.percent(reduced[i] / divisor))
-                        .append(" · intervalo [").append(DebugMonitor.percent(cursor / divisor)).append(", ")
-                        .append(DebugMonitor.percent((cursor + baseline[i]) / divisor)).append(")")
-                        .append(" · corte ").append(DebugMonitor.percent((cursor + reduced[i]) / divisor));
+                if (season >= 0) trace.append("\nEstación ×").append(DebugText.number(rules.disease(source.condition).seasons()[season]));
+                trace.append("\nSin equipo: ").append(DebugText.percent(baseline[i] / divisor))
+                        .append("\nCon equipo: ").append(DebugText.percent(reduced[i] / divisor))
+                        .append(DebugText.interval(cursor / divisor, (cursor + baseline[i]) / divisor,
+                                (cursor + reduced[i]) / divisor, draw));
                 cursor += baseline[i];
-                trace.append(" · reducción ").append(DebugMonitor.percent(1 - reduced[i] / baseline[i]));
+                trace.append("\nReducción neta: ").append(DebugText.percent(1 - reduced[i] / baseline[i]));
                 for (var protection : protections.get(source.condition)) {
-                    trace.append(" ").append(DebugMonitor.item(protection.stack))
-                            .append(" −").append(DebugMonitor.percent(protection.reduction));
+                    trace.append("\n").append(DebugMonitor.item(protection.stack))
+                            .append(" −").append(DebugText.percent(protection.reduction));
                 }
             }
             if (chosen != null && sources[chosen.ordinal()].trigger != null) {
@@ -389,10 +388,15 @@ final class Exposure {
         }
     }
 
+    static double protectedRisk(double risk, List<Protection> worn) {
+        for (var protection : worn) risk *= 1 - protection.reduction;
+        return risk;
+    }
+
     private void describe(StringBuilder trace, Candidate source) {
         if (source.trigger != null) trace.append(source.trigger).append(" ");
-        trace.append(DebugMonitor.percent(source.base));
-        if (source.base != source.chance) trace.append(" ×").append(DebugMonitor.number(source.chance / source.base));
+        trace.append(DebugText.percent(source.base));
+        if (source.base != source.chance) trace.append("\nFactor ×").append(DebugText.number(source.chance / source.base));
     }
 
     private String seasonName(int season) {
@@ -409,8 +413,7 @@ final class Exposure {
                                          List<ItemStack> curios) {
         var worn = new ArrayList<Protection>();
         for (var rule : rules.gear()) {
-            if (!rule.routes().contains(route) || rule.respiratory() && !respiratory
-                    || !rule.triggers().isEmpty() && !rule.triggers().contains(trigger)) continue;
+            if (!rule.covers(route, trigger, respiratory)) continue;
             if (rule.slot().equals("curios")) {
                 for (var stack : curios) addProtection(worn, rule, stack, null);
                 continue;

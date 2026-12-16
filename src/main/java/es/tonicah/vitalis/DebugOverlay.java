@@ -59,8 +59,13 @@ final class DebugOverlay {
     }
 
     private static Component styled(String line) {
+        boolean heading = line.startsWith("# ");
         var result = Component.empty();
-        if (line.startsWith("Inmunidades: Ninguna") || line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
+        if (heading) {
+            line = "— " + line.substring(2);
+            result.withStyle(style -> style.withColor(0xFFCE86));
+        }
+        if (line.endsWith("Inmunidades: Ninguna") || line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
         var matcher = TOKENS.matcher(line);
         int start = 0;
         while (matcher.find()) {
@@ -147,7 +152,7 @@ final class DebugOverlay {
                 layout(client, body);
             }
         }
-        int rows = Math.clamp((available - 48) / 10, 1, 16);
+        int rows = Math.clamp((available - 48) / 10, 1, 40);
         int pages = (lines.size() + rows - 1) / rows;
         page = Math.floorMod(page + scroll, pages);
         int count = Math.min(rows, lines.size() - page * rows);
@@ -168,7 +173,7 @@ final class DebugOverlay {
             var row = lines.get(page * rows + i);
             int y = 19 + i * 10;
             if (row.text != null) {
-                graphics.drawString(client.font, row.text, 6, y, 0xFFE3E2D9);
+                graphics.drawString(client.font, row.text, 6, y, 0xFFFFFFFF);
             } else {
                 graphics.fill(6, y + 1, width - 6, y + 6, 0xFF48505A);
                 graphics.fill(6, y + 1, 6 + Math.round((width - 12) * row.progress), y + 6,

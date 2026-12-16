@@ -175,7 +175,7 @@ final class NaturalCases {
                 state.putBoolean("rolledComplication", true);
                 var debug = DebugMonitor.observing(player);
                 if (debug != null) debug.begin("Complicación " + condition.id);
-                rollComplication(player, data, state, condition, rule, debug, rules);
+                rollComplication(() -> player.getRandom().nextDouble(), data, state, condition, rule, debug, rules);
             }
             int seconds = (int) (state.getLong("end") - age);
             boolean acute = age >= state.getLong("acute") && age < state.getLong("recover");
@@ -216,7 +216,7 @@ final class NaturalCases {
         }
     }
 
-    private static void rollComplication(ServerPlayer player, CompoundTag data, CompoundTag state,
+    static void rollComplication(java.util.function.DoubleSupplier random, CompoundTag data, CompoundTag state,
                                          Condition primary, AcquisitionRules.Disease rule,
                                          DebugMonitor.Session debug, AcquisitionRules rules) {
         double multiplier = AcquisitionConfig.COMPLICATION_MULTIPLIER.get();
@@ -237,15 +237,15 @@ final class NaturalCases {
             if (debug != null) debug.skip("sin candidatos compatibles");
             return;
         }
-        double draw = player.getRandom().nextDouble();
+        double draw = random.getAsDouble();
         int selected = AcquisitionRoll.choose(draw, weights);
         if (selected >= 0) applyComplication(state, primary, CONDITIONS[selected], false);
         if (debug != null) {
-            var detail = new StringBuilder("Multiplicador ×").append(multiplier);
+            var detail = new StringBuilder("Multiplicador ×").append(DebugText.number(multiplier));
             for (var entry : rule.complications().entrySet()) {
                 var target = Condition.fromId(entry.getKey());
-                detail.append("\n").append(target.id).append(" ").append(DebugMonitor.percent(entry.getValue()))
-                        .append(" → ").append(DebugMonitor.percent(weights[target.ordinal()] / Math.max(1, total)));
+                detail.append("\n# Candidato: ").append(target.id).append("\nBase: ").append(DebugText.percent(entry.getValue()))
+                        .append("\nFinal: ").append(DebugText.percent(weights[target.ordinal()] / Math.max(1, total)));
             }
             debug.result(Math.min(1, rule.complications().values().stream().mapToDouble(Double::doubleValue).sum()),
                     Math.min(1, total), draw, selected < 0 ? null : CONDITIONS[selected], false, detail.toString(), rules, null);
