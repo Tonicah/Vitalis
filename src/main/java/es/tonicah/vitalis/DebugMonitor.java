@@ -171,9 +171,9 @@ final class DebugMonitor extends Item {
                     .append(NaturalCases.limit(false)).append("\nEstado: ").append(general);
             int period = AcquisitionConfig.SPONTANEOUS_SECONDS.get();
             long wait = next(age, offset, AcquisitionConfig.EXPOSURE_SECONDS.get(), 0);
-            out.append( "\n# Próxima evaluación\nProximidad: ").append(scanning && nearby ? wait + " s" : "N/D")
-                    .append("\nEntorno · ").append(scanning && environment ? wait + " s" : "N/D")
-                    .append("\nEspontánea · ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : "N/D")
+            out.append("\n# Próxima evaluación\nProximidad: ").append(scanning && nearby ? wait + " s" : "N/D")
+                    .append("\nEntorno: ").append(scanning && environment ? wait + " s" : "N/D")
+                    .append("\nEspontánea: ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : "N/D")
                     .append("\n# Alimentos\nPlazas: ").append(NaturalCases.count(data, true)).append("/")
                     .append(NaturalCases.limit(true)).append("\nEstado: ").append(food);
             if (food.equals("activa")) out.append(" al comer");
@@ -191,7 +191,7 @@ final class DebugMonitor extends Item {
                         .append("\t").append(broken).append("/61")
                         .append("\nActividad ×").append(DebugText.number(AcquisitionConfig.ACTIVITY.get(activity).get()))
                         .append("\nProfundidad ×").append(DebugText.number(depth))
-                        .append("\nPróxima caducidad · ").append(broken == 0 ? "N/D" : MiningWindow.nextExpiry(data) + " s");
+                        .append("\nPróxima caducidad: ").append(broken == 0 ? "N/D" : MiningWindow.nextExpiry(data) + " s");
                 if (!scanning) out.append("\nRiesgo minero · ").append(general);
                 else if (depth == 0) out.append("\nN/D · profundidad sin riesgo");
                 else out.append("\nÚltimo escaneo (histórico): ").append(miningSample == null ? "N/D" : miningSample);
@@ -244,7 +244,7 @@ final class DebugMonitor extends Item {
                 any = true;
                 out.append("\n").append(id).append(" ").append(left).append(" s");
             }
-            if (!any) out.append("\n# Inmunidades: Ninguna");
+            if (!any) out.append("\n# Inmunidades\nNinguna");
             out.append("\n# Protecciones");
             countdown(out, "Protección general", data.getLong("protectedUntil") - age);
             countdown(out, "Bienvenida", data.getLong("welcomeUntil") - age);

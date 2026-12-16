@@ -22,9 +22,9 @@ final class MiningWindow {
         long cutoff = data.getLong("age") - AcquisitionConfig.MINING_WINDOW.get() + 1;
         long first = Long.MAX_VALUE;
         for (long time : data.getLongArray(TIMES)) {
-            if (time > 0 && time >= cutoff) first = Math.min(first, time);
+            if (time > 0 && time > cutoff) first = Math.min(first, time);
         }
-        return first == Long.MAX_VALUE ? 0 : first - cutoff + 1;
+        return first == Long.MAX_VALUE ? 0 : first - cutoff;
     }
 
     static int count(CompoundTag data) {
@@ -33,7 +33,7 @@ final class MiningWindow {
         long cutoff = data.getLong("age") - AcquisitionConfig.MINING_WINDOW.get() + 1;
         int count = 0;
         for (long time : data.getLongArray(TIMES)) {
-            if (time > 0 && time >= cutoff) count++;
+            if (time > 0 && time > cutoff) count++;
         }
         if (count == 0) {
             data.remove(TIMES);

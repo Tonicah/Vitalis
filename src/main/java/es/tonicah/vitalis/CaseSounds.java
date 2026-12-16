@@ -52,18 +52,22 @@ final class CaseSounds {
                              NaturalCases.Symptoms dominant, boolean audible, java.util.function.IntUnaryOperator random) {
         if (cases.isEmpty()) return null;
         long age = data.getLong("age");
-        var clock = data.getCompound("cueClock");
-        var owners = new EnumMap<Symptom, NaturalCases.Symptoms>(Symptom.class);
+        boolean dueNow = false;
         for (var candidate : cases) {
             var timer = candidate.state();
             if (!timer.contains("nextNaturalSound")) timer.putLong("nextNaturalSound", age + 3);
+            if (timer.getLong("nextNaturalSound") <= age && (audible || candidate == dominant)) dueNow = true;
+        }
+        if (!dueNow || age < data.getLong("soundAfter")) return null;
+        var clock = data.getCompound("cueClock");
+        var owners = new EnumMap<Symptom, NaturalCases.Symptoms>(Symptom.class);
+        for (var candidate : cases) {
             if (!audible && candidate != dominant) continue;
             var condition = candidate.condition();
             for (var cue : Symptom.active(condition, candidate.phaseTicks(), condition == Condition.COVID ? 65 : 0)) {
                 owners.putIfAbsent(cue, candidate);
             }
         }
-        if (age < data.getLong("soundAfter")) return null;
         NaturalCases.Symptoms selected = null;
         long oldest = Long.MAX_VALUE;
         for (var candidate : cases) {

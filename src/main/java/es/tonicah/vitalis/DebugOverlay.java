@@ -65,7 +65,7 @@ final class DebugOverlay {
             line = "— " + line.substring(2);
             result.withStyle(style -> style.withColor(0xFFCE86));
         }
-        if (line.endsWith("Inmunidades: Ninguna") || line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
+        if (line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
         var matcher = TOKENS.matcher(line);
         int start = 0;
         while (matcher.find()) {

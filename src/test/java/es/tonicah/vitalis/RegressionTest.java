@@ -128,6 +128,37 @@ class RegressionTest {
         assertEquals(.04, rule.complications().get("otitis"));
     }
 
+    @Test void onlyPreventedCandidateContributesToWear() {
+        var mask = new Exposure.Protection(null, null, .5);
+        var suit = new Exposure.Protection(null, null, .8);
+        var gear = java.util.Map.of(Condition.COLD, List.of(mask), Condition.MALARIA, List.of(suit));
+        var weights = new double[Condition.values().length];
+        weights[Condition.COLD.ordinal()] = .2;
+        var reduced = weights.clone();
+        reduced[Condition.COLD.ordinal()] = .1;
+        assertTrue(Exposure.wearTargets(AcquisitionRoll.protectedOutcome(.01, weights, reduced), gear).isEmpty());
+        assertTrue(Exposure.wearTargets(AcquisitionRoll.protectedOutcome(.9, weights, reduced), gear).isEmpty());
+        assertEquals(List.of(mask), Exposure.wearTargets(AcquisitionRoll.protectedOutcome(.15, weights, reduced), gear));
+    }
+
+    @Test void disabledRoutesSkipBeforeWorldAccess() {
+        var exposure = new Exposure(rules, null);
+        var session = new DebugMonitor.Session();
+        VitalisTestConfig.load(AcquisitionConfig.SPEC, "spontaneous", false);
+        session.begin("Espontánea");
+        exposure.spontaneous(null, data, session);
+        assertTrue(session.records().contains("Motivo: desactivada"));
+        VitalisTestConfig.load(AcquisitionConfig.SPEC, "proximityRadius", 0.0);
+        session.begin("Proximidad");
+        exposure.proximity(null, data, session);
+        assertTrue(session.records().contains("Motivo: radio cero"));
+        assertTrue(session.records().contains("# Último sorteo\nN/D"));
+        VitalisTestConfig.load(AcquisitionConfig.SPEC, "acquisitionMultiplier", 0.0);
+        session.begin("Espontánea");
+        exposure.spontaneous(null, data, session);
+        assertTrue(session.records().contains("Motivo: multiplicador cero"));
+    }
+
     @Test void equipmentCoverageAndMultiplication() {
         var gear = rules.gear();
         var route = AcquisitionRules.Route.ENVIRONMENT;

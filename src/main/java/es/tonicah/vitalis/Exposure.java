@@ -128,7 +128,7 @@ final class Exposure {
                         .append(" ").append(DebugText.number(stats.getMin())).append("–")
                         .append(DebugText.number(stats.getMax())).append(" m");
             });
-            if (selectedSource != null) summary.append( "\nFoco: ").append(selectedSource);
+            if (selectedSource != null) summary.append("\nFoco: ").append(selectedSource);
             debug.context(summary.toString());
         }
         if (chosen == null) {
@@ -178,7 +178,7 @@ final class Exposure {
         var dimension = level.dimension().location();
         if (debug != null) {
             debug.miningSample = mining ? "×" + DebugText.number(miningFactor) : "N/D · cielo abierto";
-            debug.context(biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
+            debug.context("Bioma: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
                     + "\nLluvia: " + (rain ? "sí" : "no") + "\nInmersión: " + (water ? "sí" : "no")
                     + "\nY: " + position.getY() + "\nBloques: " + blocks + "\nÚltimo bloque: " + debug.block
                     + "\nMinería ×" + DebugText.number(miningFactor));
@@ -248,7 +248,7 @@ final class Exposure {
                 for (String value : rule.items()) {
                     var selector = selectors.get(value);
                     if (selector.tag != tags || !selector.matches(Registries.ITEM, stack.getItemHolder())) continue;
-                    if (debug != null) debug.context(DebugMonitor.item(stack) + " " + value
+                    if (debug != null) debug.context("Alimento: " + DebugMonitor.item(stack) + "\nRegla: " + value
                             + (rule.farmersDelight() ? " Farmer's Delight" : ""));
                     evaluate(player, data, Route.FOOD,
                             List.of(new Candidate(Condition.GASTROENTERITIS, rule.chance(), null)), 1, debug);
@@ -381,11 +381,14 @@ final class Exposure {
             debug.result(total / divisor, effective, draw, chosen, outcome.prevented(), trace.toString(), rules,
                     started ? data.getCompound("cases").getCompound(chosen.id) : null);
         }
-        if (!outcome.prevented()) return;
-        for (var protection : protections.getOrDefault(chosen, List.of())) {
+        for (var protection : wearTargets(outcome, protections)) {
             if (protection.slot != null) protection.stack.hurtAndBreak(1, player, protection.slot);
             else protection.stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
         }
+    }
+
+    static List<Protection> wearTargets(AcquisitionRoll.Outcome outcome, Map<Condition, List<Protection>> protections) {
+        return outcome.prevented() ? protections.getOrDefault(CONDITIONS[outcome.index()], List.of()) : List.of();
     }
 
     static double protectedRisk(double risk, List<Protection> worn) {
