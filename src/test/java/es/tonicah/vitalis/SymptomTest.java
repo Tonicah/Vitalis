@@ -123,4 +123,23 @@ class SymptomTest {
         }
         assertEquals(EnumSet.of(Symptom.RING, Symptom.MUFFLE), cues);
     }
+    @Test void partialOverlapKeepsBothExclusiveSetsAndOneSharedClock() {
+        var data = new CompoundTag();
+        var primary = new CompoundTag();
+        var secondary = new CompoundTag();
+        var bronchitis = symptoms(Condition.BRONCHITIS, primary, secondary);
+        var pneumonia = symptoms(Condition.PNEUMONIA, secondary, primary);
+        assertNull(at(data, 0, bronchitis, pneumonia));
+        var cues = EnumSet.noneOf(Symptom.class);
+        int shared = 0;
+        for (int i = 3; i <= 66; i++) {
+            var emission = at(data, i, bronchitis, pneumonia);
+            if (emission == null) continue;
+            cues.add(emission.cue());
+            if (emission.cue() == Symptom.DEEP_COUGH) shared++;
+        }
+        assertEquals(1, shared);
+        assertEquals(EnumSet.of(Symptom.COUGH, Symptom.DEEP_COUGH, Symptom.WHEEZE,
+                Symptom.BREATH, Symptom.GASP), cues);
+    }
 }

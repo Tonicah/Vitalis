@@ -19,9 +19,10 @@
   - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
   - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
   - [x] Comprobados en partida individual la cancelación con ficha, las plazas independientes, la caducidad minera y el ciclo de cold con sinusitis e inmunidad.
-  - [ ] Repetir 44 y 50 con audio simultáneo y secundario. Completar 45 con reinfección por sorteo. Probar los comandos, el nuevo traje y las interfaces.
-  - [ ] Ajustar la visibilidad y la cadencia del mareo tras las pruebas. Validar permisos, retirada del monitor y aislamiento entre jugadores.
-  - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales. Comprobar los efectos con frascos y casos naturales, cambio de cámara y convivencia con shaders.
+  - [x] Tonicah comunicó las 12 comprobaciones individuales de la tercera ronda, incluida la reinfección. [Alcance y límites](docs/design/fase-01-cuarta-ronda.md).
+  - [x] Cuarta ronda · DEBUG por filas, cadencia compartida y restauración del giro antes del HUD. [Regresión y protocolo](docs/design/regresion.md).
+  - [ ] Validar en partida la cuarta ronda, desgaste por pieza, perfiles restantes, cámaras, shaders y combinaciones opcionales. Después, equilibrar la fase 01 por separado.
+  - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
