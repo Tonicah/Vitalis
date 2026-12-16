@@ -9,13 +9,16 @@
 ```mermaid
 flowchart TD
     A["✓ 0.5.3 · Ya disponible<br/>26 enfermedades, síntomas y microscopio"]
-    B["01 · Medicamentos y tratamientos"]
-    C["02 · Contagios y prevención"]
+    B["01 · Adquisición, contagios y prevención<br/>Diseño aprobado · Implementación pendiente"]
+    C["02 · Medicamentos, tratamientos y vacunas"]
     D["03 · Diagnóstico con el microscopio"]
     E["04 · Cirugías"]
     F["05 · Integración con Create"]
-    A -.-> B --> C --> D --> E --> F
+    G["06 · Alimentación variada y nutrición"]
+    A -.-> B --> C --> D --> E --> F --> G
     style A fill:#103c40,stroke:#57e4ca,color:#effffc
 ```
 
-[Ver el plan y las decisiones del proyecto](ROADMAP.md) · El orden de las próximas etapas es provisional.
+[Ver el plan y las decisiones del proyecto](ROADMAP.md) · [Diseño de contagios y prevención](docs/design/contagios.md)
+
+La fase 01 tiene el diseño acordado, pero todavía no está implementada. El orden de las etapas posteriores es provisional.
