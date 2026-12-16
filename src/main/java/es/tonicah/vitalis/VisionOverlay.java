@@ -115,16 +115,9 @@ final class VisionOverlay {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         if (eyes > 0) {
-            graphics.setColor(1, 1, 1, Mth.sqrt(eyes) * .94f);
-            int half = width / 2;
-            int extra = width / 12;
-            int bottom = height - 26;
-            graphics.enableScissor(0, 0, half - 14, bottom);
-            graphics.blit(IRRITATION, 0, 0, width + extra, height, 0f, 0f, 64, 64, 64, 64);
-            graphics.disableScissor();
-            graphics.enableScissor(half + 14, 0, width, bottom);
-            graphics.blit(IRRITATION, -extra, 0, width + extra, height, 0f, 0f, 64, 64, 64, 64);
-            graphics.disableScissor();
+            float opacity = eyes * (.72f + .12f * eyes);
+            graphics.setColor(1f, 1f, 1f, opacity);
+            graphics.blit(IRRITATION, 0, 0, width, height, 0f, 0f, 128, 128, 128, 128);
         }
         if (sweat > 0) {
             int tick = player.tickCount % 100;

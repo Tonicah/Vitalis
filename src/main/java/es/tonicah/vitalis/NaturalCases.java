@@ -54,14 +54,46 @@ final class NaturalCases {
         player.getPersistentData().put(KEY, data);
     }
 
-    static boolean hasSpace(CompoundTag data) {
-        int limit = AcquisitionConfig.SIMULTANEOUS.get() ? AcquisitionConfig.MAX_CASES.get() : 1;
-        return data.getCompound("cases").size() < limit;
+    static void cancel(CompoundTag data) {
+        var cases = data.getCompound("cases");
+        for (String id : cases.getAllKeys()) {
+            var state = cases.getCompound(id);
+            if (state.contains("priorHistory") && !state.getBoolean("priorHistory")) {
+                data.getCompound("history").remove(id);
+            }
+            if (state.contains("priorRelapse")) {
+                var relapses = data.getCompound("relapses");
+                long prior = state.getLong("priorRelapse");
+                if (prior == 0) relapses.remove(id);
+                else relapses.putLong(id, prior);
+            }
+        }
+        data.put("cases", new CompoundTag());
+        data.remove("presenting");
+        data.remove("healingReduction");
     }
 
-    static boolean eligible(CompoundTag data, Condition condition) {
+    static int limit(boolean food) {
+        if (food) return AcquisitionConfig.MAX_FOOD.get();
+        return AcquisitionConfig.SIMULTANEOUS.get() ? AcquisitionConfig.MAX_CASES.get() : 1;
+    }
+
+    static int count(CompoundTag data, boolean food) {
+        var cases = data.getCompound("cases");
+        int used = 0;
+        for (String id : cases.getAllKeys()) {
+            if (cases.getCompound(id).getBoolean("food") == food) used++;
+        }
+        return used;
+    }
+
+    static boolean hasSpace(CompoundTag data, boolean food) {
+        return count(data, food) < limit(food);
+    }
+
+    static boolean eligible(CompoundTag data, Condition condition, boolean food) {
         long age = data.getLong("age");
-        return age >= data.getLong("protectedUntil") && hasSpace(data)
+        return age >= data.getLong("protectedUntil") && hasSpace(data, food)
                 && !hasCurrentCase(data, condition)
                 && (AcquisitionConfig.REINFECTION.get() || !data.getCompound("history").contains(condition.id))
                 && (!AcquisitionConfig.IMMUNITY.get() || age >= data.getCompound("immunity").getLong(condition.id));
@@ -79,9 +111,10 @@ final class NaturalCases {
         return false;
     }
 
-    static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {
+    static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule,
+                      boolean food) {
         var cases = data.getCompound("cases");
-        if (hasCurrentCase(data, condition)) return;
+        if (!hasSpace(data, food) || hasCurrentCase(data, condition)) return;
         var state = new CompoundTag();
         var random = player.getRandom();
         int incubation = rule.incubation()[0] + random.nextInt(rule.incubation()[1] - rule.incubation()[0] + 1);
@@ -94,6 +127,10 @@ final class NaturalCases {
         int early = Math.max(1, Math.min(symptomatic - 2, (int) ((long) symptomatic * stages[0] / total)));
         int recovery = Math.max(1, Math.min(symptomatic - early - 1, (int) ((long) symptomatic * stages[2] / total)));
         long age = data.getLong("age");
+        state.putBoolean("food", food);
+        state.putLong("started", age);
+        state.putBoolean("priorHistory", data.getCompound("history").contains(condition.id));
+        if (rule.chronic()) state.putLong("priorRelapse", data.getCompound("relapses").getLong(condition.id));
         state.putLong("onset", age + incubation);
         state.putLong("acute", age + incubation + early);
         state.putLong("recover", age + duration - recovery);

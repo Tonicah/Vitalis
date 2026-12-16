@@ -86,6 +86,15 @@ final class ClinicalItem extends Item {
         adjust(p,Attributes.ATTACK_SPEED,0);
         adjust(p,Attributes.MAX_HEALTH,0);
     }
+    static void cancelNatural(ServerPlayer player) {
+        var data = NaturalCases.initialize(player);
+        NaturalCases.cancel(data);
+        if (!testing(player)) {
+            clear(player);
+            GesturePayload.send(player, Gesture.NONE);
+        }
+    }
+
     private static void msg(ServerPlayer p,String text,boolean red) {
         p.displayClientMessage(Component.literal(text).withStyle(red?ChatFormatting.RED:ChatFormatting.AQUA),true);
     }
@@ -124,8 +133,16 @@ final class ClinicalItem extends Item {
             }
             if(selected==null) {
                 if(p.isShiftKeyDown()) {
-                    clear(p);
-                    msg(p,"Vitalis · Prueba finalizada",false);
+                    if (p.hasPermissions(2)) {
+                        data.remove(KEY);
+                        cancelNatural(p);
+                        msg(p,"Vitalis · Casos y pruebas cancelados",false);
+                    } else if (testing(p)) {
+                        clear(p);
+                        msg(p,"Vitalis · Frasco cancelado",false);
+                    } else {
+                        msg(p,"Vitalis · La cancelación natural requiere permiso de operador",true);
+                    }
                 } else if(active!=null && Condition.phase(t)!=null) {
                     msg(p,"Nivel "+active.severity(t,roll)+" · "+(t+19)/20+" s"
                         +value(p,Attributes.MOVEMENT_SPEED,"Paso")+value(p,Attributes.BLOCK_BREAK_SPEED,"Pico")

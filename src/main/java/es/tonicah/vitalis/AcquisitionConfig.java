@@ -11,7 +11,7 @@ final class AcquisitionConfig {
             RECOVERY_SECONDS, RESPAWN_SECONDS;
     static final ModConfigSpec.DoubleValue RADIUS, GLOBAL, VARIATION, RESTED_MIGRAINE;
     static final List<ModConfigSpec.DoubleValue> DENSITY, ACTIVITY, DEPTH;
-    static final ModConfigSpec.IntValue REST_SECONDS;
+    static final ModConfigSpec.IntValue REST_SECONDS, MAX_FOOD, MINING_WINDOW;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -30,6 +30,8 @@ final class AcquisitionConfig {
         REINFECTION = builder.define("allowReinfection", true);
         EXPOSURE_SECONDS = builder.defineInRange("exposureSeconds", 60, 1, 86400);
         SPONTANEOUS_SECONDS = builder.defineInRange("spontaneousSeconds", 300, 1, 86400);
+        MAX_FOOD = builder.defineInRange("maxFoodCases", 1, 1, Condition.values().length);
+        MINING_WINDOW = builder.defineInRange("miningWindowSeconds", 120, 1, 3600);
         MAX_CASES = builder.defineInRange("maxSimultaneousDiseases", 3, 1, Condition.values().length);
         WELCOME_SECONDS = builder.defineInRange("welcomeProtectionSeconds", 600, 0, 86400);
         RECOVERY_SECONDS = builder.defineInRange("recoveryProtectionSeconds", 300, 0, 86400);

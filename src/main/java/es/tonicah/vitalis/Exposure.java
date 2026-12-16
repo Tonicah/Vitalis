@@ -135,7 +135,7 @@ final class Exposure {
             if (debug != null) debug.skip("sin fuentes compatibles");
             return;
         }
-        var eligible = chosen.options.stream().filter(option -> NaturalCases.eligible(data, option.condition)).toList();
+        var eligible = chosen.options.stream().filter(option -> NaturalCases.eligible(data, option.condition, false)).toList();
         if (eligible.isEmpty()) {
             if (debug != null) debug.skip(chosen.options.stream().map(c -> excluded(data, c.condition)).toList().toString());
             return;
@@ -280,7 +280,8 @@ final class Exposure {
 
     private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
                           DebugMonitor.Session debug) {
-        if (candidates.isEmpty() || !NaturalCases.hasSpace(data)) {
+        boolean food = route == Route.FOOD;
+        if (candidates.isEmpty() || !NaturalCases.hasSpace(data, food)) {
             if (debug != null) debug.skip(candidates.isEmpty() ? "sin candidatos" : "límite de casos");
             return;
         }
@@ -290,8 +291,9 @@ final class Exposure {
             return;
         }
         int season = mods.season(player.serverLevel(), player.serverLevel().getBiome(player.blockPosition()));
+        if (debug != null) debug.season(seasonName(season));
         var trace = debug == null ? null : new StringBuilder("global ×").append(AcquisitionConfig.GLOBAL.get())
-                .append(" densidad ×").append(scale).append(" estación ").append(seasonName(season));
+                .append(" densidad ×").append(scale);
         var sources = debug == null ? null : new Candidate[CONDITIONS.length];
         var baseline = new double[CONDITIONS.length];
         var reduced = new double[CONDITIONS.length];
@@ -301,7 +303,7 @@ final class Exposure {
                     gear -> gear.slot().equals("curios") && matchesItem(gear.items(), stack))) : List.<ItemStack>of();
         for (var candidate : candidates) {
             Condition condition = candidate.condition;
-            if (!NaturalCases.eligible(data, condition)) {
+            if (!NaturalCases.eligible(data, condition, food)) {
                 if (debug != null) trace.append(" · ").append(excluded(data, condition));
                 continue;
             }
@@ -327,8 +329,8 @@ final class Exposure {
         var outcome = AcquisitionRoll.protectedOutcome(draw, baseline, reduced);
         Condition chosen = outcome.index() < 0 ? null : CONDITIONS[outcome.index()];
         boolean started = false;
-        if (chosen != null && !outcome.prevented() && NaturalCases.eligible(data, chosen)) {
-            NaturalCases.start(player, data, chosen, rules.disease(chosen));
+        if (chosen != null && !outcome.prevented() && NaturalCases.eligible(data, chosen, food)) {
+            NaturalCases.start(player, data, chosen, rules.disease(chosen), food);
             started = true;
         }
         if (debug != null) {

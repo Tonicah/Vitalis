@@ -22,7 +22,17 @@ record DebugPayload(String text) implements CustomPacketPayload {
     static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(TYPE, StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, DebugPayload::text, DebugPayload::new), (packet, context) -> {
-            RECEIVED.put(context.player(), packet);
+            var player = context.player();
+            if (packet.text.isEmpty()) {
+                RECEIVED.remove(player);
+                return;
+            }
+            int split = packet.text.lastIndexOf('\f') + 1;
+            var prior = RECEIVED.get(player);
+            String history = packet.text.substring(split);
+            if (prior != null) history += prior.text.substring(prior.text.lastIndexOf('\f') + 1);
+            String recent = history.lines().limit(10).collect(java.util.stream.Collectors.joining("\n"));
+            RECEIVED.put(player, new DebugPayload(packet.text.substring(0, split) + recent));
         });
     }
 

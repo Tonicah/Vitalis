@@ -1,4 +1,9 @@
 {
+  "key.categories.vitalis": "Vitalis · DEBUG",
+  "key.vitalis.previous_section": "Sección anterior",
+  "key.vitalis.next_section": "Sección siguiente",
+  "key.vitalis.previous_page": "Página anterior",
+  "key.vitalis.next_page": "Página siguiente",
   "item.vitalis.debug_monitor": "Monitor de desarrollo · DEBUG",
   "attribute.vitalis.face": "Síntomas faciales",
   "block.vitalis.microscope": "Microscopio",

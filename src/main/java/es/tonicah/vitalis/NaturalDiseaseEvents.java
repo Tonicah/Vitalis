@@ -87,10 +87,11 @@ final class NaturalDiseaseEvents {
         if (!player.isAlive()) return "muerto";
         if (player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) return "fuera de supervivencia";
         if (data.getLong("age") < data.getLong("protectedUntil")) return "protección general";
-        return NaturalCases.hasSpace(data) ? null : "límite de casos";
+        return null;
     }
 
-    private static boolean begin(ServerPlayer player, CompoundTag data, String source, DebugMonitor.Session debug) {
+    private static boolean begin(ServerPlayer player, CompoundTag data, String source, boolean food, DebugMonitor.Session debug) {
+        if (!NaturalCases.hasSpace(data, food)) return false;
         String reason = blocked(player, data);
         if (debug != null) {
             debug.begin(source);
@@ -119,17 +120,17 @@ final class NaturalDiseaseEvents {
             if (presenting || !symptoms.isEmpty()) ClinicalItem.presentNatural(player, data, symptoms);
             data.putBoolean("presenting", !symptoms.isEmpty());
         }
-        if (Math.floorMod(age + offset, AcquisitionConfig.EXPOSURE_SECONDS.get()) == 0) {
-            int broken = data.getInt("minedBlocks");
-            data.remove("minedBlocks");
-            if (begin(player, data, "Proximidad", debug)) exposure.proximity(player, data, debug);
-            if (begin(player, data, "Entorno", debug)) exposure.environment(player, data, broken, debug);
-            if (debug != null) debug.block = "N/D";
+        boolean scan = Math.floorMod(age + offset, AcquisitionConfig.EXPOSURE_SECONDS.get()) == 0;
+        int broken = scan || debug != null ? MiningWindow.count(data) : 0;
+        if (debug != null && broken == 0) debug.block = "N/D";
+        if (scan && NaturalCases.hasSpace(data, false)) {
+            if (begin(player, data, "Proximidad", false, debug)) exposure.proximity(player, data, debug);
+            if (begin(player, data, "Entorno", false, debug)) exposure.environment(player, data, broken, debug);
         }
         if (age >= AcquisitionConfig.SPONTANEOUS_SECONDS.get()
                 && Math.floorMod(age + offset, AcquisitionConfig.SPONTANEOUS_SECONDS.get()) == 0
-                && begin(player, data, "Espontánea", debug)) exposure.spontaneous(player, data, debug);
-        if (debug != null) debug.send(player, data, blocked(player, data), offset, exposure);
+                && begin(player, data, "Espontánea", false, debug)) exposure.spontaneous(player, data, debug);
+        if (debug != null) debug.send(player, data, blocked(player, data), offset, exposure, broken);
     }
 
     private static void consume(LivingEntityUseItemEvent.Finish event) {
@@ -137,7 +138,7 @@ final class NaturalDiseaseEvents {
                 || !event.getItem().has(DataComponents.FOOD)) return;
         var data = NaturalCases.initialize(player);
         var debug = DebugMonitor.observing(player);
-        if (begin(player, data, "Comida", debug)) exposure.food(player, data, event.getItem(), debug);
+        if (begin(player, data, "Comida", true, debug)) exposure.food(player, data, event.getItem(), debug);
     }
 
     private static void mine(BlockEvent.BreakEvent event) {
@@ -146,9 +147,8 @@ final class NaturalDiseaseEvents {
                 || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL
                 || AcquisitionConfig.DEPTH.get(AcquisitionRoll.depth(event.getPos().getY())).get() == 0) return;
         var data = NaturalCases.initialize(player);
-        int blocks = data.getInt("minedBlocks");
-        if (blocks < 61 && exposure.miningBlock(event.getState().getBlockHolder())) {
-            data.putInt("minedBlocks", blocks + 1);
+        if (exposure.miningBlock(event.getState().getBlockHolder())) {
+            MiningWindow.record(data);
             var debug = DebugMonitor.observing(player);
             if (debug != null) debug.block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                     .getKey(event.getState().getBlock()).toString();
@@ -170,7 +170,7 @@ final class NaturalDiseaseEvents {
                                 Condition.fromId(StringArgumentType.getString(context, "enfermedad")))))))
                 .then(literal("curar").then(argument("jugador", EntityArgument.player()).executes(context -> {
                     var player = EntityArgument.getPlayer(context, "jugador");
-                    NaturalCases.initialize(player).put("cases", new CompoundTag());
+                    ClinicalItem.cancelNatural(player);
                     return feedback(context.getSource(), "Casos naturales curados.");
                 })))
                 .then(literal("consultar").then(argument("jugador", EntityArgument.player()).executes(context -> {
@@ -210,10 +210,10 @@ final class NaturalDiseaseEvents {
         if (exposure == null) return failure(source, "Reglas de adquisición inválidas.");
         if (condition == null) return failure(source, "Enfermedad desconocida.");
         var data = NaturalCases.initialize(player);
-        if (!NaturalCases.hasSpace(data) || NaturalCases.hasCurrentCase(data, condition)) {
+        if (!NaturalCases.hasSpace(data, false) || NaturalCases.hasCurrentCase(data, condition)) {
             return failure(source, "Sin plaza disponible para este caso.");
         }
-        NaturalCases.start(player, data, condition, rules.disease(condition));
+        NaturalCases.start(player, data, condition, rules.disease(condition), false);
         return feedback(source, "Caso natural iniciado.");
     }
 
