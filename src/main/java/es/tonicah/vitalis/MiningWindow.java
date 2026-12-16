@@ -18,6 +18,15 @@ final class MiningWindow {
         data.putInt(CURSOR, (cursor + 1) % INTENSE);
     }
 
+    static long nextExpiry(CompoundTag data) {
+        long cutoff = data.getLong("age") - AcquisitionConfig.MINING_WINDOW.get() + 1;
+        long first = Long.MAX_VALUE;
+        for (long time : data.getLongArray(TIMES)) {
+            if (time > 0 && time >= cutoff) first = Math.min(first, time);
+        }
+        return first == Long.MAX_VALUE ? 0 : first - cutoff + 1;
+    }
+
     static int count(CompoundTag data) {
         data.remove("minedBlocks");
         if (!data.contains(TIMES)) return 0;

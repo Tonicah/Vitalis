@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -33,7 +35,7 @@ final class DebugOverlay {
     private static final String CONDITIONS = java.util.Arrays.stream(Condition.values()).map(c -> c.id)
             .collect(java.util.stream.Collectors.joining("|"));
     private static final Pattern TOKENS = Pattern.compile("§.|\\b(" + CONDITIONS
-            + "|Complicación|agravamiento|neumonía|asintomática|incubación|activa|activo|bajo|Negativa|moderado|Omitida"
+            + "|Complicación|agravamiento|Ninguna|asintomática|incubación|activa|activo|bajo|Negativa|moderado|Omitida"
             + "|alto|crítico|Positiva|N/D|desactivada|inactiva|pausada)\\b|\\d+(?:[.:,]\\d+)*(?:E[+-]?\\d+)?%?");
     private static DebugPayload last;
     private static int width, page, lastTick, section;
@@ -58,6 +60,7 @@ final class DebugOverlay {
 
     private static Component styled(String line) {
         var result = Component.empty();
+        if (line.startsWith("Inmunidades: Ninguna") || line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
         var matcher = TOKENS.matcher(line);
         int start = 0;
         while (matcher.find()) {
@@ -67,10 +70,10 @@ final class DebugOverlay {
             if (word.startsWith("§")) continue;
             int color = switch (word) {
                 case "activa", "activo", "bajo", "Negativa" -> 0x7BE39D;
-                case "moderado", "Omitida" -> 0xFFE077;
+                case "moderado" -> 0xFFE077;
                 case "alto" -> 0xFF933C;
                 case "crítico", "Positiva" -> 0xFF6464;
-                case "desactivada", "pausada", "inactiva", "N/D" -> 0x999EA9;
+                case "Omitida", "Ninguna", "desactivada", "pausada", "inactiva", "N/D" -> 0x999EA9;
                 default -> Character.isDigit(word.charAt(0)) ? 0x75CAFF : 0xD5A2FF;
             };
             result.append(Component.literal(word).withStyle(style -> style.withColor(color)));
@@ -100,7 +103,8 @@ final class DebugOverlay {
         static void afterScreen(ScreenEvent.Render.Post event) {
             var client = Minecraft.getInstance();
             var screen = event.getScreen();
-            if (screen != client.screen || !(screen instanceof ChatScreen || screen instanceof PauseScreen)) return;
+            if (screen != client.screen || !(screen instanceof ChatScreen || screen instanceof PauseScreen
+                    || screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen)) return;
             render(client, event.getGuiGraphics(), 0, 0, 400);
         }
     }

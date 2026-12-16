@@ -184,25 +184,35 @@ final class ClinicalItem extends Item {
     private static void symptoms(ServerPlayer p,Condition c,int t,int roll) {
         if(c.factor(t,roll)==0) return;
         boolean lungs=c.complication(roll) && t<=1200;
-        emitSymptoms(p, c, t, lungs ? Condition.Signal.BREATH : c.signal);
+        if (t % 40 == 0 && VisionProfile.sweats(c)) sweat(p);
+        if (t % 160 == 0) {
+            var signal = lungs ? Condition.Signal.BREATH : c.signal;
+            penalize(p, signal);
+            emitParticle(p, signal, null);
+        }
     }
 
-    private static void emitSymptoms(ServerPlayer p, Condition c, int t, Condition.Signal signal) {
-        boolean sweat = VisionProfile.sweats(c);
-        if(VISUAL.get() && sweat && t%40==0) {
+    private static void sweat(ServerPlayer p) {
+        if (VISUAL.get()) {
             for(int side:new int[]{-1,1}) {
                 double angle=Math.toRadians(p.getYHeadRot()+side*55);
                 p.serverLevel().sendParticles(ParticleTypes.FALLING_WATER,p.getX()-.34*Math.sin(angle),
                     p.getEyeY()+.04,p.getZ()+.34*Math.cos(angle),1,.025,.02,.025,.005);
             }
         }
-        if(t%160!=0) return;
+    }
+
+    private static void penalize(ServerPlayer p, Condition.Signal signal) {
         if(signal==Condition.Signal.GUT) p.causeFoodExhaustion(3);
         if(signal==Condition.Signal.SNEEZE) p.causeFoodExhaustion(.5f);
         if(signal==Condition.Signal.BREATH || signal==Condition.Signal.COUGH) {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
+    }
+
+    private static void emitParticle(ServerPlayer p, Condition.Signal signal,
+                                     java.util.Set<net.minecraft.core.particles.SimpleParticleType> emitted) {
         if(VISUAL.get() && signal != Condition.Signal.SKIN
                 && signal != Condition.Signal.EAR) {
             var particle=switch(signal) {
@@ -214,6 +224,7 @@ final class ClinicalItem extends Item {
                 case EYE -> ParticleTypes.FALLING_WATER;
                 default -> ParticleTypes.SPLASH;
             };
+            if (emitted != null && !emitted.add(particle)) return;
             p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
         }
     }
@@ -255,9 +266,17 @@ final class ClinicalItem extends Item {
         FaceState.set(player, VISUAL.get() && dominant.isPresent() ? FacePattern.frame(
                 dominant.get().condition(), dominant.get().phaseTicks()) : 0);
         if (dominant.isPresent()) {
-            var symptom = dominant.get();
-            emitSymptoms(player, symptom.condition(), (int) (age % 8) * 20, symptom.condition().signal);
-            CaseSounds.natural(player, symptom, age, AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
+            if (VISUAL.get() && age % 2 == 0) {
+                if (symptoms.stream().anyMatch(s -> VisionProfile.sweats(s.condition()))) {
+                    sweat(player);
+                }
+                if (age % 8 == 0) {
+                    var emitted = new java.util.HashSet<net.minecraft.core.particles.SimpleParticleType>();
+                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, emitted);
+                }
+            }
+            if (age % 8 == 0) penalize(player, dominant.get().condition().signal);
+            CaseSounds.natural(player, data, symptoms, dominant.get(), AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
         }
         CaseEffect.syncNatural(player, effects);
         VisionPayload.sync(player, vision);

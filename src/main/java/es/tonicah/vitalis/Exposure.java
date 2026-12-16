@@ -177,6 +177,7 @@ final class Exposure {
         boolean water = player.isUnderWater();
         var dimension = level.dimension().location();
         if (debug != null) {
+            debug.miningSample = mining ? "×" + DebugMonitor.number(miningFactor) : "N/D · cielo abierto";
             debug.context(biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
                     + " lluvia " + (rain ? "sí" : "no") + " inmersión " + (water ? "sí" : "no")
                     + " Y " + position.getY() + " minería " + blocks + " " + debug.block
@@ -264,18 +265,26 @@ final class Exposure {
                 ? " reinfección desactivada" : " inmunidad");
     }
 
+    private String coverage(ItemStack stack, AcquisitionRules.Gear rule) {
+        return DebugMonitor.item(stack) + " · " + DebugMonitor.percent(rule.reduction())
+                + (rule.respiratory() ? " respiratorias" : "") + " "
+                + (rule.triggers().isEmpty() ? rule.routes() : rule.triggers());
+    }
+
     String gear(ServerPlayer player) {
         var items = new java.util.LinkedHashSet<String>();
         for (var rule : rules.gear()) {
             if (rule.slot().equals("curios")) continue;
             var stack = player.getItemBySlot(EquipmentSlot.byName(rule.slot()));
-            if (matchesItem(rule.items(), stack)) items.add(DebugMonitor.item(stack));
+            if (matchesItem(rule.items(), stack)) items.add(coverage(stack, rule));
         }
         for (var stack : mods.curios(player, item -> rules.gear().stream().anyMatch(
                 rule -> rule.slot().equals("curios") && matchesItem(rule.items(), item)))) {
-            items.add(DebugMonitor.item(stack));
+            for (var rule : rules.gear()) {
+                if (rule.slot().equals("curios") && matchesItem(rule.items(), stack)) items.add(coverage(stack, rule));
+            }
         }
-        return items.isEmpty() ? "sin coincidencias" : String.join(", ", items);
+        return items.isEmpty() ? "sin coincidencias" : String.join("\n", items);
     }
 
     private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
@@ -294,6 +303,7 @@ final class Exposure {
         if (debug != null) debug.season(seasonName(season));
         var trace = debug == null ? null : new StringBuilder("global ×").append(AcquisitionConfig.GLOBAL.get())
                 .append(" densidad ×").append(scale);
+        var originals = debug == null ? null : new Candidate[CONDITIONS.length];
         var sources = debug == null ? null : new Candidate[CONDITIONS.length];
         var baseline = new double[CONDITIONS.length];
         var reduced = new double[CONDITIONS.length];
@@ -318,12 +328,18 @@ final class Exposure {
             var worn = equipment(player, actualRoute, candidate.trigger, disease.respiratory(), curios);
             double risk = raw;
             for (var protection : worn) risk *= 1 - protection.reduction;
+            if (debug != null && raw > baseline[index]) originals[index] = candidate;
             baseline[index] = Math.max(baseline[index], raw);
             if (risk >= reduced[index]) {
                 if (debug != null) sources[index] = candidate;
                 reduced[index] = risk;
                 protections.put(condition, worn);
             }
+        }
+        double total = java.util.Arrays.stream(baseline).sum();
+        if (total == 0) {
+            if (debug != null) debug.skip(trace + " · sin peso elegible");
+            return;
         }
         double draw = player.getRandom().nextDouble();
         var outcome = AcquisitionRoll.protectedOutcome(draw, baseline, reduced);
@@ -334,41 +350,49 @@ final class Exposure {
             started = true;
         }
         if (debug != null) {
-            double total = java.util.Arrays.stream(baseline).sum();
             double divisor = Math.max(1, total);
             double effective = java.util.Arrays.stream(reduced).sum() / divisor;
-            if (total == 0) {
-                debug.skip(trace + " · sin peso elegible · azar " + DebugMonitor.number(draw));
-            } else {
-                if (chosen != null) trace.append(" · ").append(chosen.id);
-                if (outcome.prevented()) trace.append(" evitada por equipo");
-                if (started) trace.append(" incubación iniciada ")
-                        .append(data.getCompound("cases").getCompound(chosen.id).getLong("onset") - data.getLong("age"))
-                        .append(" s");
-                for (int i = 0; i < sources.length; i++) {
-                    var source = sources[i];
-                    if (source == null) continue;
-                    trace.append(" · ").append(source.condition.id).append(" ");
-                    if (source.trigger != null) trace.append(source.trigger).append(" ");
-                    trace.append(DebugMonitor.percent(source.base));
-                    if (source.base != source.chance) trace.append(" ×").append(DebugMonitor.number(source.chance / source.base));
-                    if (season >= 0) trace.append(" est. ×").append(rules.disease(source.condition).seasons()[season]);
-                    trace.append(" → ").append(DebugMonitor.percent(reduced[i] / divisor));
-                    if (baseline[i] > reduced[i]) {
-                        trace.append(" reducción ").append(DebugMonitor.percent(1 - reduced[i] / baseline[i]));
-                        for (var protection : protections.get(source.condition)) {
-                            trace.append(" ").append(DebugMonitor.item(protection.stack));
-                        }
-                    }
+            double cursor = 0;
+            for (int i = 0; i < sources.length; i++) {
+                var source = sources[i];
+                if (source == null) continue;
+                var original = originals[i];
+                trace.append("\n").append(source.condition.id).append(" · ");
+                describe(trace, original);
+                if (source != original) {
+                    trace.append(" · máximo con equipo ");
+                    describe(trace, source);
                 }
-                debug.result(total / divisor, effective, draw, started, trace.toString(), rules);
+                if (season >= 0) trace.append(" est. ×").append(rules.disease(source.condition).seasons()[season]);
+                trace.append(" · ").append(DebugMonitor.percent(baseline[i] / divisor))
+                        .append(" → ").append(DebugMonitor.percent(reduced[i] / divisor))
+                        .append(" · intervalo [").append(DebugMonitor.percent(cursor / divisor)).append(", ")
+                        .append(DebugMonitor.percent((cursor + baseline[i]) / divisor)).append(")")
+                        .append(" · corte ").append(DebugMonitor.percent((cursor + reduced[i]) / divisor));
+                cursor += baseline[i];
+                trace.append(" · reducción ").append(DebugMonitor.percent(1 - reduced[i] / baseline[i]));
+                for (var protection : protections.get(source.condition)) {
+                    trace.append(" ").append(DebugMonitor.item(protection.stack))
+                            .append(" −").append(DebugMonitor.percent(protection.reduction));
+                }
             }
+            if (chosen != null && sources[chosen.ordinal()].trigger != null) {
+                debug.contextFactor(sources[chosen.ordinal()].trigger.name());
+            }
+            debug.result(total / divisor, effective, draw, chosen, outcome.prevented(), trace.toString(), rules,
+                    started ? data.getCompound("cases").getCompound(chosen.id) : null);
         }
         if (!outcome.prevented()) return;
         for (var protection : protections.getOrDefault(chosen, List.of())) {
             if (protection.slot != null) protection.stack.hurtAndBreak(1, player, protection.slot);
             else protection.stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
         }
+    }
+
+    private void describe(StringBuilder trace, Candidate source) {
+        if (source.trigger != null) trace.append(source.trigger).append(" ");
+        trace.append(DebugMonitor.percent(source.base));
+        if (source.base != source.chance) trace.append(" ×").append(DebugMonitor.number(source.chance / source.base));
     }
 
     private String seasonName(int season) {

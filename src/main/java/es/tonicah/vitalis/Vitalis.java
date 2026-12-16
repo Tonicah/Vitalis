@@ -52,6 +52,10 @@ public class Vitalis {
                 new Item.Properties().durability(128)));
         items.register("bio_suit", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE,
                 new Item.Properties().durability(256)));
+        items.register("bio_leggings", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.LEGGINGS,
+                new Item.Properties().durability(256)));
+        items.register("bio_boots", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.BOOTS,
+                new Item.Properties().durability(256)));
         DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "vitalis");
         tabs.register("equipment", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.vitalis"))

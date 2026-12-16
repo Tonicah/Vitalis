@@ -67,7 +67,7 @@ final class NaturalDiseaseEvents {
                 }
             }
             try (var reader = Files.newBufferedReader(path)) {
-                return AcquisitionRules.parse(reader);
+                return AcquisitionRules.parse(reader).upgradeSuit();
             }
         } catch (IOException | RuntimeException error) {
             LogUtils.getLogger().error("Vitalis: reglas inválidas en {}. Adquisición natural desactivada.", path, error);
@@ -91,8 +91,7 @@ final class NaturalDiseaseEvents {
     }
 
     private static boolean begin(ServerPlayer player, CompoundTag data, String source, boolean food, DebugMonitor.Session debug) {
-        if (!NaturalCases.hasSpace(data, food)) return false;
-        String reason = blocked(player, data);
+        String reason = NaturalCases.hasSpace(data, food) ? blocked(player, data) : "plaza ocupada";
         if (debug != null) {
             debug.begin(source);
             if (reason != null) debug.skip(reason);
@@ -123,7 +122,7 @@ final class NaturalDiseaseEvents {
         boolean scan = Math.floorMod(age + offset, AcquisitionConfig.EXPOSURE_SECONDS.get()) == 0;
         int broken = scan || debug != null ? MiningWindow.count(data) : 0;
         if (debug != null && broken == 0) debug.block = "N/D";
-        if (scan && NaturalCases.hasSpace(data, false)) {
+        if (scan) {
             if (begin(player, data, "Proximidad", false, debug)) exposure.proximity(player, data, debug);
             if (begin(player, data, "Entorno", false, debug)) exposure.environment(player, data, broken, debug);
         }
@@ -168,6 +167,14 @@ final class NaturalDiseaseEvents {
                         .then(conditionArgument().executes(context -> infect(context.getSource(),
                                 EntityArgument.getPlayer(context, "jugador"),
                                 Condition.fromId(StringArgumentType.getString(context, "enfermedad")))))))
+                .then(literal("recuperar").then(argument("jugador", EntityArgument.player())
+                        .executes(context -> recover(context.getSource(), EntityArgument.getPlayer(context, "jugador"), null))
+                        .then(conditionArgument().executes(context -> recover(context.getSource(),
+                                EntityArgument.getPlayer(context, "jugador"), StringArgumentType.getString(context, "enfermedad"))))))
+                .then(literal("complicacion").then(argument("jugador", EntityArgument.player())
+                        .then(conditionArgument().executes(context -> complicate(context.getSource(),
+                                EntityArgument.getPlayer(context, "jugador"),
+                                Condition.fromId(StringArgumentType.getString(context, "enfermedad")))))))
                 .then(literal("curar").then(argument("jugador", EntityArgument.player()).executes(context -> {
                     var player = EntityArgument.getPlayer(context, "jugador");
                     ClinicalItem.cancelNatural(player);
@@ -206,6 +213,46 @@ final class NaturalDiseaseEvents {
         return remaining;
     }
 
+    private static int recover(CommandSourceStack source, ServerPlayer player, String id) {
+        var data = NaturalCases.read(player);
+        var cases = data.getCompound("cases");
+        if (cases.isEmpty()) return failure(source, "Sin casos naturales.");
+        if (id == null) {
+            if (cases.size() != 1) return failure(source, "Indica el caso principal: " + cases.getAllKeys());
+            id = cases.getAllKeys().iterator().next();
+        }
+        var condition = Condition.fromId(id);
+        if (condition == null || !cases.contains(id)) return failure(source, "Ese caso principal no está activo.");
+        NaturalCases.recover(data, condition, rules.disease(condition));
+        return feedback(source, "Recuperación natural de " + id + ".");
+    }
+
+    private static int complicate(CommandSourceStack source, ServerPlayer player, Condition target) {
+        if (exposure == null) return failure(source, "Reglas de adquisición inválidas.");
+        if (target == null) return failure(source, "Complicación desconocida.");
+        var data = NaturalCases.read(player);
+        var cases = data.getCompound("cases");
+        long age = data.getLong("age");
+        Condition primary = null;
+        for (String id : cases.getAllKeys()) {
+            var candidate = Condition.fromId(id);
+            if (candidate == null || rules.disease(candidate).complications().getOrDefault(target.id, 0.0) <= 0) continue;
+            var state = cases.getCompound(id);
+            if (state.getInt("severity") == 0 || age < state.getLong("acute") || age >= state.getLong("recover")
+                    || state.contains("complication") || state.getBoolean("worsened")) continue;
+            if (primary != null) return failure(source, "Hay varios casos compatibles. Prueba con uno solo.");
+            primary = candidate;
+        }
+        if (primary == null) return failure(source, "Se requiere un caso compatible, sintomático y en fase aguda sin otra complicación.");
+        if (primary != target && NaturalCases.hasCurrentCase(data, target)) return failure(source, "Ya está activa.");
+        var state = cases.getCompound(primary.id);
+        if (primary == target && state.getInt("severity") >= 4) return failure(source, "Gravedad máxima.");
+        NaturalCases.applyComplication(state, primary, target, true);
+        var debug = DebugMonitor.observing(player);
+        if (debug != null) debug.admin("Complicación " + primary.id + " → " + target.id);
+        return feedback(source, "Complicación de prueba: " + primary.id + " → " + target.id);
+    }
+
     private static int infect(CommandSourceStack source, ServerPlayer player, Condition condition) {
         if (exposure == null) return failure(source, "Reglas de adquisición inválidas.");
         if (condition == null) return failure(source, "Enfermedad desconocida.");
@@ -214,6 +261,8 @@ final class NaturalDiseaseEvents {
             return failure(source, "Sin plaza disponible para este caso.");
         }
         NaturalCases.start(player, data, condition, rules.disease(condition), false);
+        var debug = DebugMonitor.observing(player);
+        if (debug != null) debug.admin("Infección " + condition.id);
         return feedback(source, "Caso natural iniciado.");
     }
 

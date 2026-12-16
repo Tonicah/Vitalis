@@ -38,6 +38,7 @@ final class NaturalCases {
         data.put("relapses", new CompoundTag());
         if (player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME)) < 100) {
             data.putLong("protectedUntil", AcquisitionConfig.WELCOME_SECONDS.get());
+            data.putLong("welcomeUntil", data.getLong("protectedUntil"));
         }
         persistent.put(KEY, data);
         return data;
@@ -162,10 +163,7 @@ final class NaturalCases {
             var state = cases.getCompound(condition.id);
             var rule = rules.disease(condition);
             if (age >= state.getLong("end")) {
-                cases.remove(condition.id);
-                if (rule.immunity() > 0) data.getCompound("immunity").putLong(condition.id, age + rule.immunity());
-                data.putLong("protectedUntil", Math.max(data.getLong("protectedUntil"),
-                        age + AcquisitionConfig.RECOVERY_SECONDS.get()));
+                recover(data, condition, rule);
                 continue;
             }
             if (age < state.getLong("onset")) continue;
@@ -173,36 +171,7 @@ final class NaturalCases {
                 state.putBoolean("rolledComplication", true);
                 var debug = DebugMonitor.observing(player);
                 if (debug != null) debug.begin("Complicación " + condition.id);
-                if (state.getInt("severity") > 0 && !rule.complications().isEmpty()) {
-                    double[] weights = new double[CONDITIONS.length];
-                    for (Condition candidate : CONDITIONS) {
-                        if (candidate == condition || !hasCurrentCase(data, candidate)) {
-                            weights[candidate.ordinal()] = rule.complications().getOrDefault(candidate.id, 0.0);
-                        }
-                    }
-                    double draw = player.getRandom().nextDouble();
-                    int selected = AcquisitionRoll.choose(draw, weights);
-                    if (selected == condition.ordinal()) {
-                        state.putBoolean("worsened", true);
-                        state.putInt("severity", Math.min(4, state.getInt("severity") + 1));
-                    } else if (selected >= 0) {
-                        state.putString("complication", CONDITIONS[selected].id);
-                    }
-                    if (debug != null) {
-                        double total = java.util.Arrays.stream(weights).sum();
-                        var detail = new StringBuilder("opciones ");
-                        for (var entry : rule.complications().entrySet()) {
-                            var target = Condition.fromId(entry.getKey());
-                            detail.append(entry.getKey()).append(" ").append(DebugMonitor.percent(entry.getValue()))
-                                    .append(" → ").append(DebugMonitor.percent(weights[target.ordinal()] / Math.max(1, total))).append(" ");
-                        }
-                        if (selected >= 0) detail.append(selected == condition.ordinal() ? "agravamiento" : CONDITIONS[selected].id);
-                        debug.result(rule.complications().values().stream().mapToDouble(Double::doubleValue).sum(),
-                                Math.min(1, total), draw, selected >= 0, detail.toString(), rules);
-                    }
-                } else if (debug != null) {
-                    debug.skip(state.getInt("severity") == 0 ? "asintomática" : "sin complicaciones posibles");
-                }
+                rollComplication(player, data, state, condition, rule, debug, rules);
             }
             int seconds = (int) (state.getLong("end") - age);
             boolean acute = age >= state.getLong("acute") && age < state.getLong("recover");
@@ -217,6 +186,62 @@ final class NaturalCases {
             }
         }
         return visible;
+    }
+
+    static void recover(CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {
+        long age = data.getLong("age");
+        data.getCompound("cases").remove(condition.id);
+        if (rule.immunity() > 0) data.getCompound("immunity").putLong(condition.id, age + rule.immunity());
+        long until = age + AcquisitionConfig.RECOVERY_SECONDS.get();
+        data.putLong("recoveryUntil", Math.max(data.getLong("recoveryUntil"), until));
+        data.putLong("protectedUntil", Math.max(data.getLong("protectedUntil"), until));
+    }
+
+    static void applyComplication(CompoundTag state, Condition primary, Condition target, boolean forced) {
+        state.putBoolean("rolledComplication", true);
+        if (forced) state.putBoolean("forcedComplication", true);
+        if (primary == target) {
+            state.putBoolean("worsened", true);
+            state.putInt("severity", Math.min(4, state.getInt("severity") + 1));
+        } else {
+            state.putString("complication", target.id);
+        }
+    }
+
+    private static void rollComplication(ServerPlayer player, CompoundTag data, CompoundTag state,
+                                         Condition primary, AcquisitionRules.Disease rule,
+                                         DebugMonitor.Session debug, AcquisitionRules rules) {
+        double multiplier = AcquisitionConfig.COMPLICATION_MULTIPLIER.get();
+        if (!AcquisitionConfig.COMPLICATIONS.get() || multiplier == 0 || state.getInt("severity") == 0
+                || rule.complications().isEmpty()) {
+            if (debug != null) debug.skip(!AcquisitionConfig.COMPLICATIONS.get() || multiplier == 0
+                    ? "desactivada" : state.getInt("severity") == 0 ? "asintomática" : "sin complicaciones posibles");
+            return;
+        }
+        double[] weights = new double[CONDITIONS.length];
+        for (Condition candidate : CONDITIONS) {
+            if (candidate == primary || !hasCurrentCase(data, candidate)) {
+                weights[candidate.ordinal()] = Math.min(1, rule.complications().getOrDefault(candidate.id, 0.0) * multiplier);
+            }
+        }
+        double total = java.util.Arrays.stream(weights).sum();
+        if (total == 0) {
+            if (debug != null) debug.skip("sin candidatos compatibles");
+            return;
+        }
+        double draw = player.getRandom().nextDouble();
+        int selected = AcquisitionRoll.choose(draw, weights);
+        if (selected >= 0) applyComplication(state, primary, CONDITIONS[selected], false);
+        if (debug != null) {
+            var detail = new StringBuilder("Multiplicador ×").append(multiplier);
+            for (var entry : rule.complications().entrySet()) {
+                var target = Condition.fromId(entry.getKey());
+                detail.append("\n").append(target.id).append(" ").append(DebugMonitor.percent(entry.getValue()))
+                        .append(" → ").append(DebugMonitor.percent(weights[target.ordinal()] / Math.max(1, total)));
+            }
+            debug.result(Math.min(1, rule.complications().values().stream().mapToDouble(Double::doubleValue).sum()),
+                    Math.min(1, total), draw, selected < 0 ? null : CONDITIONS[selected], false, detail.toString(), rules, null);
+        }
     }
 
     static boolean contagious(CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {

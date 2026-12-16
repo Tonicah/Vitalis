@@ -27,12 +27,7 @@ record DebugPayload(String text) implements CustomPacketPayload {
                 RECEIVED.remove(player);
                 return;
             }
-            int split = packet.text.lastIndexOf('\f') + 1;
-            var prior = RECEIVED.get(player);
-            String history = packet.text.substring(split);
-            if (prior != null) history += prior.text.substring(prior.text.lastIndexOf('\f') + 1);
-            String recent = history.lines().limit(10).collect(java.util.stream.Collectors.joining("\n"));
-            RECEIVED.put(player, new DebugPayload(packet.text.substring(0, split) + recent));
+            RECEIVED.put(player, packet);
         });
     }
 

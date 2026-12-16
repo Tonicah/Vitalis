@@ -15,9 +15,11 @@
   - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
   - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
   - [x] Perfiles visuales para los 26 casos, con sudor, empañado, mareos y niebla gradual según síntomas.
-  - [x] Monitor DEBUG de administrador, con peligrosidad y diez evaluaciones reales. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
+  - [x] Monitor DEBUG de administrador, con peligrosidad, última evaluación, último sorteo y último contagio. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
   - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
-  - [ ] Verificar en Minecraft la cancelación en supervivencia con y sin permisos, el reinicio inmediato, la coexistencia alimentaria y la caducidad minera con escaneos de 5 s.
+  - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
+  - [x] Comprobados en partida individual la cancelación con ficha, las plazas independientes, la caducidad minera y el ciclo de cold con sinusitis e inmunidad.
+  - [ ] Repetir 44 y 50 con audio simultáneo y secundario. Completar 45 con reinfección por sorteo. Probar los comandos, el nuevo traje y las interfaces.
   - [ ] Ajustar la visibilidad y la cadencia del mareo tras las pruebas. Validar permisos, retirada del monitor y aislamiento entre jugadores.
   - [ ] Validación en Minecraft con servidor dedicado, dos jugadores y combinaciones de mods opcionales. Comprobar los efectos con frascos y casos naturales, cambio de cámara y convivencia con shaders.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.

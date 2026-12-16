@@ -5,17 +5,19 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 final class AcquisitionConfig {
     static final ModConfigSpec SPEC;
-    static final ModConfigSpec.BooleanValue ENABLED, MOBS, PLAYERS, ENVIRONMENT, MINING, FOOD, SPONTANEOUS,
+    static final ModConfigSpec.BooleanValue ENABLED, COMPLICATIONS, MOBS, PLAYERS, ENVIRONMENT, MINING, FOOD, SPONTANEOUS,
             SEASONS, FARMERS_DELIGHT, CURIOS, SIMULTANEOUS, IMMUNITY, REINFECTION;
     static final ModConfigSpec.IntValue EXPOSURE_SECONDS, SPONTANEOUS_SECONDS, MAX_CASES, WELCOME_SECONDS,
             RECOVERY_SECONDS, RESPAWN_SECONDS;
-    static final ModConfigSpec.DoubleValue RADIUS, GLOBAL, VARIATION, RESTED_MIGRAINE;
+    static final ModConfigSpec.DoubleValue RADIUS, COMPLICATION_MULTIPLIER, GLOBAL, VARIATION, RESTED_MIGRAINE;
     static final List<ModConfigSpec.DoubleValue> DENSITY, ACTIVITY, DEPTH;
     static final ModConfigSpec.IntValue REST_SECONDS, MAX_FOOD, MINING_WINDOW;
 
     static {
         var builder = new ModConfigSpec.Builder();
         ENABLED = builder.define("enableNaturalAcquisition", false);
+        COMPLICATIONS = builder.define("enableComplications", true);
+        COMPLICATION_MULTIPLIER = builder.defineInRange("complicationMultiplier", 1.0, 0.0, Double.MAX_VALUE);
         MOBS = builder.define("mobProximity", true);
         PLAYERS = builder.define("playerProximity", true);
         ENVIRONMENT = builder.define("environment", true);

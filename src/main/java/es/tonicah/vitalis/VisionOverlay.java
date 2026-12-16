@@ -73,7 +73,7 @@ final class VisionOverlay {
     @SubscribeEvent
     static void beforeFrame(RenderFrameEvent.Pre event) {
         var client = Minecraft.getInstance();
-        if (episode == 0 || !firstPerson(client) || client.screen != null
+        if (episode == 0 || !firstPerson(client)
                 || client.options.screenEffectScale().get() <= 0) return;
         float wave = Mth.sin((80.5f - episode) * Mth.PI / 80);
         float strength = .48f * wave * VisionSettings.INTENSITY.get().floatValue();
@@ -104,7 +104,7 @@ final class VisionOverlay {
 
     private static void draw(GuiGraphics graphics, DeltaTracker time) {
         var client = Minecraft.getInstance();
-        if (!firstPerson(client) || client.options.hideGui || client.screen != null) return;
+        if (!firstPerson(client) || client.options.hideGui) return;
         float partial = time.getGameTimeDeltaPartialTick(false);
         float preference = VisionSettings.INTENSITY.get().floatValue();
         float sweat = Mth.lerp(partial, previousFever, fever) * preference;

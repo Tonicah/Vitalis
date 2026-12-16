@@ -80,7 +80,9 @@
     {"items": ["minecraft:leather_leggings"], "routes": ["ENVIRONMENT"], "triggers": ["COLD"], "respiratory": false, "reduction": 0.1, "slot": "legs"},
     {"items": ["minecraft:leather_boots"], "routes": ["ENVIRONMENT"], "triggers": ["COLD"], "respiratory": false, "reduction": 0.1, "slot": "feet"},
     {"items": ["minecraft:leather_boots"], "routes": ["ENVIRONMENT"], "triggers": ["SWAMP"], "respiratory": false, "reduction": 0.1, "slot": "feet"},
-    {"items": ["vitalis:bio_suit"], "routes": ["ENVIRONMENT", "MINING"], "triggers": [], "respiratory": false, "reduction": 0.95, "slot": "chest"}
+    {"items": ["vitalis:bio_suit"], "routes": ["ENVIRONMENT", "MINING"], "triggers": [], "respiratory": false, "reduction": 0.8, "slot": "chest"},
+    {"items": ["vitalis:bio_leggings"], "routes": ["ENVIRONMENT", "MINING"], "triggers": [], "respiratory": false, "reduction": 0.5, "slot": "legs"},
+    {"items": ["vitalis:bio_boots"], "routes": ["ENVIRONMENT", "MINING"], "triggers": [], "respiratory": false, "reduction": 0.5, "slot": "feet"}
   ],
   "miningBlocks": [
     "#minecraft:base_stone_overworld",

@@ -42,6 +42,19 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
         }
     }
 
+    AcquisitionRules upgradeSuit() throws IOException {
+        var legacy = new Gear(List.of("vitalis:bio_suit"), Set.of(Route.ENVIRONMENT, Route.MINING),
+                Set.of(), false, .95, "chest");
+        if (!gear.contains(legacy) || gear.stream().anyMatch(rule -> rule.items.contains("vitalis:bio_boots")
+                || rule.items.contains("vitalis:bio_leggings"))) return this;
+        var updated = new java.util.ArrayList<>(gear);
+        updated.remove(legacy);
+        for (var piece : defaults().gear) {
+            if (piece.items.stream().anyMatch(item -> item.startsWith("vitalis:bio_"))) updated.add(piece);
+        }
+        return new AcquisitionRules(diseases, mobs, environment, food, List.copyOf(updated), miningBlocks, rarity);
+    }
+
     Disease disease(Condition condition) {
         return diseases.get(condition.id);
     }
