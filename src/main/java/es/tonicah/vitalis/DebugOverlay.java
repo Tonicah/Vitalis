@@ -8,6 +8,8 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -15,6 +17,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -91,11 +94,27 @@ final class DebugOverlay {
         if (lines.isEmpty()) lines.add(new Row(styled("N/D").getVisualOrderText(), -1));
     }
 
+    @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT)
+    static final class ScreenLayer {
+        @SubscribeEvent
+        static void afterScreen(ScreenEvent.Render.Post event) {
+            var client = Minecraft.getInstance();
+            var screen = event.getScreen();
+            if (screen != client.screen || !(screen instanceof ChatScreen || screen instanceof PauseScreen)) return;
+            render(client, event.getGuiGraphics(), 0, 0, 400);
+        }
+    }
+
     private static void draw(GuiGraphics graphics, DeltaTracker time) {
         var client = Minecraft.getInstance();
+        if (client.screen != null) return;
         int move = (NEXT.consumeClick() ? 1 : 0) - (PREV.consumeClick() ? 1 : 0);
         int scroll = (DOWN.consumeClick() ? 1 : 0) - (UP.consumeClick() ? 1 : 0);
-        if (client.player == null || client.options.hideGui || client.screen != null) return;
+        render(client, graphics, move, scroll, 0);
+    }
+
+    private static void render(Minecraft client, GuiGraphics graphics, int move, int scroll, int depth) {
+        if (client.player == null || client.options.hideGui) return;
         var packet = DebugPayload.received(client.player);
         if (packet == null) {
             last = null;
@@ -133,7 +152,7 @@ final class DebugOverlay {
         var pose = graphics.pose();
         pose.pushPose();
         pose.translate((graphics.guiWidth() - width * scale) * VisionSettings.X.get(),
-                (graphics.guiHeight() - height * scale) * VisionSettings.Y.get(), 0);
+                (graphics.guiHeight() - height * scale) * VisionSettings.Y.get(), depth);
         pose.scale(scale, scale, 1);
         graphics.fill(0, 0, width, height, alpha << 24 | 0x101923);
         graphics.fill(0, 0, width, 15, alpha << 24 | 0x473326);
