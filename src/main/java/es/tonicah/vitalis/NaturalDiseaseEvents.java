@@ -4,8 +4,11 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.logging.LogUtils;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
@@ -15,6 +18,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
@@ -34,21 +40,38 @@ final class NaturalDiseaseEvents {
         bus.addListener(NaturalDiseaseEvents::stopServer);
         bus.addListener(NaturalDiseaseEvents::tick);
         bus.addListener(NaturalDiseaseEvents::consume);
-        bus.addListener(NaturalDiseaseEvents::mine);
+        bus.addListener(EventPriority.LOWEST, NaturalDiseaseEvents::mine);
         bus.addListener(NaturalDiseaseEvents::rest);
         bus.addListener(NaturalCases::clonePlayer);
         bus.addListener(NaturalDiseaseEvents::commands);
     }
 
     private static void startServer(ServerStartedEvent event) {
-        rules = AcquisitionRules.load();
+        rules = loadRules();
         exposure = rules == null ? null : new Exposure(rules, new OptionalExposureMods());
         if (rules == null) {
             try {
                 rules = AcquisitionRules.defaults();
-            } catch (java.io.IOException error) {
+            } catch (IOException error) {
                 throw new UncheckedIOException(error);
             }
+        }
+    }
+
+    private static AcquisitionRules loadRules() {
+        var path = FMLPaths.CONFIGDIR.get().resolve(AcquisitionRules.FILE);
+        try {
+            if (Files.notExists(path)) {
+                try (var defaults = AcquisitionRules.class.getResourceAsStream("/" + AcquisitionRules.FILE)) {
+                    Files.copy(java.util.Objects.requireNonNull(defaults), path);
+                }
+            }
+            try (var reader = Files.newBufferedReader(path)) {
+                return AcquisitionRules.parse(reader);
+            }
+        } catch (IOException | RuntimeException error) {
+            LogUtils.getLogger().error("Vitalis: reglas inválidas en {}. Adquisición natural desactivada.", path, error);
+            return null;
         }
     }
 
@@ -58,7 +81,8 @@ final class NaturalDiseaseEvents {
     }
 
     private static boolean acquiring(ServerPlayer player, CompoundTag data) {
-        return exposure != null && AcquisitionConfig.ENABLED.get() && player.isAlive() && !player.isCreative() && !player.isSpectator()
+        return exposure != null && AcquisitionConfig.ENABLED.get() && player.isAlive()
+                && player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
                 && data.getLong("age") >= data.getLong("protectedUntil") && NaturalCases.hasSpace(data);
     }
 
@@ -101,7 +125,7 @@ final class NaturalDiseaseEvents {
     private static void mine(BlockEvent.BreakEvent event) {
         if (exposure == null || !(event.getPlayer() instanceof ServerPlayer player)
                 || !AcquisitionConfig.ENABLED.get() || !AcquisitionConfig.MINING.get()
-                || player.isCreative() || player.isSpectator()
+                || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL
                 || AcquisitionConfig.DEPTH.get(AcquisitionRoll.depth(event.getPos().getY())).get() == 0) return;
         var data = NaturalCases.initialize(player);
         int blocks = data.getInt("minedBlocks");
@@ -165,7 +189,7 @@ final class NaturalDiseaseEvents {
         if (exposure == null) return failure(source, "Reglas de adquisición inválidas.");
         if (condition == null) return failure(source, "Enfermedad desconocida.");
         var data = NaturalCases.initialize(player);
-        if (!NaturalCases.hasSpace(data) || data.getCompound("cases").contains(condition.id)) {
+        if (!NaturalCases.hasSpace(data) || NaturalCases.hasCurrentCase(data, condition)) {
             return failure(source, "Sin plaza disponible para este caso.");
         }
         NaturalCases.start(player, data, condition, rules.disease(condition));

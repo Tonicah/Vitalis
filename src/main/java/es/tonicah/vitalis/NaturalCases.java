@@ -62,14 +62,26 @@ final class NaturalCases {
     static boolean eligible(CompoundTag data, Condition condition) {
         long age = data.getLong("age");
         return age >= data.getLong("protectedUntil") && hasSpace(data)
-                && !data.getCompound("cases").contains(condition.id)
+                && !hasCurrentCase(data, condition)
                 && (AcquisitionConfig.REINFECTION.get() || !data.getCompound("history").contains(condition.id))
                 && (!AcquisitionConfig.IMMUNITY.get() || age >= data.getCompound("immunity").getLong(condition.id));
     }
 
+    static boolean hasCurrentCase(CompoundTag data, Condition condition) {
+        var cases = data.getCompound("cases");
+        if (cases.contains(condition.id)) return true;
+        long age = data.getLong("age");
+        for (String id : cases.getAllKeys()) {
+            var state = cases.getCompound(id);
+            if (condition.id.equals(state.getString("complication")) && age >= state.getLong("acute")
+                    && age < state.getLong("recover")) return true;
+        }
+        return false;
+    }
+
     static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule) {
         var cases = data.getCompound("cases");
-        if (cases.contains(condition.id)) return;
+        if (hasCurrentCase(data, condition)) return;
         var state = new CompoundTag();
         var random = player.getRandom();
         int incubation = rule.incubation()[0] + random.nextInt(rule.incubation()[1] - rule.incubation()[0] + 1);
@@ -125,7 +137,7 @@ final class NaturalCases {
                 if (state.getInt("severity") > 0 && !rule.complications().isEmpty()) {
                     double[] weights = new double[CONDITIONS.length];
                     for (Condition candidate : CONDITIONS) {
-                        if (candidate == condition || !cases.contains(candidate.id)) {
+                        if (candidate == condition || !hasCurrentCase(data, candidate)) {
                             weights[candidate.ordinal()] = rule.complications().getOrDefault(candidate.id, 0.0);
                         }
                     }

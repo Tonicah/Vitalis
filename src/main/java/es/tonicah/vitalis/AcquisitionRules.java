@@ -1,20 +1,15 @@
 package es.tonicah.vitalis;
 
 import com.google.gson.Gson;
-import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLPaths;
 
 record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Environment> environment,
                         List<Food> food, List<Gear> gear, List<String> miningBlocks,
@@ -32,25 +27,18 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
                 double reduction, String slot) {}
 
     private static final Gson GSON = new Gson();
-    private static final String FILE = "vitalis-acquisition.json";
+    static final String FILE = "vitalis-acquisition.json";
+    private static final java.util.regex.Pattern SELECTOR = java.util.regex.Pattern.compile(
+            "#?(?:[a-z0-9_.-]+:)?[a-z0-9/._-]+");
 
-    static AcquisitionRules load() {
-        Path path = FMLPaths.CONFIGDIR.get().resolve(FILE);
-        try (var defaults = AcquisitionRules.class.getResourceAsStream("/" + FILE)) {
-            if (Files.notExists(path)) Files.copy(Objects.requireNonNull(defaults), path);
-            try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                return GSON.fromJson(reader, AcquisitionRules.class).validated();
-            }
-        } catch (IOException | RuntimeException error) {
-            LogUtils.getLogger().error("Vitalis: reglas inválidas en {}. Adquisición natural desactivada.", path, error);
-            return null;
-        }
+    static AcquisitionRules parse(java.io.Reader reader) {
+        return GSON.fromJson(reader, AcquisitionRules.class).validated();
     }
 
     static AcquisitionRules defaults() throws IOException {
         try (var reader = new InputStreamReader(Objects.requireNonNull(
                 AcquisitionRules.class.getResourceAsStream("/" + FILE)), StandardCharsets.UTF_8)) {
-            return GSON.fromJson(reader, AcquisitionRules.class).validated();
+            return parse(reader);
         }
     }
 
@@ -111,7 +99,7 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
 
     private static void selectors(List<String> values) {
         for (String value : values) {
-            require(ResourceLocation.tryParse(value.startsWith("#") ? value.substring(1) : value) != null, value);
+            require(SELECTOR.matcher(value).matches(), value);
         }
     }
 

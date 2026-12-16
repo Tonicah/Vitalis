@@ -88,25 +88,27 @@ final class Exposure {
                 var options = new ArrayList<Candidate>();
                 for (Condition condition : CONDITIONS) {
                     var disease = rules.disease(condition);
-                    if (NaturalCases.contagious(infection, condition, disease) && NaturalCases.eligible(data, condition)) {
+                    if (NaturalCases.contagious(infection, condition, disease)) {
                         options.add(new Candidate(condition, disease.player(), null));
                     }
                 }
                 source = new Source(options);
             } else {
-                source = mobSources.computeIfAbsent(entity.getType(), type -> mobSource(type, data));
+                source = mobSources.computeIfAbsent(entity.getType(), this::mobSource);
             }
             if (source.options.isEmpty()) continue;
             compatible++;
             if (random.nextInt(compatible) == 0) chosen = source;
         }
         if (chosen == null) return;
-        var candidate = chosen.options.get(random.nextInt(chosen.options.size()));
+        var eligible = chosen.options.stream().filter(option -> NaturalCases.eligible(data, option.condition)).toList();
+        if (eligible.isEmpty()) return;
+        var candidate = eligible.get(random.nextInt(eligible.size()));
         double density = AcquisitionConfig.DENSITY.get(AcquisitionRoll.density(compatible)).get();
         evaluate(player, data, Route.PROXIMITY, List.of(candidate), density);
     }
 
-    private Source mobSource(net.minecraft.world.entity.EntityType<?> type, CompoundTag data) {
+    private Source mobSource(net.minecraft.world.entity.EntityType<?> type) {
         var holder = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type);
         var options = new ArrayList<Candidate>();
         for (Condition condition : CONDITIONS) {
@@ -117,7 +119,7 @@ final class Exposure {
                     chance = Math.max(chance, rules.rarity().get(rarity));
                 }
             }
-            if (chance > 0 && NaturalCases.eligible(data, condition)) options.add(new Candidate(condition, chance, null));
+            if (chance > 0) options.add(new Candidate(condition, chance, null));
         }
         return new Source(options);
     }
