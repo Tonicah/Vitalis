@@ -10,7 +10,7 @@
 
 ## Próximas etapas
 
-- [ ] **01 · Adquisición, contagios y prevención.** Desarrollo completado, pendiente de validación en Minecraft. Activación natural deshabilitada por defecto hasta validar en Minecraft. [Especificación técnica](docs/design/contagios.md).
+- [ ] **01 · Adquisición, contagios y prevención.** Implementación de base validada parcialmente en partida individual, ampliación de alcance acordada. Activación natural deshabilitada por defecto. [Especificación técnica](docs/design/contagios.md).
   - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
   - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
   - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
@@ -27,7 +27,10 @@
   - [x] [Mejoras 31–32](docs/design/fase-01-idiomas.md) · Comandos en inglés y textos en español e inglés para DEBUG, mensajes, fichas, catálogo y microscopio.
   - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
   - [x] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma. Regresión automática de 60/60 pruebas superada.
-  - [ ] Validación final de Tonicah en Minecraft · repetir las comprobaciones afectadas por 33–38; mantener pendientes desgaste, perfiles, cámaras, náusea, shaders y demás supuestos no comprobados. Mantener la adquisición natural desactivada de fábrica mientras tanto.
+  - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Alcance comprobado y pendientes](docs/design/regresion.md).
+  - [ ] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas; migraña fotosensible. Pendientes de implementación.
+  - [ ] **01-B · Equipamiento de prevención.** Diseñar y ampliar el equipamiento después de cerrar el catálogo. Validar desgaste, protección por vía de contagio, compatibilidad y equilibrio de los equipos.
+  - [ ] Completar los supuestos manuales aún no comprobados y repetir la regresión de 39–41. Mantener la adquisición natural desactivada de fábrica.
   - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.

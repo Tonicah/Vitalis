@@ -31,9 +31,24 @@ La batería comprueba los 20 valores alimentarios, la migración de perfiles y l
 | 63 | Farmer's Delight activo, primavera/invierno, gripe ×3, bronquitis ×2,5, conjuntivitis ×0,5 en invierno. No se probaron todas las configuraciones de mods. |
 | 64 | Efectos visuales de las cuatro enfermedades indicadas, desaparición al curar y compatibilidad básica con HUD/DEBUG, confirmado por Tonicah. |
 
+## Validación individual 65–71
+
+17/12/2026 · Vitalis 0.5.3 · [Build #101](https://github.com/Tonicah/Vitalis/actions/runs/50169500059), `f00ed59`. Tonicah comunicó siete comprobaciones satisfactorias en partida individual. Resultados manuales declarados; no constituyen una ejecución automática nueva.
+
+| Test | Resultado comunicado y alcance |
+| --- | --- |
+| 65 | Inmunidad absoluta activada en General y no adquisición al comer. No se confirmó por captura un positivo bloqueado ni persistencia, permisos o desgaste. |
+| 66–67 | Carne cruda 2 %, pollo 4 %, ojo de araña 25 %, carne podrida 40 % y rollo de salmón de Farmer's Delight 1 % durante invierno (×0,5). Se observaron niveles bajo, moderado y crítico. Tonicah probó otros alimentos y comunicó funcionamiento correcto; no se documentaron todos los resultados ni el tramo alto. |
+| 68 | Complicación: Sinusitis en morado, integrada en el caso de resfriado. Tonicah confirmó el mensaje de resolución. |
+| 69 | Usuario conforme con el tamaño reducido de las partículas del resfriado. No midió cadencia o cantidad. |
+| 70 | Tonicah confirmó el comportamiento no letal de asma V en partida tras desactivar la regeneración. |
+| 71 | Tonicah confirmó la muerte por neumonía conservando el asma y la protección al reaparecer. Detectó mensaje genérico de muerte mágica, pendiente de mejora 40. |
+
+Próximas modificaciones acordadas: [39–41](fase-01-catalogo.md). Los casos sin evidencia o verificación específica no se consideran certificados; se conservan los recorridos detallados y los pendientes multijugador.
+
 ## Repetición en Minecraft tras 33–38
 
-Pendiente de Tonicah. Usar una partida de pruebas, permiso 2 y supervivencia. Para adquisición, habilitarla expresamente y esperar a que terminen las protecciones. Anotar temporada, multiplicadores, versión del perfil y mods.
+Recorrido ampliado: parcialmente comprobado por Tonicah en 65–71; conservar los supuestos no confirmados como pendientes. Usar una partida de pruebas, permiso 2 y supervivencia. Para adquisición, habilitarla expresamente y esperar a que terminen las protecciones. Anotar temporada, multiplicadores, versión del perfil y mods.
 
 1. Repetir 57 con perfil nuevo, anterior y personalizado. Verificar los porcentajes base de [33](fase-01-ajustes-finales.md), etiquetas y equivalentes de Farmer’s Delight. Al consumir fruta, verdura o platos cocinados, el último sorteo debe permanecer intacto. Comprobar la escala sobre la probabilidad final.
 2. Probar `/vitalis testimmunity @s true` con un contagio previo en el historial y plaza libre. Distinguir negativo, prevención por equipo y positivo bloqueado. Revisar desgaste, inmunidades normales, plazas y comando manual. Reconectar y reaparecer, comprobar General y desactivar con `false`. Verificar rechazo sin permiso.
