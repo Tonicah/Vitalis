@@ -68,7 +68,9 @@ class DebugTest {
         session.result(.8, .8, .01, Condition.GASTROENTERITIS, false, "blocked", rules, null, true);
         assertTrue(session.records().contains(label("test_immunity")));
         String infection = session.records().split("# " + label("infection"))[1];
-        assertEquals(prior, infection);
+        String details = "# " + label("roll_details") + "\n\n";
+        assertTrue(prior.contains(details + "otra"));
+        assertEquals(prior.replace(details + "otra", details + "blocked"), infection);
         assertTrue(infection.contains(label("selected") + ": " + DebugText.disease("cold")));
         assertFalse(infection.contains(label("selected") + ": " + DebugText.disease("otitis")));
         assertTrue(infection.contains("original"));
