@@ -65,6 +65,12 @@ final class NaturalCases {
         data.putLong("damageAfter", data.getLong("age") + AcquisitionConfig.RESPAWN_SECONDS.get());
     }
 
+    static Symptoms selectPulse(Symptoms current, Symptoms candidate) {
+        if (candidate.severity() != 4 || Condition.phase(candidate.phaseTicks()) != Condition.Phase.PEAK) return current;
+        if (current == null || current.condition() == Condition.ASTHMA && candidate.condition() != Condition.ASTHMA) return candidate;
+        return current;
+    }
+
     static void finishFatal(CompoundTag data, Symptoms pulse, AcquisitionRules rules) {
         var cases = data.getCompound("cases");
         for (Condition owner : CONDITIONS) {

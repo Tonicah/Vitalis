@@ -106,12 +106,19 @@ final class DebugMonitor extends Item {
 
         void result(double base, double chance, double draw, Condition chosen, boolean prevented,
                     String details, AcquisitionRules rules, CompoundTag acquired) {
+            result(base, chance, draw, chosen, prevented, details, rules, acquired, false);
+        }
+
+        void result(double base, double chance, double draw, Condition chosen, boolean prevented,
+                    String details, AcquisitionRules rules, CompoundTag acquired, boolean testBlocked) {
             long micros = (System.nanoTime() - start) / 1000;
-            String risk = chance >= rules.rarity().getOrDefault("very_common", 1.0) ? label("critical")
+            String risk = route.equals(label("food")) ? DebugText.foodRisk(chance)
+                    : chance >= rules.rarity().getOrDefault("very_common", 1.0) ? label("critical")
                     : chance >= rules.rarity().getOrDefault("common", 1.0) ? label("high")
                     : chance >= rules.rarity().getOrDefault("uncommon", 1.0) ? label("medium") : label("low");
             String time = label("time") + ": " + stamp() + "\n" + label("origin") + ": " + route;
             String outcome = chosen == null ? label("negative") : prevented ? label("negative") + "\n" + label("prevention") + ": " + label("gear_value") : label("positive");
+            if (testBlocked) outcome = label("positive") + "\n" + label("prevention") + ": " + label("test_immunity");
             evaluation = time + "\n" + label("status") + ": " + outcome + "\n" + label("processing") + ": " + micros + " µs";
             lastRoll = evaluation + (chosen == null ? "" : "\n" + label("selected") + ": " + DebugText.disease(chosen.id))
                     + "\n" + label("base_total") + ": " + DebugText.percent(base) + "\n" + label("final_total") + ": " + DebugText.percent(chance)
@@ -170,7 +177,8 @@ final class DebugMonitor extends Item {
             if (!scanning || !spontaneous) latest.remove(label("spontaneous"));
             if (!food.equals(label("enabled"))) latest.remove(label("food"));
             var out = new StringBuilder("# " + label("acquisition") + "\n" + label("slots") + ": ").append(NaturalCases.count(data, false)).append("/")
-                    .append(NaturalCases.limit(false)).append("\n" + label("status") + ": ").append(general);
+                    .append(NaturalCases.limit(false)).append("\n" + label("status") + ": ").append(general)
+                    .append("\n" + label("test_immunity") + ": ").append(label(data.getBoolean("testImmunity") ? "active" : "disabled"));
             int period = AcquisitionConfig.spontaneousSeconds();
             long wait = next(age, offset, AcquisitionConfig.exposureSeconds(), 0);
             out.append("\n# " + label("next") + "\n" + label("nearby") + ": ").append(scanning && nearby ? wait + " s" : label("na"))
@@ -227,8 +235,7 @@ final class DebugMonitor extends Item {
                 }
                 if (state.getBoolean("forcedComplication")) out.append("\n" + label("admin"));
                 if (state.contains("complication")) {
-                    out.append(age < state.getLong("recover") ? "\n" + label("complication") : "\n" + label("complication") + " " + label("ended"))
-                            .append(" + ").append(DebugText.disease(state.getString("complication")));
+                    out.append("\n").append(DebugText.complication(state.getString("complication"), age >= state.getLong("recover")));
                 }
                 if (state.getBoolean("worsened")) out.append("\n" + label("complication") + " · " + label("worse"));
             }

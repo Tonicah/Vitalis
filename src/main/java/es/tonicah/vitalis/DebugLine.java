@@ -12,7 +12,9 @@ final class DebugLine {
             line = "— " + line.substring(2);
             result.withStyle(style -> style.withColor(0xFFCE86));
         }
-        if (line.contains(DebugText.label("skipped"))) result.withStyle(style -> style.withColor(0x999EA9));
+        boolean resolved = line.contains(DebugText.label("resolved_complication"));
+        if (resolved || line.contains(DebugText.label("skipped"))) result.withStyle(style -> style.withColor(0x999EA9));
+        if (!resolved && line.startsWith(DebugText.label("complication") + ": ")) result.withStyle(style -> style.withColor(0xD5A2FF));
         var matcher = TOKENS.matcher(line);
         int start = 0;
         while (matcher.find()) {
@@ -21,11 +23,12 @@ final class DebugLine {
             if (matcher.group().startsWith("§")) continue;
             String key = matcher.group(1);
             var part = key == null ? Component.literal(matcher.group()) : Component.translatable(key);
-            int color = key == null ? 0x75CAFF : color(key);
+            int color = resolved ? 0x999EA9 : key == null ? 0x75CAFF : color(key);
             if (color != 0) part.withStyle(style -> style.withColor(color));
             result.append(part);
         }
-        return result.append(line.substring(start));
+        if (start < line.length()) result.append(line.substring(start));
+        return result;
     }
 
     private static int color(String key) {

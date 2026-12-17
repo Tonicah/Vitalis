@@ -20,6 +20,30 @@ class DebugTest {
         assertFalse(DebugText.interval(0, .2, .1, .12345678).contains(label("precise")));
     }
 
+    @Test void foodRiskUsesIndependentThresholds() {
+        assertEquals(label("low"), DebugText.foodRisk(.001));
+        assertEquals(label("medium"), DebugText.foodRisk(.02));
+        assertEquals(label("medium"), DebugText.foodRisk(.04));
+        assertEquals(label("high"), DebugText.foodRisk(.05));
+        assertEquals(label("high"), DebugText.foodRisk(.08));
+        assertEquals(label("critical"), DebugText.foodRisk(.15));
+        assertEquals(label("critical"), DebugText.foodRisk(.8));
+    }
+
+    @Test void complicationLabelsAndTestImmunityKeepHistory() throws Exception {
+        assertEquals(label("complication") + ": " + DebugText.disease("sinusitis"), DebugText.complication("sinusitis", false));
+        var active = DebugLine.styled(DebugText.complication("sinusitis", false));
+        assertEquals(0xD5A2FF, active.getSiblings().getLast().getStyle().getColor().getValue());
+        var resolved = DebugLine.styled(DebugText.complication("sinusitis", true));
+        assertEquals(0x999EA9, resolved.getSiblings().getLast().getStyle().getColor().getValue());
+        var session = new DebugMonitor.Session();
+        session.begin(label("food"));
+        session.result(.8, .8, .01, Condition.GASTROENTERITIS, false, "test", AcquisitionRules.defaults(), null, true);
+        assertTrue(session.records().contains(label("test_immunity")));
+        assertTrue(session.records().contains(label("positive")));
+        assertTrue(session.records().contains("# " + label("infection") + "\n" + label("na")));
+    }
+
     @Test void onlyAcquisitionReplacesInfection() throws Exception {
         var session = new DebugMonitor.Session();
         var rules = AcquisitionRules.defaults();

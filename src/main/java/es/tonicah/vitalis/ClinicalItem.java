@@ -189,7 +189,7 @@ final class ClinicalItem extends Item {
         if (t % 160 == 0) {
             var signal = lungs ? Condition.Signal.BREATH : c.signal;
             penalize(p, signal);
-            emitParticle(p, signal, null);
+            emitParticle(p, signal, c == Condition.COLD, null);
         }
     }
 
@@ -212,7 +212,7 @@ final class ClinicalItem extends Item {
         }
     }
 
-    private static void emitParticle(ServerPlayer p, Condition.Signal signal,
+    private static void emitParticle(ServerPlayer p, Condition.Signal signal, boolean smallSneeze,
                                      java.util.Set<net.minecraft.core.particles.SimpleParticleType> emitted) {
         if(VISUAL.get() && signal != Condition.Signal.SKIN
                 && signal != Condition.Signal.EAR) {
@@ -226,7 +226,8 @@ final class ClinicalItem extends Item {
                 default -> ParticleTypes.SPLASH;
             };
             if (emitted != null && !emitted.add(particle)) return;
-            p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
+            var visual = signal.sneezeScale(smallSneeze) < 1f ? ColdParticles.SNEEZE.get() : particle;
+            p.serverLevel().sendParticles(visual,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
         }
     }
 
@@ -243,6 +244,7 @@ final class ClinicalItem extends Item {
         var effects = new EnumMap<Condition, Integer>(Condition.class);
         long age = data.getLong("age");
         NaturalCases.Symptoms pulse = null;
+        boolean smallSneeze = false;
         var vision = VisionProfile.CLEAR;
         for (var symptom : symptoms) {
             var condition = symptom.condition();
@@ -253,9 +255,8 @@ final class ClinicalItem extends Item {
             healing = Math.max(healing, condition.heal * intensity / 100);
             if (condition == Condition.PLAGUE) maxHealth = -12 * intensity;
             effects.merge(condition, symptom.seconds() * 20, Math::max);
-            boolean acuteCritical = symptom.severity() == 4
-                    && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
-            if (acuteCritical && pulse == null) pulse = symptom;
+            smallSneeze |= condition == Condition.COLD;
+            pulse = NaturalCases.selectPulse(pulse, symptom);
             int grade = switch (Condition.phase(symptom.phaseTicks())) {
                 case EARLY -> Math.min(2, symptom.severity() + 1);
                 case PEAK -> symptom.severity() + 1;
@@ -273,7 +274,7 @@ final class ClinicalItem extends Item {
                 }
                 if (age % 8 == 0) {
                     var emitted = new java.util.HashSet<net.minecraft.core.particles.SimpleParticleType>();
-                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, emitted);
+                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, smallSneeze, emitted);
                 }
             }
             if (age % 8 == 0) penalize(player, dominant.get().condition().signal);

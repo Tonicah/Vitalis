@@ -14,7 +14,13 @@ final class BalanceMigration {
     static AcquisitionRules read(Reader reader, boolean migrate) throws IOException {
         var local = JsonParser.parseReader(reader).getAsJsonObject();
         var original = parse(local);
-        if (!migrate || local.has("balanceProfile")) return original;
+        if (!migrate) return original;
+        if (local.has("balanceProfile")) {
+            var profile = local.get("balanceProfile");
+            if (!profile.isJsonPrimitive() || !"1".equals(profile.getAsString())) return original;
+            mergeFood(local, resource("migration/pre-food-balance.json"), resource(AcquisitionRules.FILE));
+            return parse(local);
+        }
         var old = resource("migration/pre-balance.json");
         var current = resource(AcquisitionRules.FILE);
         merge(local.getAsJsonObject("rarity"), old.getAsJsonObject("rarity"), current.getAsJsonObject("rarity"));
@@ -28,12 +34,7 @@ final class BalanceMigration {
             }
             merge(disease, prior, next);
         }
-        for (var entry : local.getAsJsonArray("food")) {
-            var food = entry.getAsJsonObject();
-            var prior = match(old, "food", food, "items", "farmersDelight");
-            var next = match(current, "food", food, "items", "farmersDelight");
-            if (prior != null && next != null) merge(food, prior, next);
-        }
+        mergeFood(local, old, current);
         for (var entry : local.getAsJsonArray("environment")) {
             var env = entry.getAsJsonObject();
             var prior = match(old, "environment", env, "trigger", "locations");
@@ -44,6 +45,15 @@ final class BalanceMigration {
         }
         LogUtils.getLogger().info("Vitalis: perfil antiguo, valores de fábrica actualizados solo en memoria. Para conservarlos usa migrateLegacyBalance=false.");
         return parse(local);
+    }
+
+    private static void mergeFood(JsonObject local, JsonObject priorRules, JsonObject nextRules) {
+        for (var entry : local.getAsJsonArray("food")) {
+            var food = entry.getAsJsonObject();
+            var prior = match(priorRules, "food", food, "items", "farmersDelight");
+            var next = match(nextRules, "food", food, "items", "farmersDelight");
+            if (prior != null && next != null) merge(food, prior, next);
+        }
     }
 
     private static JsonObject match(JsonObject rules, String group, JsonObject local, String first, String second) {

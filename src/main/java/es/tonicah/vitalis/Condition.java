@@ -30,7 +30,12 @@ enum Condition {
     PLAGUE("plague", 4, 45, 30, 40, 100, Signal.SKIN, 0x9ab049),
     COVID("covid", 4, 30, 25, 10, 30, Signal.BREATH, 0xe78163);
 
-    enum Signal { FEVER, EAR, JOINT, SNEEZE, COUGH, BREATH, EYE, GUT, PAIN, FATIGUE, CHILL, SKIN }
+    enum Signal { FEVER, EAR, JOINT, SNEEZE, COUGH, BREATH, EYE, GUT, PAIN, FATIGUE, CHILL, SKIN;
+
+        float sneezeScale(boolean cold) {
+            return this == SNEEZE && cold ? .4f : 1f;
+        }
+    }
     enum Phase {
         EARLY, PEAK, RECOVERY;
 
