@@ -129,6 +129,21 @@ class BalanceTest {
         return NaturalCases.start(random, data, Condition.fromId(id), rules.diseases().get(id), false, seconds, grade, phase);
     }
 
+    @Test void brigadierParsesOldAndExtendedForms() {
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        dispatcher.getRoot().addChild(NaturalDiseaseEvents.infectionArguments().build());
+        for (String input : List.of("cold", "cold 300", "cold 300 3", "cold 300 3 agudo",
+                "cold 300 1 incubacion", "cold 300 4 inicial")) {
+            var parsed = dispatcher.parse(input, null);
+            assertFalse(parsed.getReader().canRead(), input);
+            assertNotNull(parsed.getContext().getCommand());
+            assertEquals("cold", parsed.getContext().getArguments().get("enfermedad").getResult());
+        }
+        for (String input : List.of("cold 0", "cold -1", "cold 300 0", "cold 300 6", "cold 300 agudo")) {
+            assertTrue(dispatcher.parse(input, null).getReader().canRead(), input);
+        }
+    }
+
     @Test void defaultStartVariesAndExplicitStartKeepsTotal() {
         var durations = new java.util.HashSet<Long>();
         for (int i = 0; i < 50; i++) {

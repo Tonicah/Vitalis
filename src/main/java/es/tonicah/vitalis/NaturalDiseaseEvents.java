@@ -197,15 +197,7 @@ final class NaturalDiseaseEvents {
     private static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(literal("vitalis").requires(source -> source.hasPermission(2))
                 .then(literal("infectar").then(argument("jugador", EntityArgument.player())
-                        .then(conditionArgument().executes(context -> infect(context, 0))
-                                .then(argument("segundos", IntegerArgumentType.integer(1, Integer.MAX_VALUE / 20))
-                                        .executes(context -> infect(context, 1))
-                                        .then(argument("grado", IntegerArgumentType.integer(1, 5))
-                                                .executes(context -> infect(context, 2))
-                                                .then(argument("fase", StringArgumentType.word())
-                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                                                List.of("incubacion", "inicial", "agudo"), builder))
-                                                        .executes(context -> infect(context, 3))))))))
+                        .then(infectionArguments())))
                 .then(literal("recuperar").then(argument("jugador", EntityArgument.player())
                         .executes(context -> recover(context.getSource(), EntityArgument.getPlayer(context, "jugador"), null))
                         .then(conditionArgument().executes(context -> recover(context.getSource(),
@@ -235,6 +227,18 @@ final class NaturalDiseaseEvents {
                                     data.getCompound("immunity").putLong(condition.id, data.getLong("age") + seconds);
                                     return feedback(context.getSource(), "Inmunidad actualizada.");
                                 }))))));
+    }
+
+    static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> infectionArguments() {
+        var phase = argument("fase", StringArgumentType.word())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                        List.of("incubacion", "inicial", "agudo"), builder))
+                .executes(context -> infect(context, 3));
+        var grade = argument("grado", IntegerArgumentType.integer(1, 5))
+                .executes(context -> infect(context, 2)).then(phase);
+        var seconds = argument("segundos", IntegerArgumentType.integer(1, Integer.MAX_VALUE / 20))
+                .executes(context -> infect(context, 1)).then(grade);
+        return conditionArgument().executes(context -> infect(context, 0)).then(seconds);
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> conditionArgument() {
