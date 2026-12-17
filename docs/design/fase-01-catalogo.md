@@ -1,10 +1,10 @@
 # Fase 01 · Compatibilidad, mensajes de muerte y catálogo (39–41)
 
-Acuerdos de Tonicah del 17/12/2026, posteriores a las comprobaciones individuales 65–71. **Pendiente de implementación por Work.** Mantener `vitalis/fase-01-idiomas`, PR #2, versión 0.5.3 y adquisición natural desactivada de fábrica. No fusionar con main ni iniciar la fase 02. La ampliación de equipamiento (01-B) se diseñará después de cerrar el catálogo.
+Acuerdos de Tonicah del 17/12/2026, posteriores a las comprobaciones individuales 65–71. **Implementado en el PR #2.** [Configuración alimentaria](contagios.md#clasificación-por-id) · [Migración de partidas](contagios.md#actualizar-una-instalación-anterior) · [Resultados y pruebas pendientes](regresion.md#mejoras-3941). Mantener `vitalis/fase-01-idiomas`, PR #2, versión 0.5.3 y adquisición natural desactivada de fábrica. No fusionar con main ni iniciar la fase 02. La ampliación de equipamiento (01-B) se diseñará después de cerrar el catálogo.
 
 ## 39 · Compatibilidad alimentaria universal y configurable
 
-Reutilizar `config/vitalis-acquisition.json` y los selectores por ID y etiqueta que ya existen: no duplicar el motor de riesgos. Incorporar una clasificación explícita personalizable por ID de objeto, aplicable a cualquier mod sin dependencias obligatorias. Permitir que los creadores de modpacks añadan alimentos desconocidos o sobrescriban los conocidos, asignándoles una categoría. Los siguientes nombres son los identificadores propuestos para la configuración:
+Reutilizar `config/vitalis-acquisition.json` y los selectores por ID y etiqueta que ya existen: no duplicar el motor de riesgos. Incorporar una clasificación explícita personalizable por ID de objeto, aplicable a cualquier mod sin dependencias obligatorias. Permitir que los creadores de modpacks añadan alimentos desconocidos o sobrescriban los conocidos, asignándoles una categoría. Los siguientes nombres son los identificadores admitidos para la configuración:
 
 | Categoría | Riesgo base |
 | --- | ---: |

@@ -4,6 +4,32 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Mejoras 39–41
+
+18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions · `bash gradlew build`
+
+| Revisión | Resultado automático |
+| --- | --- |
+| [cc673cc](https://github.com/Tonicah/Vitalis/actions/runs/50178559358) | Referencia 60/60 |
+| [7b65c1d](https://github.com/Tonicah/Vitalis/actions/runs/50179822660) | 64/65. El escenario de cadencia pasó a usar sinusitis y la aspiración seguía disponible a los 32 s. |
+| 9d840f2 | [Rama](https://github.com/Tonicah/Vitalis/actions/runs/50180046192) y [PR](https://github.com/Tonicah/Vitalis/actions/runs/50180061077) con 65/65 en cada ejecución. Tarea `:test` ejecutada, cero omisiones. |
+
+La prueba aísla el estornudo y verifica que vuelve a estar disponible al segundo 33 tras emitirse al 3. Se comprueban prioridades por ID y etiqueta, reglas heredadas, categorías inválidas, omisiones sin perder el sorteo, 13 principales, 2 exclusivas y 8 reservas, retirada de tres IDs, limpieza NBT, complicaciones, pesos activos, atribución del pulso, cancelación, coexistencia, 297 claves bilingües y cálculo y transmisión codificada de la intensidad del velo. Las pruebas usan datos en memoria. No reproducen la carga de inventarios, el evento real de muerte ni el renderizado.
+
+### Partida individual pendiente
+
+Usar una copia, permiso 2 y el mismo JAR en cliente y servidor. Para comprobar adquisición, habilitarla solo en la prueba, en supervivencia, sin protecciones temporales.
+
+| N.º | Pasos y resultado esperado |
+| --- | --- |
+| 72 | Abrir una copia anterior con casos, frascos y cofres. Registrar avisos de NeoForge. Verificar que no queda ninguna plaza huérfana ni se sustituyen IDs. Guardar y volver a entrar. |
+| 73 | Recorrer catálogo y pestaña Vitalis. Contar 13 principales. Probar una reserva por `/give` y comprobar que la selección antigua muestra el nuevo ID antes de activar. |
+| 74 | Forzar sinusitis y otitis en resfriados agudos separados, con multiplicador de complicación automática a cero. Comprobar ficha, DEBUG y liberación al recuperarse. |
+| 75 | Clasificar un alimento instalado, superponer etiquetas y comprobar una sola regla en DEBUG. Probar un alimento seguro y otro sin clasificar. Debe conservarse el sorteo anterior. Repetir con Farmer’s Delight y estación activa. |
+| 76 | Probar neumonía V junto con asma. Comprobar el mensaje en español e inglés, el caso superviviente y la protección. Repetir con muerte externa y con un frasco crítico. |
+| 77 | Con `/vitalis infect @s migraine 300 4 acute`, alternar oscuridad, antorchas y sol. Verificar blanco sin rojo, alivio sin curación y ajuste de intensidad a cero. |
+| 78 | Reiniciar con perfil anterior personalizado y revisar que se conservan los valores válidos, sin reactivar descartadas, reservas ni recaídas de estas. |
+
 ## Regresión automática de los ajustes 33–38
 
 17/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21
@@ -44,7 +70,7 @@ La batería comprueba los 20 valores alimentarios, la migración de perfiles y l
 | 70 | Tonicah confirmó el comportamiento no letal de asma V en partida tras desactivar la regeneración. |
 | 71 | Tonicah confirmó la muerte por neumonía conservando el asma y la protección al reaparecer. Detectó mensaje genérico de muerte mágica, pendiente de mejora 40. |
 
-Próximas modificaciones acordadas: [39–41](fase-01-catalogo.md). Los casos sin evidencia o verificación específica no se consideran certificados; se conservan los recorridos detallados y los pendientes multijugador.
+El [cambio 39–41](fase-01-catalogo.md) se comprueba por separado. Los casos sin evidencia o verificación específica no se consideran certificados; se conservan los recorridos detallados y los pendientes multijugador.
 
 ## Repetición en Minecraft tras 33–38
 
@@ -110,7 +136,7 @@ Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. V
 3. Probar una vía activa y después desactivada. Observar una tirada natural, una omisión y un contagio. Contrastar el azar con el intervalo y el corte del candidato. Comparar sin equipo, con traje y con mascarilla. Verificar que malaria ignora la mascarilla. Anotar durabilidad antes y después de una prevención y de una negativa normal, incluidas las piezas de Curios si está instalado.
 4. Combinar un caso general con gastroenteritis por alimento. Observar la reserva en incubación, la pausa de cada plaza y la reanudación. Bajo tierra, romper bloques válidos durante la pausa y comprobar su caducidad individual a los 120 s. Guardar y volver a cargar con casos activos. Comparar fases, tiempos, inmunidades y contador.
 5. Cancelar con la ficha o `/vitalis cure @s` y comprobar que no añade inmunidad ni borra el último contagio de la sesión. En otro caso usar `/vitalis recover @s` y verificar protección e inmunidad. Comprobar con `/vitalis status @s` y repetir tras caducar ambas. Distinguir la recuperación natural de la administrativa.
-6. Usar `/vitalis infect @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complication @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar conjuntivitis con gastroenteritis y el frasco de conjuntivitis de un solo sonido. Comandos y complicaciones no deben sustituir el último contagio.
+6. Usar `/vitalis infect @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complication @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar sinusitis junto con gastroenteritis y la cadencia compartida del estornudo. Comandos y complicaciones no deben sustituir el último contagio.
 7. Con otitis en primera persona, comprobar mareo de 80 ticks sin textura morada. Comparar con un portal real y náusea vanilla, por separado y durante el episodio. Probar escala de distorsión cero y parcial, pausa, cambio de cámara y fin del caso. Restaurar la configuración.
 
 ## Servidor dedicado y multijugador · aplazados

@@ -4,7 +4,7 @@
 
 ## Disponible en 0.5.3
 
-- [x] 26 enfermedades de activación manual, ficha clínica, catálogo y pestaña de creativo.
+- [x] 13 enfermedades principales y 2 complicaciones exclusivas. Ocho perfiles reservados para desarrollo.
 - [x] Microscopio con puzle de Sculk independiente del diagnóstico.
 - [x] Sonidos, partículas, marcas faciales y tres gestos probados en el juego.
 
@@ -14,7 +14,7 @@
   - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
   - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
   - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
-  - [x] Perfiles visuales para los 26 casos, con sudor, empañado, mareos y niebla gradual según síntomas.
+  - [x] Perfiles visuales por síntoma, con sudor, empañado, mareos y niebla gradual según síntomas.
   - [x] Monitor DEBUG de administrador, con peligrosidad, última evaluación, último sorteo y último contagio. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
   - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
   - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
@@ -28,9 +28,9 @@
   - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
   - [x] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma. Regresión automática de 60/60 pruebas superada.
   - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Alcance comprobado y pendientes](docs/design/regresion.md).
-  - [ ] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas; migraña fotosensible. Pendientes de implementación.
+  - [x] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas. Migraña fotosensible. [Regresión y validación pendiente](docs/design/regresion.md#mejoras-3941).
   - [ ] **01-B · Equipamiento de prevención.** Diseñar y ampliar el equipamiento después de cerrar el catálogo. Validar desgaste, protección por vía de contagio, compatibilidad y equilibrio de los equipos.
-  - [ ] Completar los supuestos manuales aún no comprobados y repetir la regresión de 39–41. Mantener la adquisición natural desactivada de fábrica.
+  - [ ] Completar los supuestos manuales aún no comprobados y realizar las pruebas en Minecraft 72–78. Mantener la adquisición natural desactivada de fábrica.
   - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
