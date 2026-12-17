@@ -25,9 +25,9 @@
   - [x] [Equilibrado y mejoras 27–30](docs/design/fase-01-equilibrado.md) · riesgos, evolución, inmunidad, barras, infección configurable, muerte directa e integraciones en DEBUG.
   - [x] [Migración en memoria](docs/design/contagios.md#actualizar-una-instalación-anterior) de perfiles anteriores y regresión automática.
   - [x] [Mejoras 31–32](docs/design/fase-01-idiomas.md) · Comandos en inglés y textos en español e inglés para DEBUG, mensajes, fichas, catálogo y microscopio.
-  - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md#validación-individual-49–64).
-  - [ ] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma; implementación pendiente de comprobación automática y nueva validación en juego.
-  - [ ] Validación final de Tonicah en Minecraft · tiempos y riesgo efectivo, muerte, comandos, HUD, desgaste, perfiles, cámaras, náusea, shaders y mods opcionales. Mantener la adquisición natural desactivada de fábrica mientras tanto.
+  - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
+  - [ ] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma; pendientes de implementación por Work, regresión automática y nueva validación en juego.
+  - [ ] Validación final de Tonicah en Minecraft · repetir las comprobaciones afectadas por 33–38; mantener pendientes desgaste, perfiles, cámaras, náusea, shaders y demás supuestos no comprobados. Mantener la adquisición natural desactivada de fábrica mientras tanto.
   - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.

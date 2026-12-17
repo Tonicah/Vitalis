@@ -87,42 +87,8 @@ class BalanceTest {
             old.environment().get(i).chances().forEach((id, risk) ->
                     assertEquals(risk / 100, current.chances().get(id), 1e-15));
         }
-        assertArrayEquals(new double[]{.08, .5, .8, .04, .02, 0, 0, .08, .04, .02, 0, 0,
-                0, .08, 0, 0, .02, .04, 0, 0}, rules.food().stream().mapToDouble(AcquisitionRules.Food::chance).toArray());
-    }
-
-    @Test void foodProfileMigratesOnlyOldDefaults() throws Exception {
-        var current = JsonParser.parseString(new String(getClass().getResourceAsStream("/vitalis-acquisition.json").readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-        var previous = JsonParser.parseString(new String(getClass().getResourceAsStream("/migration/pre-food-balance.json").readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-        current.addProperty("balanceProfile", 1);
-        current.add("food", previous.getAsJsonArray("food"));
-        current.getAsJsonArray("food").get(1).getAsJsonObject().addProperty("chance", .42);
-        var migrated = BalanceMigration.read(new StringReader(current.toString()), true);
-        assertEquals(.42, migrated.food().get(1).chance());
-        assertEquals(.8, migrated.food().get(2).chance());
-        assertEquals(0, migrated.food().get(5).chance());
-        assertEquals(.25, BalanceMigration.read(new StringReader(current.toString()), false).food().get(2).chance());
-    }
-
-    @Test void testImmunityBlocksOnlySuccessfulNaturalRolls() {
-        var hit = AcquisitionRoll.protectedOutcome(.01, new double[]{.2}, new double[]{.2});
-        var miss = AcquisitionRoll.protectedOutcome(.9, new double[]{.2}, new double[]{.2});
-        var equipment = AcquisitionRoll.protectedOutcome(.15, new double[]{.2}, new double[]{.1});
-        assertFalse(Exposure.testImmunityBlocks(data, hit));
-        data.putBoolean("testImmunity", true);
-        assertTrue(Exposure.testImmunityBlocks(data, hit));
-        assertFalse(Exposure.testImmunityBlocks(data, miss));
-        assertFalse(Exposure.testImmunityBlocks(data, equipment));
-        assertTrue(data.getCompound("cases").isEmpty());
-        assertTrue(data.getCompound("history").isEmpty());
-    }
-
-    @Test void asthmaCannotReduceHealthBelowOnePoint() {
-        assertEquals(6f, NaturalDiseaseEvents.damageLimit(Condition.ASTHMA, 20f, 6f));
-        assertEquals(2f, NaturalDiseaseEvents.damageLimit(Condition.ASTHMA, 3f, 6f));
-        assertEquals(0f, NaturalDiseaseEvents.damageLimit(Condition.ASTHMA, 1f, 6f));
-        assertEquals(0f, NaturalDiseaseEvents.damageLimit(Condition.ASTHMA, .5f, 6f));
-        assertEquals(6f, NaturalDiseaseEvents.damageLimit(Condition.PNEUMONIA, 1f, 6f));
+        assertArrayEquals(new double[]{.08, .15, .25, .04, .02, .0005, .001, .08, .04, .02, .001, .0005,
+                0, .08, 0, 0, .02, .04, .0005, .001}, rules.food().stream().mapToDouble(AcquisitionRules.Food::chance).toArray());
     }
 
     @Test void tinyRollsAndProgressKeepTheirBoundaries() {

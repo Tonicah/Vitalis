@@ -34,15 +34,6 @@ final class DebugText {
         return label("active") + " · " + detail;
     }
 
-    static String foodRisk(double chance) {
-        return chance >= .15 ? label("critical") : chance >= .05 ? label("high")
-                : chance >= .02 ? label("medium") : label("low");
-    }
-
-    static String complication(String id, boolean resolved) {
-        return label(resolved ? "resolved_complication" : "complication") + ": " + disease(id);
-    }
-
     static String number(double value) {
         return BigDecimal.valueOf(value).round(new java.math.MathContext(5)).stripTrailingZeros().toPlainString();
     }

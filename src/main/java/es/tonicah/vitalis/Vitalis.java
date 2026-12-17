@@ -30,7 +30,6 @@ public class Vitalis {
         container.registerConfig(ModConfig.Type.SERVER, AcquisitionConfig.SPEC, "vitalis-acquisition.toml");
         container.registerConfig(ModConfig.Type.CLIENT, VisionSettings.SPEC, "vitalis-vision-client.toml");
         CaseEffect.register(bus);
-        ColdParticles.register(bus);
         CaseSounds.register(bus);
         bus.addListener(GesturePayload::register);
         bus.addListener(VisionPayload::register);

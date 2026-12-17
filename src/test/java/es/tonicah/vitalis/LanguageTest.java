@@ -87,16 +87,13 @@ class LanguageTest {
         assertEquals("vitalis", root.getName());
         assertFalse(root.canUse(operator(1)));
         assertTrue(root.canUse(operator(2)));
-        assertEquals(Set.of("infect", "cure", "status", "immunity", "recover", "complication", "testimmunity"),
+        assertEquals(Set.of("infect", "cure", "status", "immunity", "recover", "complication"),
                 root.getChildren().stream().map(node -> node.getName()).collect(Collectors.toSet()));
         for (var child : root.getChildren()) assertNotNull(child.getChild("player"));
         var seconds = root.getChild("immunity").getChild("player").getChild("disease").getChild("seconds");
         var type = assertInstanceOf(IntegerArgumentType.class, ((ArgumentCommandNode<?, ?>) seconds).getType());
         assertEquals(0, type.getMinimum());
         assertEquals(604800, type.getMaximum());
-        var immunity = root.getChild("testimmunity").getChild("player").getChild("enabled");
-        assertInstanceOf(com.mojang.brigadier.arguments.BoolArgumentType.class, ((ArgumentCommandNode<?, ?>) immunity).getType());
-        assertNotNull(immunity.getCommand());
         var recover = root.getChild("recover").getChild("player");
         assertNotNull(recover.getCommand());
         assertNotNull(recover.getChild("disease").getCommand());

@@ -291,9 +291,5 @@
   "debug.vitalis.active": "active",
   "debug.vitalis.range": "Interval",
   "debug.vitalis.cut": "Cutoff with gear",
-  "debug.vitalis.precise": "Precise draw",
-  "debug.vitalis.test_immunity": "Test immunity",
-  "debug.vitalis.resolved_complication": "Resolved complication",
-  "commands.vitalis.test_immunity_on": "Test immunity enabled.",
-  "commands.vitalis.test_immunity_off": "Test immunity disabled."
+  "debug.vitalis.precise": "Precise draw"
 }

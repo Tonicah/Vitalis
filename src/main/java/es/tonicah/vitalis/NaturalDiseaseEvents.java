@@ -26,8 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.damagesource.DamageSource;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
@@ -53,19 +51,16 @@ final class NaturalDiseaseEvents {
         bus.addListener(NaturalDiseaseEvents::rest);
         bus.addListener(NaturalCases::clonePlayer);
         bus.addListener(EventPriority.LOWEST, NaturalDiseaseEvents::death);
-        bus.addListener(EventPriority.LOWEST, NaturalDiseaseEvents::limitAsthmaDamage);
         bus.addListener(NaturalDiseaseEvents::commands);
     }
 
     private static final class DiseaseDamage extends DamageSource {
         private final ServerPlayer victim;
         private LivingDeathEvent fatal;
-        private final Condition condition;
 
-        DiseaseDamage(ServerPlayer player, Condition condition) {
+        DiseaseDamage(ServerPlayer player) {
             super(player.damageSources().magic().typeHolder());
             victim = player;
-            this.condition = condition;
         }
     }
 
@@ -75,22 +70,9 @@ final class NaturalDiseaseEvents {
         }
     }
 
-    static float damageLimit(Condition condition, float health, float amount) {
-        return condition == Condition.ASTHMA ? Math.min(amount, Math.max(0f, health - 1f)) : amount;
-    }
-
-    private static void limitAsthmaDamage(LivingDamageEvent.Pre event) {
-        if (event.getSource() instanceof DiseaseDamage source && event.getEntity() == source.victim
-                && source.condition == Condition.ASTHMA) {
-            event.setNewDamage(damageLimit(source.condition, source.victim.getHealth(), event.getNewDamage()));
-        }
-    }
-
     static void damage(ServerPlayer player, CompoundTag data, NaturalCases.Symptoms pulse) {
-        float amount = damageLimit(pulse.condition(), player.getHealth(), 6f);
-        if (amount <= 0f) return;
-        var source = new DiseaseDamage(player, pulse.condition());
-        player.hurt(source, amount);
+        var source = new DiseaseDamage(player);
+        player.hurt(source, 6f);
         if (source.fatal != null && !source.fatal.isCanceled() && player.isDeadOrDying()) {
             NaturalCases.finishFatal(data, pulse, rules);
         }
@@ -240,14 +222,6 @@ final class NaturalDiseaseEvents {
                     return feedback(context.getSource(), "status", names(data.getCompound("cases").getAllKeys()),
                             immunities(data));
                 })))
-                .then(literal("testimmunity").then(argument("player", EntityArgument.player())
-                        .then(argument("enabled", BoolArgumentType.bool()).executes(context -> {
-                            var player = EntityArgument.getPlayer(context, "player");
-                            boolean enabled = BoolArgumentType.getBool(context, "enabled");
-                            var data = NaturalCases.initialize(player);
-                            data.putBoolean("testImmunity", enabled);
-                            return feedback(context.getSource(), enabled ? "test_immunity_on" : "test_immunity_off");
-                        }))))
                 .then(literal("immunity").then(argument("player", EntityArgument.player())
                         .then(conditionArgument().then(argument("seconds", IntegerArgumentType.integer(0, 604800))
                                 .executes(context -> {

@@ -291,9 +291,5 @@
   "debug.vitalis.active": "activo",
   "debug.vitalis.range": "Intervalo",
   "debug.vitalis.cut": "Corte con equipo",
-  "debug.vitalis.precise": "Azar preciso",
-  "debug.vitalis.test_immunity": "Inmunidad de pruebas",
-  "debug.vitalis.resolved_complication": "Complicación resuelta",
-  "commands.vitalis.test_immunity_on": "Inmunidad de pruebas activada.",
-  "commands.vitalis.test_immunity_off": "Inmunidad de pruebas desactivada."
+  "debug.vitalis.precise": "Azar preciso"
 }
