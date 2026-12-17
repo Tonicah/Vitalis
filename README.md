@@ -32,7 +32,7 @@ Vistas ilustrativas en primera persona. Ajusta `firstPersonSymptomIntensity` ent
 
 - **Exposición y prevención.** Mobs, jugadores, clima, minería, comida y aparición espontánea. Puedes reducir riesgos con mascarillas, traje biológico, cuero, descanso y refugio.
 - **Evolución.** Incubación silenciosa, cinco grados, complicaciones, recaídas e inmunidad. Los casos se pausan al desconectarte.
-- **Novedades.** Riesgos recalibrados para evaluaciones cada 5 s. Una muerte directa termina solo el caso responsable. El [monitor DEBUG](docs/design/contagios.md#monitor-de-desarrollo) muestra progreso e integraciones. Prueba el comando de operador `/vitalis infectar @s cold 300 3 agudo`.
+- **Novedades.** Riesgos recalibrados para evaluaciones cada 5 s. Una muerte directa termina solo el caso responsable. El [monitor DEBUG](docs/design/contagios.md#monitor-de-desarrollo) muestra progreso e integraciones. Prueba el comando de operador `/vitalis infect @s cold 300 3 acute`.
 
 ### Integraciones opcionales
 

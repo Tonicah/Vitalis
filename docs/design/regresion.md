@@ -4,6 +4,26 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Idiomas y comandos
+
+Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · 17/12/2026
+
+El [Build de partida](https://github.com/Tonicah/Vitalis/actions/runs/50141401737) reutilizó `:test`. La [referencia b8b3405](https://github.com/Tonicah/Vitalis/actions/runs/49948208569) ejecutó 48/48 con los mismos fuentes, recursos y pruebas. Entre las dos revisiones solo cambió documentación.
+
+[79425d2](https://github.com/Tonicah/Vitalis/actions/runs/50144461621) pasó `bash gradlew build` con `:test` ejecutada, 53/53 sin fallos ni omisiones. Se adaptaron las aserciones de sintaxis e historial y se añadieron cinco pruebas. Tras reutilizar los componentes del microscopio, [6657558](https://github.com/Tonicah/Vitalis/actions/runs/50144707649) volvió a ejecutar 53/53 sin fallos ni omisiones. Persisten los avisos de API obsoleta de NeoForge en el registro de capas.
+
+- Brigadier comprueba el árbol, los niveles de permiso 1 y 2, argumentos opcionales, límites de inmunidad, sugerencias de los 26 IDs y fases válidas e inválidas. No se ejecutan acciones sobre un jugador real.
+- Los dos JSON contienen 293 claves con los mismos parámetros. Se comprueban las claves de fase y de las 26 enfermedades, el nombre del resfriado en los dos idiomas, la distinción entre un ID técnico y un nombre traducible, colores y corte por filas. No se mide cobertura de líneas ni se simula el renderizado.
+
+**Validación de Tonicah en Minecraft · pendiente en ambos idiomas**
+
+1. Comprobar el valor de fábrica `enableNaturalAcquisition = false`. Con permiso 2, probar Tab tras `/vitalis`, el jugador, la enfermedad y el grado. Ejecutar `/vitalis infect @s cold 300 3 acute`. Comprobar mensajes de éxito y error, duplicados, grado 6 y una fase inválida. Comparar `/vitalis cure @s` con `/vitalis recover @s cold` en casos distintos. Consultar `/vitalis status @s` antes y después de `/vitalis immunity @s cold 60`.
+2. Revisar General, Riesgos, Enfermedades y Sorteos. Probar frasco, caso natural, complicación, inmunidad, equipo y barras. Para observar candidatos, omisiones, prevención y último contagio, usar un mundo de prueba con adquisición habilitada temporalmente. Seguir los pasos de [evolución](contagios.md#pruebas-de-evolución-con-permiso-2).
+3. Cambiar entre Español (España) e English (US) sin retirar el monitor. Verificar traducción inmediata de las filas y del historial, colores, porcentajes, posición, escala, opacidad y navegación. Abrir chat, pausa e inventario y verificar que se dibuja una vez. Desactivar o retirar el monitor y comprobar que desaparece.
+4. Revisar ficha, catálogo, avisos de frascos y microscopio, incluidos el enfoque, el recuento y la nueva muestra. Comprobar que los textos caben en la interfaz.
+
+Siguen pendientes las comprobaciones anteriores. Las pruebas 46–48 de servidor dedicado y multijugador se mantienen aplazadas, incluida la comprobación de dos clientes con idiomas distintos y la privacidad del monitor.
+
 ## Equilibrado y mejoras 27–30 · 17/12/2026
 
 Java 21, Minecraft 1.21.1, NeoForge 21.1.268 y Vitalis 0.5.3. GitHub Actions ejecutó `bash gradlew build` con `:test` y generó el JAR. Recuento de resultados JUnit del trabajo Build, sin reutilizar `:test`.
@@ -36,8 +56,8 @@ Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. V
 2. Obtener `/give @s vitalis:debug_monitor`. Recorrer las cuatro secciones y sus páginas con Inicio, Fin, Re Pág y Av Pág. Cambiar escala, posición, opacidad y tamaño de ventana. Verificar filas, colores, porcentajes y ausencia de recortes o duplicados en chat, pausa e inventario. Alternar y retirar el monitor al final, pues termina la sesión.
 3. Probar una vía activa y después desactivada. Observar una tirada natural, una omisión y un contagio. Contrastar el azar con el intervalo y el corte del candidato. Comparar sin equipo, con traje y con mascarilla. Verificar que malaria ignora la mascarilla. Anotar durabilidad antes y después de una prevención y de una negativa normal, incluidas las piezas de Curios si está instalado.
 4. Combinar un caso general con gastroenteritis por alimento. Observar la reserva en incubación, la pausa de cada plaza y la reanudación. Bajo tierra, romper bloques válidos durante la pausa y comprobar su caducidad individual a los 120 s. Guardar y volver a cargar con casos activos. Comparar fases, tiempos, inmunidades y contador.
-5. Cancelar con la ficha o `/vitalis curar @s` y comprobar que no añade inmunidad ni borra el último contagio de la sesión. En otro caso usar `/vitalis recuperar @s` y verificar protección e inmunidad. Comprobar con `/vitalis consultar @s` y repetir tras caducar ambas. Distinguir la recuperación natural de la administrativa.
-6. Usar `/vitalis infectar @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complicacion @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar conjuntivitis con gastroenteritis y el frasco de conjuntivitis de un solo sonido. Comandos y complicaciones no deben sustituir el último contagio.
+5. Cancelar con la ficha o `/vitalis cure @s` y comprobar que no añade inmunidad ni borra el último contagio de la sesión. En otro caso usar `/vitalis recover @s` y verificar protección e inmunidad. Comprobar con `/vitalis status @s` y repetir tras caducar ambas. Distinguir la recuperación natural de la administrativa.
+6. Usar `/vitalis infect @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complication @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar conjuntivitis con gastroenteritis y el frasco de conjuntivitis de un solo sonido. Comandos y complicaciones no deben sustituir el último contagio.
 7. Con otitis en primera persona, comprobar mareo de 80 ticks sin textura morada. Comparar con un portal real y náusea vanilla, por separado y durante el episodio. Probar escala de distorsión cero y parcial, pausa, cambio de cámara y fin del caso. Restaurar la configuración.
 
 ## Servidor dedicado y multijugador · aplazados
