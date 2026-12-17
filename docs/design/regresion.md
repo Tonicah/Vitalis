@@ -4,7 +4,33 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
-## Partida individual · cuarta ronda pendiente
+## Equilibrado y mejoras 27–30 · 17/12/2026
+
+Java 21, Minecraft 1.21.1, NeoForge 21.1.268 y Vitalis 0.5.3. GitHub Actions ejecutó `bash gradlew build` con `:test` y generó el JAR. Recuento de resultados JUnit del trabajo Build, sin reutilizar `:test`.
+
+| Revisión | Resultado | Alcance |
+| --- | --- | --- |
+| [1b09c71 · #72](https://github.com/Tonicah/Vitalis/actions/runs/49946524821) | 36/36 | Referencia anterior al equilibrado |
+| [f193f30 · #74](https://github.com/Tonicah/Vitalis/actions/runs/49947920822) | 47/47 | 36 conservadas con la suma actualizada y 11 nuevas |
+| [b8b3405 · #76](https://github.com/Tonicah/Vitalis/actions/runs/49948208569) | 48/48 | Añadido el árbol de argumentos de Brigadier. Cero fallos y cero omisiones |
+
+**Cobertura efectiva de las 12 pruebas nuevas**
+
+- Reglas de las 26 enfermedades, distribución por categoría, incubación, duración nominal, inmunidades, pesos espontáneos, proximidad, entorno, minería, comida, precisión y cortes diminutos con protección. Intervalos antiguos y personalizados, lectura de perfil explícito y exclusión de migración. El perfil anterior cargado en memoria produce las mismas reglas que el nuevo. Se usan recursos y configuración en memoria, sin abrir la instalación del jugador.
+- Sintaxis de Brigadier desde el argumento enfermedad, con y sin opcionales, y rechazo de números inválidos. En el motor se prueban variación con semilla fija, plazos mínimos, inicio directo, grados restringidos, plazas, una sola decisión de complicación, escala y saturación. La suite previa cubre desactivación y asintomáticos.
+- Finalización del principal crónico y de un caso con secundaria, identidad de estado ajeno, coexistencia, historial, inmunidad, recaída y plazo tras reaparecer en NBT. Se invoca la lógica de finalización directamente. No se genera un evento de muerte real.
+- Cálculo de barras, nombres y formato de estados de integración. No se cargan los mods opcionales ni se dibuja el HUD. No se mide cobertura de líneas, rendimiento o incidencia real en partida.
+
+### Validación individual pendiente · Tonicah
+
+1. En copias separadas usa reglas nuevas y [anteriores](contagios.md#actualizar-una-instalación-anterior) con un ajuste propio. Verifica los originales, el registro 5/5, un intervalo personalizado y la exclusión de migración. Habilita la adquisición solo en la copia. Sin modificadores y con las doce candidatas elegibles, comprueba 0,03 % espontáneo. Revisa equipo, profundidad, comida y pausas por plaza.
+2. Prueba los [cuatro formatos del comando](contagios.md#pruebas-de-evolución-con-permiso-2), sugerencias, permiso insuficiente, duplicado, fase desconocida y grado V en cold. Con 300 s en agudo comprueba 225 s hasta recuperación, sin segundo sorteo ni falso contagio. Guarda, carga y compara plazos. Observa ambas barras crecer con los segundos restantes en descenso.
+3. En supervivencia con daño crítico y simultaneidad activados, inicia una crisis de asma V aguda y otro caso leve. Deja que el pulso resulte fatal. Comprueba el otro caso, historial, recaída, ausencia de nueva inmunidad y de protección general, y 120 s de protección de daño. Repite con neumonía secundaria, muerte externa tras un pulso no fatal, frasco y tótem. Solo la muerte natural directa debe terminar un caso.
+4. En General prueba ambos mods ausentes, presentes y desactivados, con adquisición global apagada y encendida. Cambia de estación, bioma y dimensión excluida. Si hay una API incompatible comprueba el estado de error. Revisa legibilidad, páginas, chat y pausa.
+
+## Partida individual · cuarta ronda
+
+Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. Vio las cuatro pestañas, estornudos y tos con cold + sinusitis, sonidos diferenciados con cold + otitis, mareo sin textura morada, portal vanilla funcional y 324 s conservados al guardar y cargar. No midió la cadencia exacta. Siguen pendientes los demás supuestos del recorrido, incluidos desgaste, náusea simultánea, perfiles y combinaciones opcionales.
 
 1. Compilar con Java 21 y `bash gradlew build`. Comprobar la ejecución de `test`. Instalar solo el JAR de esa revisión en una copia del mundo con Minecraft 1.21.1 y NeoForge 21.1.268. Guardar la configuración previa. Usar permiso 2, activar `enableNaturalAcquisition` para la prueba y pasar a supervivencia. Esperar a que venza la protección de bienvenida.
 2. Obtener `/give @s vitalis:debug_monitor`. Recorrer las cuatro secciones y sus páginas con Inicio, Fin, Re Pág y Av Pág. Cambiar escala, posición, opacidad y tamaño de ventana. Verificar filas, colores, porcentajes y ausencia de recortes o duplicados en chat, pausa e inventario. Alternar y retirar el monitor al final, pues termina la sesión.

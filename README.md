@@ -1,76 +1,61 @@
+<div align="center">
+
 ![Vitalis · Medicina y exploración en Minecraft](docs/Vitalis.png)
 
-**Vitalis 0.5.3** · Minecraft Java 1.21.1 · NeoForge 21.1.268 · Java 21
+**Minecraft Java 1.21.1** ・ **NeoForge 21.1.268** ・ **Java 21** ・ **Vitalis 0.5.3**
 
-| Explorar el proyecto | Empezar a jugar |
-| :--- | :--- |
-| [Qué incluye Vitalis](#qué-incluye-vitalis) | [Instalación](docs/guia.md#instalación) |
-| [Novedades de la fase 01](#novedades-de-la-fase-01) | [Primeros pasos](docs/guia.md#primeros-pasos) |
-| [Efectos en primera persona](#efectos-en-primera-persona) | [Microscopio](docs/guia.md#microscopio) |
-| [Hoja de ruta](#hoja-de-ruta) | [Los 26 frascos](docs/guia.md#los-26-frascos) |
-| [Desarrollo](#desarrollo) | [Ajustes del servidor](docs/guia.md#servidor) |
+[Instalación](docs/guia.md#instalación) · [Primeros pasos](docs/guia.md#primeros-pasos) · [Los 26 frascos](docs/guia.md#los-26-frascos) · [Hoja de ruta](#hoja-de-ruta)
 
-## Qué incluye Vitalis
+</div>
 
-Disponible en **0.5.3**.
+¿Qué cambia si bajas a la mina con bronquitis? En Vitalis, los síntomas pueden afectar al ritmo de minado, al movimiento, al ataque y a la curación. Puedes reconocerlos por el sonido, las marcas en la cara y gestos como la tos o los temblores.
 
-| | Función | Qué puedes hacer |
+## En la mesa de laboratorio
+
+| | Disponible en 0.5.3 | Para probarlo |
 | :---: | :--- | :--- |
-| ![Frasco de Sculk](src/main/resources/assets/vitalis/textures/item/case_sculk.png) | **26 enfermedades y frascos** | Activar pruebas reutilizables de 2 min 15 s, con inicio, fase aguda y recuperación. |
-| ![Ficha clínica](src/main/resources/assets/vitalis/textures/item/chart.png) | **Ficha clínica** | Consultar gravedad, tiempo restante y penalizaciones, o cancelar la prueba al usarla agachado. |
-| ![Catálogo](src/main/resources/assets/vitalis/textures/item/catalog.png) | **Catálogo y pestaña Vitalis** | Elegir un caso desde el catálogo y encontrar los objetos del mod en creativo. |
-| ![Microscopio](src/main/resources/assets/vitalis/textures/item/microscope.png) | **Microscopio de Sculk** | Buscar anomalías en un puzle independiente con enfoque y aumentos de 4×, 10× y 40×. |
+| <img src="src/main/resources/assets/vitalis/textures/item/catalog.png" width="32" alt=""> | **Catálogo** | Escoge una de las 26 enfermedades desde la pestaña Vitalis de creativo. |
+| <img src="src/main/resources/assets/vitalis/textures/item/case_sculk.png" width="32" alt=""> | **Frascos reutilizables** | Observa cómo evolucionan los síntomas durante 2 min y 15 s. |
+| <img src="src/main/resources/assets/vitalis/textures/item/chart.png" width="32" alt=""> | **Ficha clínica** | Consulta el grado y las penalizaciones. Úsala agachado para terminar la prueba. |
+| <img src="src/main/resources/assets/vitalis/textures/item/microscope.png" width="32" alt=""> | **[Microscopio de Sculk](docs/guia.md#microscopio)** | Enfoca a 4×, 10× y 40× para encontrar anomalías. El puzle aún es independiente del diagnóstico. |
 
-- **Síntomas en multijugador.** Sonidos, partículas, marcas faciales y tres gestos visibles de tos, temblores y dolor abdominal.
-- **Efectos jugables.** Cambios en movimiento, minado, ataque y curación según el caso. El servidor permite ajustar el daño crítico, el audio y los efectos visuales.
+## Fase 01 · En pruebas
 
-## Novedades de la fase 01
+> [!IMPORTANT]
+> Estas funciones están implementadas en el [PR #1](https://github.com/Tonicah/Vitalis/pull/1). La adquisición natural viene **desactivada por defecto** hasta completar la validación en Minecraft. [Actualizar una partida anterior](docs/design/contagios.md#actualizar-una-instalación-anterior).
 
-**Implementada y compilada en el [PR #1](https://github.com/Tonicah/Vitalis/pull/1).** La adquisición natural viene desactivada por defecto mientras se valida en Minecraft.
-
-| Sistema | Qué añade |
-| :--- | :--- |
-| **Adquisición y contagio** | Exposición a mobs y jugadores contagiosos, riesgo por densidad, entorno, minería, alimentos y aparición espontánea. |
-| **Evolución** | Incubación silenciosa, gravedad y duración variables, complicaciones, inmunidad y límites configurables de casos simultáneos. |
-| **Prevención** | Mascarillas y traje biológico fabricables, protección con cuero, descanso y refugio de la lluvia. |
-| **Compatibilidad opcional** | Serene Seasons cambia el riesgo según la estación. Farmer’s Delight distingue ingredientes crudos, sushi y platos preparados. Curios admite mascarillas en ranuras compatibles. |
-| **Servidor** | Evaluaciones escalonadas, reglas TOML y JSON y comandos de administración. Los casos naturales y la inmunidad persisten tras morir. El tiempo se pausa al desconectarse. |
-
-Los frascos siguen disponibles para activar casos manualmente. Queda por comprobar en Minecraft el contagio entre jugadores, la carga cerca de granjas, la persistencia, el desgaste del equipo y las interacciones con mods opcionales y estructuras móviles de Aeronautics.
-
-[Reglas y decisiones de la fase 01](docs/design/contagios.md) · [Compilación y pruebas](https://github.com/Tonicah/Vitalis/actions/runs/49767705805)
-
-## Efectos en primera persona
-
-Vistas ilustrativas de los efectos incluidos en el [PR #1](https://github.com/Tonicah/Vitalis/pull/1). También se pueden activar con los frascos de prueba. La mira y la barra de objetos quedan despejadas.
-
-| Fiebre | Conjuntivitis | Fase crítica de peste bubónica |
+| Sudor · fiebre | Visión empañada · conjuntivitis | Niebla · peste crítica |
 | :---: | :---: | :---: |
-| ![Gotas pixeladas en los laterales](docs/efectos/fiebre.png) | ![Velo rosado en los bordes](docs/efectos/conjuntivitis.png) | ![Niebla gris carbón que oculta el fondo](docs/efectos/fase-critica.png) |
-| Gotas de sudor que resbalan por los lados con gripe o fiebre del pantano. | Velo rosado que simula la visión empañada en los bordes. | La niebla conserva la visión cercana y oculta progresivamente lo que queda a distancia. |
+| ![Gotas en los laterales](docs/efectos/fiebre.png) | ![Velo rosado periférico](docs/efectos/conjuntivitis.png) | ![Visibilidad reducida](docs/efectos/fase-critica.png) |
 
-Puedes bajar la intensidad o desactivar los efectos en `config/vitalis-vision-client.toml` con `firstPersonSymptomIntensity` (de 0 a 1).
+Vistas ilustrativas en primera persona. Ajusta `firstPersonSymptomIntensity` entre 0 y 1 en `config/vitalis-vision-client.toml`.
+
+- **Exposición y prevención.** Mobs, jugadores, clima, minería, comida y aparición espontánea. Puedes reducir riesgos con mascarillas, traje biológico, cuero, descanso y refugio.
+- **Evolución.** Incubación silenciosa, cinco grados, complicaciones, recaídas e inmunidad. Los casos se pausan al desconectarte.
+- **Novedades.** Riesgos recalibrados para evaluaciones cada 5 s. Una muerte directa termina solo el caso responsable. El [monitor DEBUG](docs/design/contagios.md#monitor-de-desarrollo) muestra progreso e integraciones. Prueba el comando de operador `/vitalis infectar @s cold 300 3 agudo`.
+
+### Integraciones opcionales
+
+| Serene Seasons | Farmer’s Delight | Curios |
+| :--- | :--- | :--- |
+| Modifica el riesgo según la estación aplicable. | Distingue ingredientes crudos y platos preparados mediante reglas y etiquetas. | Admite mascarillas en ranuras compatibles. |
 
 ## Hoja de ruta
 
 ```mermaid
 flowchart TD
-    A["0.5.3 · Disponible<br/>26 casos, síntomas y microscopio"]
-    B["Fase 01 · Implementada en el PR<br/>Adquisición, contagios y prevención"]
-    C["Pruebas en Minecraft"]
-    D["Fase 02 · Medicamentos, tratamientos y vacunas"]
-    E["Fase 03 · Diagnóstico"]
-    F["Fase 04 · Cirugías"]
-    G["Fase 05 · Integración con Create"]
-    H["Fase 06 · Alimentación variada y nutrición"]
-    A --> B --> C --> D --> E --> F --> G --> H
-    style A fill:#103c40,stroke:#57e4ca,color:#effffc
-    style B fill:#243c56,stroke:#79bdf0,color:#f2f8ff
-    style C fill:#514222,stroke:#efc674,color:#fff8df
+    A["✓ 0.5.3 · Frascos y laboratorio"] --> B["01 · Contagios y prevención<br/>En validación"]
+    B --> C["02 · Tratamientos y vacunas"]
+    C --> D["03 · Diagnóstico"]
+    D --> E["04 · Cirugías"]
+    E --> F["05 · Maquinaria de Create"]
+    F --> G["06 · Nutrición y variedad"]
+    classDef done fill:#164c45,stroke:#74ddae,color:#ffffff
+    classDef review fill:#634226,stroke:#ffc776,color:#fff3d3
+    classDef future fill:#293745,stroke:#8098aa,color:#e7edf4
+    class A done
+    class B review
+    class C,D,E,F,G future
 ```
 
-[Ver los hitos y las decisiones del proyecto](ROADMAP.md)
-
-## Desarrollo
-
-El código nuevo o modificado debe escribirse sin comentarios (incluidos Javadoc y código comentado). Las explicaciones se mantienen en la documentación externa. Consulta [AGENTS.md](AGENTS.md) para las normas de desarrollo.
+Las fases 02–06 están planificadas. [Roadmap completo](ROADMAP.md) · [Reglas del servidor](docs/design/contagios.md) · [Regresión](docs/design/regresion.md) · [Desarrollo](AGENTS.md)

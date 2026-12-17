@@ -1,6 +1,6 @@
 # Fase 01 — Equilibrado final y mejoras 27–30
 
-Estado: diseño acordado con Tonicah el 17/12/2026, pendiente de implementar. Rama vitalis/fase-01, PR #1. Leer AGENTS.md. No incrementar versión, fusionar ni empezar medicamentos.
+Estado: diseño acordado con Tonicah el 17/12/2026, implementado en la rama y pendiente de validación en Minecraft. Rama vitalis/fase-01, PR #1. Leer AGENTS.md. No incrementar versión, fusionar ni empezar medicamentos.
 
 ## Referencia y validación de cuarta ronda
 
