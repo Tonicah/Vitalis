@@ -4,6 +4,25 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Validación individual 49–64
+
+17/12/2026, Vitalis 0.5.3, Build #89, eecf8ad. Tonicah comunicó 16/16 pruebas satisfactorias en un mundo individual. Los resultados son observaciones manuales, no medición exhaustiva ni nueva ejecución automatizada.
+
+| Test | Resultado comunicado y alcance |
+| --- | --- |
+| 49–52 | Seis comandos ingleses, autocompletado de IDs/fases, infección con argumentos y rechazo de argumentos inválidos. |
+| 53–54 | Cambio español/inglés británico (respaldo inglés), DEBUG, objetos e interfaces. No se probó cada idioma de Minecraft. |
+| 55 | Intervalos 5 s de proximidad/entorno, 10 s espontáneo personalizado; repetición correcta. |
+| 56 | Espontánea 0,033% en primavera por conjuntivitis ×2; sorteo negativo. |
+| 57 | Manzana 0,05%, zanahoria 0,1%, pollo 8%, carne podrida 25%, ojo de araña 15%, cerdo y carne picada de Farmer's Delight 4%, cocinado sin sorteo. Ojo inicialmente excluido por gastroenteritis activa, no bug. |
+| 58–59 | Resfriado de 100 s con sinusitis, recuperación e inmunidad; otitis forzada con una sola plaza, pausa general y alimentación activa. |
+| 60–61 | Muerte externa conserva el caso; muerte directa por asma V termina solo el asma y conserva resfriado III, inmunidad anterior y protección de daño. Este resultado corresponde al comportamiento anterior a mejora 38. |
+| 62 | Traje 80/50/50 y 95% conjunto; mascarillas 50% y 85%; migraña no afectada. No se midió desgaste. |
+| 63 | Farmer's Delight activo, primavera/invierno, gripe ×3, bronquitis ×2,5, conjuntivitis ×0,5 en invierno. No se probaron todas las configuraciones de mods. |
+| 64 | Efectos visuales de las cuatro enfermedades indicadas, desaparición al curar y compatibilidad básica con HUD/DEBUG, confirmado por Tonicah. |
+
+Pendientes: revisar mejoras 33–38 con la nueva compilación y repetir muerte directa usando neumonía V, límite no letal del asma, migración alimentaria, clasificación de riesgos, presentación de complicaciones, partículas y comando de inmunidad de pruebas. Los casos 46–48 de multijugador y otras comprobaciones no realizadas siguen pendientes.
+
 ## Idiomas y comandos
 
 Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · 17/12/2026

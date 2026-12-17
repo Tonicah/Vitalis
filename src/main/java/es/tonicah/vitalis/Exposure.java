@@ -348,8 +348,9 @@ final class Exposure {
         double draw = player.getRandom().nextDouble();
         var outcome = AcquisitionRoll.protectedOutcome(draw, baseline, reduced);
         Condition chosen = outcome.index() < 0 ? null : CONDITIONS[outcome.index()];
+        boolean testBlocked = testImmunityBlocks(data, outcome);
         boolean started = false;
-        if (chosen != null && !outcome.prevented() && NaturalCases.eligible(data, chosen, food)) {
+        if (chosen != null && !outcome.prevented() && !testBlocked && NaturalCases.eligible(data, chosen, food)) {
             NaturalCases.start(player, data, chosen, rules.disease(chosen), food);
             started = true;
         }
@@ -383,12 +384,16 @@ final class Exposure {
                 debug.contextFactor(sources[chosen.ordinal()].trigger.name());
             }
             debug.result(total / divisor, effective, draw, chosen, outcome.prevented(), trace.toString(), rules,
-                    started ? data.getCompound("cases").getCompound(chosen.id) : null);
+                    started ? data.getCompound("cases").getCompound(chosen.id) : null, testBlocked);
         }
         for (var protection : wearTargets(outcome, protections)) {
             if (protection.slot != null) protection.stack.hurtAndBreak(1, player, protection.slot);
             else protection.stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
         }
+    }
+
+    static boolean testImmunityBlocks(CompoundTag data, AcquisitionRoll.Outcome outcome) {
+        return data.getBoolean("testImmunity") && outcome.index() >= 0 && !outcome.prevented();
     }
 
     static List<Protection> wearTargets(AcquisitionRoll.Outcome outcome, Map<Condition, List<Protection>> protections) {
