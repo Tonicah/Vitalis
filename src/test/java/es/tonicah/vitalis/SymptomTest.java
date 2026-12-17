@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,7 +13,8 @@ class SymptomTest {
         var used=EnumSet.noneOf(Symptom.class);
         for (Condition c:Condition.values()) {
             var profile=Symptom.profile(c);
-            assertTrue(profile.size()>=2);
+            if (c == Condition.CONJUNCTIVITIS) assertEquals(List.of(Symptom.SNIFF), profile);
+            else assertTrue(profile.size()>=2);
             assertEquals(profile.size(),new HashSet<>(profile).size());
             used.addAll(profile);
             assertTrue(Symptom.active(c,0,50).isEmpty());
@@ -63,5 +65,81 @@ class SymptomTest {
             assertEquals("vitalis:retch"+(i+1), clip.get("name").getAsString());
             assertEquals(1, clip.get("weight").getAsInt());
         }
+    }
+    private NaturalCases.Symptoms symptoms(Condition condition, CompoundTag state, CompoundTag partner) {
+        return new NaturalCases.Symptoms(condition, state, 1000, 2, 600, partner);
+    }
+
+    private CaseSounds.Emission at(CompoundTag data, int second, NaturalCases.Symptoms... cases) {
+        data.putLong("age", second);
+        return CaseSounds.schedule(data, List.of(cases), cases[0], true, bound -> 0);
+    }
+
+    @Test void overlappingProfilesShareOneCadenceAcrossTransitions() {
+        var data = new CompoundTag();
+        var primary = new CompoundTag();
+        var secondary = new CompoundTag();
+        var cold = symptoms(Condition.COLD, primary, secondary);
+        var sinusitis = symptoms(Condition.SINUSITIS, secondary, primary);
+        assertNull(at(data, 0, cold));
+        var cues = EnumSet.noneOf(Symptom.class);
+        for (int i = 1; i < 93; i++) {
+            var emission = at(data, i, cold, sinusitis);
+            if (i % 30 == 3) assertTrue(cues.add(emission.cue()));
+            else assertNull(emission);
+        }
+        assertEquals(EnumSet.copyOf(Symptom.profile(Condition.COLD)), cues);
+        assertNotNull(at(data, 93, symptoms(Condition.COLD, primary, null)));
+    }
+
+    @Test void identicalProfilesAndSurvivorRespectTheSameClock() {
+        var data = new CompoundTag();
+        var a = symptoms(Condition.CONJUNCTIVITIS, new CompoundTag(), null);
+        var b = symptoms(Condition.CONJUNCTIVITIS, new CompoundTag(), null);
+        assertNull(at(data, 0, a, b));
+        assertEquals(Symptom.SNIFF, at(data, 3, a, b).cue());
+        assertNull(at(data, 6, a, b));
+        assertNull(at(data, 32, b));
+        assertEquals(Symptom.SNIFF, at(data, 33, b).cue());
+    }
+
+    @Test void disjointComplicationAlternatesAndOtherCasesKeepTheirTurn() {
+        var data = new CompoundTag();
+        var primary = new CompoundTag();
+        var secondary = new CompoundTag();
+        var cold = symptoms(Condition.COLD, primary, secondary);
+        var ear = symptoms(Condition.OTITIS, secondary, primary);
+        var food = symptoms(Condition.GASTROENTERITIS, new CompoundTag(), null);
+        assertNull(at(data, 0, cold, ear, food));
+        var cues = EnumSet.noneOf(Symptom.class);
+        for (int i = 0; i < 3; i++) {
+            int time = 3 + 30 * i;
+            assertSame(cold, at(data, time, cold, ear, food).source());
+            assertNull(at(data, time + 2, cold, ear, food));
+            var sound = at(data, time + 3, cold, ear, food);
+            assertSame(ear, sound.source());
+            cues.add(sound.cue());
+            assertSame(food, at(data, time + 6, cold, ear, food).source());
+        }
+        assertEquals(EnumSet.of(Symptom.RING, Symptom.MUFFLE), cues);
+    }
+    @Test void partialOverlapKeepsBothExclusiveSetsAndOneSharedClock() {
+        var data = new CompoundTag();
+        var primary = new CompoundTag();
+        var secondary = new CompoundTag();
+        var bronchitis = symptoms(Condition.BRONCHITIS, primary, secondary);
+        var pneumonia = symptoms(Condition.PNEUMONIA, secondary, primary);
+        assertNull(at(data, 0, bronchitis, pneumonia));
+        var cues = EnumSet.noneOf(Symptom.class);
+        int shared = 0;
+        for (int i = 3; i <= 66; i++) {
+            var emission = at(data, i, bronchitis, pneumonia);
+            if (emission == null) continue;
+            cues.add(emission.cue());
+            if (emission.cue() == Symptom.DEEP_COUGH) shared++;
+        }
+        assertEquals(1, shared);
+        assertEquals(EnumSet.of(Symptom.COUGH, Symptom.DEEP_COUGH, Symptom.WHEEZE,
+                Symptom.BREATH, Symptom.GASP), cues);
     }
 }

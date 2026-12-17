@@ -1,4 +1,10 @@
 {
+  "key.categories.vitalis": "Vitalis · DEBUG",
+  "key.vitalis.previous_section": "Previous section",
+  "key.vitalis.next_section": "Next section",
+  "key.vitalis.previous_page": "Previous page",
+  "key.vitalis.next_page": "Next page",
+  "item.vitalis.debug_monitor": "Development Monitor · DEBUG",
   "attribute.vitalis.face": "Facial symptoms",
   "block.vitalis.microscope": "Microscope",
   "itemGroup.vitalis": "Vitalis",
@@ -74,5 +80,10 @@
   "subtitles.vitalis.joint": "Joint crack",
   "subtitles.vitalis.crystal": "Crystal chime",
   "subtitles.vitalis.echo": "Sculk echo",
-  "subtitles.vitalis.retch": "Retching"
+  "subtitles.vitalis.retch": "Retching",
+  "item.vitalis.basic_mask": "Basic Mask",
+  "item.vitalis.advanced_mask": "Advanced Mask",
+  "item.vitalis.bio_leggings": "Biological Leggings",
+  "item.vitalis.bio_boots": "Biological Boots",
+  "item.vitalis.bio_suit": "Biological Suit"
 }

@@ -10,11 +10,22 @@
 
 ## Próximas etapas
 
-- [ ] **01 · Adquisición, contagios y prevención.** Diseño acordado; implementación y pruebas pendientes. [Especificación técnica](docs/design/contagios.md).
-  - Proximidad a mobs y jugadores, densidad, aparición espontánea, ambiente, minería y alimentación.
-  - Compatibilidad opcional con Serene Seasons (riesgos estacionales) y Farmer's Delight (riesgos alimentarios mediante etiquetas y reglas JSON); probabilidades configurables.
-  - Incubación, duración, gravedad, complicaciones, simultaneidad, inmunidad, protección y persistencia.
-  - Verificar rendimiento, compatibilidad y valores pendientes antes de habilitar los contagios naturales.
+- [ ] **01 · Adquisición, contagios y prevención.** Implementación en revisión. Activación natural deshabilitada por defecto hasta validar en Minecraft. [Especificación técnica](docs/design/contagios.md).
+  - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
+  - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
+  - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
+  - [x] Perfiles visuales para los 26 casos, con sudor, empañado, mareos y niebla gradual según síntomas.
+  - [x] Monitor DEBUG de administrador, con peligrosidad, última evaluación, último sorteo y último contagio. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
+  - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
+  - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
+  - [x] Comprobados en partida individual la cancelación con ficha, las plazas independientes, la caducidad minera y el ciclo de cold con sinusitis e inmunidad.
+  - [x] Tonicah comunicó las 12 comprobaciones individuales de la tercera ronda, incluida la reinfección. [Alcance y límites](docs/design/fase-01-cuarta-ronda.md).
+  - [x] Cuarta ronda · DEBUG por filas, cadencia compartida y restauración del giro antes del HUD. [Regresión y protocolo](docs/design/regresion.md).
+  - [x] Cuarta ronda en partida individual · cuatro pestañas, dos combinaciones de síntomas, mareo sin textura morada, portal vanilla y guardado con 324 s conservados.
+  - [x] [Equilibrado y mejoras 27–30](docs/design/fase-01-equilibrado.md) · riesgos, evolución, inmunidad, barras, infección configurable, muerte directa e integraciones en DEBUG.
+  - [x] [Migración en memoria](docs/design/contagios.md#actualizar-una-instalación-anterior) de perfiles anteriores y regresión automática.
+  - [ ] Validación final de Tonicah en Minecraft · tiempos y riesgo efectivo, muerte, comandos, HUD, desgaste, perfiles, cámaras, náusea, shaders y mods opcionales. Mantener la adquisición natural desactivada de fábrica mientras tanto.
+  - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.

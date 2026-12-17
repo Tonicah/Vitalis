@@ -3,7 +3,10 @@ package es.tonicah.vitalis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,19 +27,35 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class Vitalis {
     public Vitalis(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, ClinicalItem.CONFIG);
+        container.registerConfig(ModConfig.Type.SERVER, AcquisitionConfig.SPEC, "vitalis-acquisition.toml");
+        container.registerConfig(ModConfig.Type.CLIENT, VisionSettings.SPEC, "vitalis-vision-client.toml");
         CaseEffect.register(bus);
         CaseSounds.register(bus);
         bus.addListener(GesturePayload::register);
+        bus.addListener(VisionPayload::register);
+        bus.addListener(DebugPayload::register);
+        NeoForge.EVENT_BUS.addListener(VisionPayload::changeDimension);
         FaceState.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
         var items = DeferredRegister.createItems("vitalis");
         var microscope = blocks.register("microscope", () -> new Microscope());
         var scope = items.registerSimpleBlockItem("microscope", microscope);
+        items.register("debug_monitor", DebugMonitor::new);
         items.register("chart", () -> new ClinicalItem(null));
         items.register("catalog", () -> new ClinicalItem(null, true));
         for (Condition condition : Condition.values()) {
             items.register("case_" + condition.id, () -> new ClinicalItem(condition));
         }
+        items.register("basic_mask", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.HELMET,
+                new Item.Properties().durability(64)));
+        items.register("advanced_mask", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET,
+                new Item.Properties().durability(128)));
+        items.register("bio_suit", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE,
+                new Item.Properties().durability(256)));
+        items.register("bio_leggings", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.LEGGINGS,
+                new Item.Properties().durability(256)));
+        items.register("bio_boots", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.BOOTS,
+                new Item.Properties().durability(256)));
         DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "vitalis");
         tabs.register("equipment", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.vitalis"))
@@ -46,6 +65,7 @@ public class Vitalis {
         tabs.register(bus);
         NeoForge.EVENT_BUS.addListener(ClinicalItem::tick);
         NeoForge.EVENT_BUS.addListener(ClinicalItem::heal);
+        NaturalDiseaseEvents.register();
         blocks.register(bus);
         items.register(bus);
     }

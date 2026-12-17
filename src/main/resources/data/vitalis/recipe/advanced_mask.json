@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "CMC",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "minecraft:charcoal"
+    },
+    "M": {
+      "item": "vitalis:basic_mask"
+    }
+  },
+  "result": {
+    "id": "vitalis:advanced_mask",
+    "count": 1
+  }
+}

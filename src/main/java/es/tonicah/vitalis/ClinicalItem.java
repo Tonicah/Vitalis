@@ -1,5 +1,8 @@
 package es.tonicah.vitalis;
 
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
@@ -62,6 +65,13 @@ final class ClinicalItem extends Item {
         adjust(p,Attributes.MAX_HEALTH,c==Condition.PLAGUE ? -12*f : 0);
         if(p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         CaseEffect.sync(p,c,t);
+        boolean critical = c.critical(t, roll);
+        int grade = c.severity(t, roll);
+        var profile = VisionProfile.forCase(c, critical ? 1 : f, grade);
+        if (c.complication(roll) && t <= 1200) {
+            profile = profile.combine(VisionProfile.forCase(Condition.PNEUMONIA, f, grade));
+        }
+        VisionPayload.sync(p, profile);
         FaceState.set(p, VISUAL.get() ? FacePattern.frame(c, t) : 0);
         if(c.complication(roll) && t<=1200) CaseEffect.sync(p,Condition.PNEUMONIA,t);
     }
@@ -69,12 +79,22 @@ final class ClinicalItem extends Item {
         if (p.getPersistentData().getCompound(KEY).contains("gestureUntil")) GesturePayload.send(p, Gesture.NONE);
         p.getPersistentData().remove(KEY);
         CaseEffect.clear(p);
+        VisionPayload.sync(p, VisionProfile.CLEAR);
         FaceState.set(p, 0);
         adjust(p,Attributes.MOVEMENT_SPEED,0);
         adjust(p,Attributes.BLOCK_BREAK_SPEED,0);
         adjust(p,Attributes.ATTACK_SPEED,0);
         adjust(p,Attributes.MAX_HEALTH,0);
     }
+    static void cancelNatural(ServerPlayer player) {
+        var data = NaturalCases.initialize(player);
+        NaturalCases.cancel(data);
+        if (!testing(player)) {
+            clear(player);
+            GesturePayload.send(player, Gesture.NONE);
+        }
+    }
+
     private static void msg(ServerPlayer p,String text,boolean red) {
         p.displayClientMessage(Component.literal(text).withStyle(red?ChatFormatting.RED:ChatFormatting.AQUA),true);
     }
@@ -113,13 +133,21 @@ final class ClinicalItem extends Item {
             }
             if(selected==null) {
                 if(p.isShiftKeyDown()) {
-                    clear(p);
-                    msg(p,"Vitalis · Prueba finalizada",false);
+                    if (p.hasPermissions(2)) {
+                        data.remove(KEY);
+                        cancelNatural(p);
+                        msg(p,"Vitalis · Casos y pruebas cancelados",false);
+                    } else if (testing(p)) {
+                        clear(p);
+                        msg(p,"Vitalis · Frasco cancelado",false);
+                    } else {
+                        msg(p,"Vitalis · La cancelación natural requiere permiso de operador",true);
+                    }
                 } else if(active!=null && Condition.phase(t)!=null) {
                     msg(p,"Nivel "+active.severity(t,roll)+" · "+(t+19)/20+" s"
                         +value(p,Attributes.MOVEMENT_SPEED,"Paso")+value(p,Attributes.BLOCK_BREAK_SPEED,"Pico")
                         +value(p,Attributes.ATTACK_SPEED,"Ataque"),active.critical(t,roll));
-                } else report(p,null,0,0);
+                } else NaturalCases.chart(p);
             } else {
                 clear(p);
                 state=new CompoundTag();
@@ -139,7 +167,11 @@ final class ClinicalItem extends Item {
     }
 
     static void heal(LivingHealEvent event) {
-        if(!(event.getEntity() instanceof ServerPlayer p) || !p.getPersistentData().contains(KEY)) return;
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (!testing(p)) {
+            event.setAmount(event.getAmount() * (1 - NaturalCases.read(p).getFloat("healingReduction")));
+            return;
+        }
         var state=p.getPersistentData().getCompound(KEY);
         Condition c=Condition.fromId(state.getString("id"));
         if(c==null) return;
@@ -152,38 +184,111 @@ final class ClinicalItem extends Item {
     private static void symptoms(ServerPlayer p,Condition c,int t,int roll) {
         if(c.factor(t,roll)==0) return;
         boolean lungs=c.complication(roll) && t<=1200;
-        var signal=lungs?Condition.Signal.BREATH:c.signal;
-        boolean sweat=switch(signal) {
-            case FEVER, CHILL, BREATH, PAIN, FATIGUE -> true;
-            default -> c==Condition.FLU1918 || c==Condition.PLAGUE;
-        };
-        if(VISUAL.get() && sweat && t%40==0) {
+        if (t % 40 == 0 && VisionProfile.sweats(c)) sweat(p);
+        if (t % 160 == 0) {
+            var signal = lungs ? Condition.Signal.BREATH : c.signal;
+            penalize(p, signal);
+            emitParticle(p, signal, null);
+        }
+    }
+
+    private static void sweat(ServerPlayer p) {
+        if (VISUAL.get()) {
             for(int side:new int[]{-1,1}) {
                 double angle=Math.toRadians(p.getYHeadRot()+side*55);
                 p.serverLevel().sendParticles(ParticleTypes.FALLING_WATER,p.getX()-.34*Math.sin(angle),
                     p.getEyeY()+.04,p.getZ()+.34*Math.cos(angle),1,.025,.02,.025,.005);
             }
         }
-        if(t%160!=0) return;
+    }
+
+    private static void penalize(ServerPlayer p, Condition.Signal signal) {
         if(signal==Condition.Signal.GUT) p.causeFoodExhaustion(3);
         if(signal==Condition.Signal.SNEEZE) p.causeFoodExhaustion(.5f);
         if(signal==Condition.Signal.BREATH || signal==Condition.Signal.COUGH) {
             p.setSprinting(false);
             p.causeFoodExhaustion(1.5f);
         }
-        if(VISUAL.get() && c != Condition.CHICKENPOX && c != Condition.SHINGLES
+    }
+
+    private static void emitParticle(ServerPlayer p, Condition.Signal signal,
+                                     java.util.Set<net.minecraft.core.particles.SimpleParticleType> emitted) {
+        if(VISUAL.get() && signal != Condition.Signal.SKIN
                 && signal != Condition.Signal.EAR) {
             var particle=switch(signal) {
                 case SNEEZE -> ParticleTypes.SNEEZE;
                 case COUGH,BREATH -> ParticleTypes.CLOUD;
-                case SKIN -> ParticleTypes.DAMAGE_INDICATOR;
                 case GUT -> ParticleTypes.ITEM_SLIME;
                 case JOINT -> ParticleTypes.CRIT;
                 case CHILL -> ParticleTypes.SNOWFLAKE;
                 case EYE -> ParticleTypes.FALLING_WATER;
                 default -> ParticleTypes.SPLASH;
             };
+            if (emitted != null && !emitted.add(particle)) return;
             p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
+        }
+    }
+
+    static boolean testing(ServerPlayer player) {
+        return player.getPersistentData().contains(KEY);
+    }
+
+    static void presentNatural(ServerPlayer player, CompoundTag data, List<NaturalCases.Symptoms> symptoms) {
+        double movement = 0;
+        double mining = 0;
+        double attack = 0;
+        double maxHealth = 0;
+        double healing = 0;
+        var effects = new EnumMap<Condition, Integer>(Condition.class);
+        long age = data.getLong("age");
+        NaturalCases.Symptoms pulse = null;
+        var vision = VisionProfile.CLEAR;
+        for (var symptom : symptoms) {
+            var condition = symptom.condition();
+            double intensity = symptom.intensity();
+            movement = Math.max(movement, condition.walk * intensity / 100);
+            mining = Math.max(mining, condition.mine * intensity / 100);
+            attack = Math.max(attack, condition.attack * intensity / 100);
+            healing = Math.max(healing, condition.heal * intensity / 100);
+            if (condition == Condition.PLAGUE) maxHealth = -12 * intensity;
+            effects.merge(condition, symptom.seconds() * 20, Math::max);
+            boolean acuteCritical = symptom.severity() == 4
+                    && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
+            if (acuteCritical && pulse == null) pulse = symptom;
+            int grade = switch (Condition.phase(symptom.phaseTicks())) {
+                case EARLY -> Math.min(2, symptom.severity() + 1);
+                case PEAK -> symptom.severity() + 1;
+                case RECOVERY -> 1;
+            };
+            vision = vision.combine(VisionProfile.forCase(condition, intensity, grade));
+        }
+        var dominant = symptoms.stream().max(Comparator.comparingDouble(NaturalCases.Symptoms::intensity));
+        FaceState.set(player, VISUAL.get() && dominant.isPresent() ? FacePattern.frame(
+                dominant.get().condition(), dominant.get().phaseTicks()) : 0);
+        if (dominant.isPresent()) {
+            if (VISUAL.get() && age % 2 == 0) {
+                if (symptoms.stream().anyMatch(s -> VisionProfile.sweats(s.condition()))) {
+                    sweat(player);
+                }
+                if (age % 8 == 0) {
+                    var emitted = new java.util.HashSet<net.minecraft.core.particles.SimpleParticleType>();
+                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, emitted);
+                }
+            }
+            if (age % 8 == 0) penalize(player, dominant.get().condition().signal);
+            CaseSounds.natural(player, data, symptoms, dominant.get(), AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
+        }
+        CaseEffect.syncNatural(player, effects);
+        VisionPayload.sync(player, vision);
+        adjust(player, Attributes.MOVEMENT_SPEED, -movement);
+        adjust(player, Attributes.BLOCK_BREAK_SPEED, -mining);
+        adjust(player, Attributes.ATTACK_SPEED, -attack);
+        adjust(player, Attributes.MAX_HEALTH, maxHealth);
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+        data.putFloat("healingReduction", (float) healing);
+        if (pulse != null && LETHAL.get() && age >= data.getLong("damageAfter") && age % 10 == 0
+                && !player.isCreative() && !player.isSpectator()) {
+            NaturalDiseaseEvents.damage(player, data, pulse);
         }
     }
 

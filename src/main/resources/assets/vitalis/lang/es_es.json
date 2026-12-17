@@ -1,4 +1,10 @@
 {
+  "key.categories.vitalis": "Vitalis · DEBUG",
+  "key.vitalis.previous_section": "Sección anterior",
+  "key.vitalis.next_section": "Sección siguiente",
+  "key.vitalis.previous_page": "Página anterior",
+  "key.vitalis.next_page": "Página siguiente",
+  "item.vitalis.debug_monitor": "Monitor de desarrollo · DEBUG",
   "attribute.vitalis.face": "Síntomas faciales",
   "block.vitalis.microscope": "Microscopio",
   "itemGroup.vitalis": "Vitalis",
@@ -74,5 +80,10 @@
   "subtitles.vitalis.joint": "Crujido articular",
   "subtitles.vitalis.crystal": "Tintineo de cristales",
   "subtitles.vitalis.echo": "Eco de Sculk",
-  "subtitles.vitalis.retch": "Arcada"
+  "subtitles.vitalis.retch": "Arcada",
+  "item.vitalis.basic_mask": "Mascarilla básica",
+  "item.vitalis.advanced_mask": "Mascarilla avanzada",
+  "item.vitalis.bio_leggings": "Pantalones biológicos",
+  "item.vitalis.bio_boots": "Botas biológicas",
+  "item.vitalis.bio_suit": "Traje biológico"
 }
