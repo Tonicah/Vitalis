@@ -1,6 +1,21 @@
+<div align="center">
+
 # Vitalis · Hoja de ruta
 
-[Mapa visual](README.md#hoja-de-ruta) · [Guía de juego](docs/guia.md)
+**0.5.3 · Frascos y laboratorio disponibles**
+
+[Portada](README.md#hoja-de-ruta) · [Guía de juego](docs/guia.md) · [Pruebas pendientes](docs/design/regresion.md)
+
+</div>
+
+<p align="center">
+  <img src="docs/roadmap/fase-01.svg" width="260" alt="Fase 01 · Contagios y prevención · En validación">
+  <img src="docs/roadmap/fase-02.svg" width="260" alt="Fase 02 · Tratamientos y vacunas · Planificada">
+  <img src="docs/roadmap/fase-03.svg" width="260" alt="Fase 03 · Diagnóstico · Planificada">
+  <img src="docs/roadmap/fase-04.svg" width="260" alt="Fase 04 · Cirugías · Planificada">
+  <img src="docs/roadmap/fase-05.svg" width="260" alt="Fase 05 · Maquinaria de Create · Planificada">
+  <img src="docs/roadmap/fase-06.svg" width="260" alt="Fase 06 · Nutrición y variedad · Planificada">
+</p>
 
 ## Disponible en 0.5.3
 

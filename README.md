@@ -40,22 +40,25 @@ Vistas ilustrativas en primera persona. Ajusta `firstPersonSymptomIntensity` ent
 | :--- | :--- | :--- |
 | Modifica el riesgo según la estación aplicable. | Distingue ingredientes crudos y platos preparados mediante reglas y etiquetas. | Admite mascarillas en ranuras compatibles. |
 
+<div align="center">
+
 ## Hoja de ruta
 
-```mermaid
-flowchart TD
-    A["✓ 0.5.3 · Frascos y laboratorio"] --> B["01 · Contagios y prevención<br/>En validación"]
-    B --> C["02 · Tratamientos y vacunas"]
-    C --> D["03 · Diagnóstico"]
-    D --> E["04 · Cirugías"]
-    E --> F["05 · Maquinaria de Create"]
-    F --> G["06 · Nutrición y variedad"]
-    classDef done fill:#164c45,stroke:#74ddae,color:#ffffff
-    classDef review fill:#634226,stroke:#ffc776,color:#fff3d3
-    classDef future fill:#293745,stroke:#8098aa,color:#e7edf4
-    class A done
-    class B review
-    class C,D,E,F,G future
-```
+**0.5.3 · Frascos y laboratorio disponibles**
 
-Las fases 02–06 están planificadas. [Roadmap completo](ROADMAP.md) · [Reglas del servidor](docs/design/contagios.md) · [Regresión](docs/design/regresion.md) · [Desarrollo](AGENTS.md)
+</div>
+
+<p align="center">
+  <img src="docs/roadmap/fase-01.svg" width="260" alt="Fase 01 · Contagios y prevención · En validación">
+  <img src="docs/roadmap/fase-02.svg" width="260" alt="Fase 02 · Tratamientos y vacunas · Planificada">
+  <img src="docs/roadmap/fase-03.svg" width="260" alt="Fase 03 · Diagnóstico · Planificada">
+  <img src="docs/roadmap/fase-04.svg" width="260" alt="Fase 04 · Cirugías · Planificada">
+  <img src="docs/roadmap/fase-05.svg" width="260" alt="Fase 05 · Maquinaria de Create · Planificada">
+  <img src="docs/roadmap/fase-06.svg" width="260" alt="Fase 06 · Nutrición y variedad · Planificada">
+</p>
+
+<div align="center">
+
+[Hoja de ruta completa](ROADMAP.md) · [Reglas del servidor](docs/design/contagios.md) · [Regresión](docs/design/regresion.md) · [Desarrollo](AGENTS.md)
+
+</div>

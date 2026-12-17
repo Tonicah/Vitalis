@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="210" viewBox="0 0 260 210" role="img" aria-labelledby="name">
+  <title id="name">Fase 01 · Contagios y prevención · EN VALIDACIÓN</title>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#43555c" stroke-opacity=".3"/></pattern>
+    <radialGradient id="glass"><stop stop-color="#986039"/><stop offset="1" stop-color="#10212a"/></radialGradient>
+    <g id="bolt"><path fill="#091621" d="M-5-5H5V5H-5Z"/><path fill="#d9884b" d="M-3-3H3V3H-3Z"/><path stroke="#ffcb78" stroke-width="2" d="M-3-2H3"/></g>
+    <g id="pipe">
+      <path fill="#101620" d="M0 72H86V94H0Z"/><path fill="#8f4934" d="M0 75H86V91H0Z"/>
+      <path fill="#d37c46" d="M0 75H86V86H0Z"/><path fill="#ffca80" d="M0 77H86V80H0Z"/>
+      <path stroke="#181923" stroke-width="3" fill="#b46b43" d="M28 70H40V96H28Z"/>
+      <path fill="#ffcd84" d="M30 73H38V79H30Z"/>
+      <path stroke="#aa6041" stroke-width="4" fill="none" d="M49 73V56H70V45H87M49 94V108H68V120H89"/>
+      <path fill="#ffcb78" d="M32 43H36V47H32ZM28 47H40V51H28ZM32 51H36V55H32ZM50 35H54V39H50ZM37 116H41V120H37ZM54 126H60V132H54Z"/>
+    </g>
+  </defs>
+  <g shape-rendering="crispEdges">
+    <path fill="#09141e" d="M10 3H250V9H257V201H250V207H10V201H3V9H10Z"/>
+    <path fill="#d9884b" d="M12 7H248V13H253V197H248V203H12V197H7V13H12Z"/>
+    <path fill="#152630" d="M13 13H247V197H13Z"/>
+    <path fill="url(#grid)" d="M13 13H247V145H13Z"/>
+    <use href="#pipe"/><use href="#pipe" transform="translate(260 0) scale(-1 1)"/>
+    <path d="M108 32H152V38H166V48H175V61H181V105H175V118H166V128H152V134H108V128H94V118H85V105H79V61H85V48H94V38H108Z" fill="url(#glass)" stroke="#d9884b" stroke-width="4"/>
+    <g transform="translate(98 51) scale(4)">
+      <path fill="#09151f" d="M7 0h2v1h-2zM5 1h2v1h-2zM9 1h2v1h-2zM3 2h2v1h-2zM11 2h2v1h-2zM1 3h2v1h-2zM13 3h2v1h-2zM1 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM4 13h2v1h-2zM10 13h2v1h-2zM6 14h1v1h-1zM9 14h1v1h-1zM7 15h2v1h-2z"/>
+      <path fill="#ffb453" d="M7 1h2v1h-2zM5 2h1v1h-1zM10 2h1v1h-1zM3 3h4v1h-4zM9 3h4v1h-4zM2 4h2v1h-2zM2 5h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1z"/>
+      <path fill="#fff8ce" d="M6 2h4v1h-4zM7 5h2v1h-2zM7 6h2v1h-2zM5 7h6v1h-6zM5 8h6v1h-6zM7 9h2v1h-2zM7 10h2v1h-2z"/>
+      <path fill="#1f777d" d="M7 3h2v1h-2zM4 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM12 5h2v1h-2zM3 6h1v1h-1zM12 6h2v1h-2zM3 7h1v1h-1zM12 7h2v1h-2zM3 8h1v1h-1zM12 8h2v1h-2zM3 9h1v1h-1zM12 9h2v1h-2zM4 10h1v1h-1zM11 10h2v1h-2zM4 11h2v1h-2zM10 11h3v1h-3zM6 12h4v1h-4z"/>
+      <path fill="#5fd7ce" d="M5 4h7v1h-7zM4 5h3v1h-3zM9 5h3v1h-3zM4 6h3v1h-3zM9 6h3v1h-3zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h3v1h-3zM9 9h3v1h-3zM5 10h2v1h-2zM9 10h2v1h-2zM6 11h4v1h-4z"/>
+      <path fill="#ad5436" d="M13 4h1v1h-1zM3 10h1v1h-1zM3 11h1v1h-1zM4 12h2v1h-2zM10 12h2v1h-2zM6 13h4v1h-4zM7 14h2v1h-2z"/>
+    </g>
+    <path fill="#5f372c" d="M78 11H182V32H176V37H84V32H78Z"/>
+    <path fill="#101d26" d="M13 143H247V197H13Z"/>
+    <path fill="#d9884b" d="M13 142H247V144H13Z"/>
+    <use href="#bolt" x="21" y="21"/><use href="#bolt" x="239" y="21"/>
+    <use href="#bolt" x="21" y="189"/><use href="#bolt" x="239" y="189"/>
+  </g>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold">
+    <text x="130" y="29" font-size="14" letter-spacing="2" fill="#ffcb78">FASE 01</text>
+    <text x="130" y="166" font-size="17" fill="#fff5df">Contagios y prevención</text>
+    <text x="130" y="187" font-size="12" letter-spacing="1.5" fill="#ffcb78">EN VALIDACIÓN</text>
+  </g>
+</svg>
