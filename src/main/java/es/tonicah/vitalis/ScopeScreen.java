@@ -34,6 +34,12 @@ final class ScopeScreen extends Screen {
     private static final Component CENTER_LABEL = Component.translatable("scope.vitalis.center");
     private static final Component HELP_LABEL = Component.translatable("scope.vitalis.help");
 
+    private static final Component HEADER = Component.literal("VITALIS   /   ").append(Component.translatable("block.vitalis.microscope"));
+    private static final Component[] ZOOM_LEVELS = {Component.literal("4×"), Component.literal("10×"), Component.literal("40×")};
+    private static final Component MINUS = Component.literal("−"), PLUS = Component.literal("+"), CLOSE = Component.literal("X");
+    private Component scaleLabel, countLabel, focusLabel;
+    private int lastCount = -1, lastFocus = -1;
+
     private ScopeScreen() { super(Component.translatable("block.vitalis.microscope")); }
     static void open() { Minecraft.getInstance().setScreen(new ScopeScreen()); }
     @Override public boolean isPauseScreen() { return false; }
@@ -41,6 +47,7 @@ final class ScopeScreen extends Screen {
     private static int sizePercent=82;
     private void resizePanel(int delta) {
         sizePercent=Math.clamp(sizePercent+delta,62,97);
+        scaleLabel = Component.literal(sizePercent + "%");
         pan=sliding=false;
         scale=Math.min(width/(float)W,height/(float)H)*sizePercent/100f;
         left=(int)((width-W*scale)/2);
@@ -67,13 +74,13 @@ final class ScopeScreen extends Screen {
         g.fill(x+1,y+1,x+w-1,y+h-1,fill);
         g.fill(x+1,y+h-3,x+w-1,y+h-1,0x64000412);
     }
-    private void label(GuiGraphics g,String s,int x,int y,int color) {
+    private void label(GuiGraphics g,Component s,int x,int y,int color) {
         g.drawCenteredString(font,s,x,y,color);
     }
     private boolean inside(double x,double y,int l,int t,int w,int h) {
         return x>=l && x<l+w && y>=t && y<t+h;
     }
-    private void button(GuiGraphics g,String s,int x,int y,int w,int h,boolean active,double mx,double my) {
+    private void button(GuiGraphics g,Component s,int x,int y,int w,int h,boolean active,double mx,double my) {
         boolean lit=active || inside(mx,my,x,y,w,h);
         panel(g,x,y,w,h,lit?0xff116468:0xff173550,lit?MINT:0xff497594);
         label(g,s,x+w/2,y+(h-8)/2,lit?0xffffffff:TEXT);
@@ -138,13 +145,21 @@ final class ScopeScreen extends Screen {
         for(int y:new int[]{53,197}) panel(g,0,y,8,12,0xffb87553,0xffedb78a);
         lens(g,mx,my);
         panel(g,69,2,209,18,0xff071728,0xff527b97);
-        label(g,"VITALIS   /   "+getTitle().getString(),173,7,MINT);
-        button(g,"−",245,241,17,17,false,mx,my);
-        label(g,sizePercent+"%",295,246,TEXT);
-        button(g,"+",328,241,17,17,false,mx,my);
-        button(g,"X",334,6,16,15,false,mx,my);
+        if (lastCount != puzzle.found.size()) {
+            lastCount = puzzle.found.size();
+            countLabel = Component.translatable("scope.vitalis.count", lastCount);
+        }
+        if (lastFocus != puzzle.focus) {
+            lastFocus = puzzle.focus;
+            focusLabel = Component.translatable("scope.vitalis.focus", lastFocus);
+        }
+        label(g,HEADER,173,7,MINT);
+        button(g,MINUS,245,241,17,17,false,mx,my);
+        label(g,scaleLabel,295,246,TEXT);
+        button(g,PLUS,328,241,17,17,false,mx,my);
+        button(g,CLOSE,334,6,16,15,false,mx,my);
         panel(g,242,26,106,52,0xff0a1c30,0xff386079);
-        label(g,SAMPLE_LABEL.getString(),295,32,TEXT);
+        label(g,SAMPLE_LABEL,295,32,TEXT);
         panel(g,261,50,68,17,0xff305575,0xff98c3ce);
         g.fill(265,52,276,65,0xff7298b1);
         g.pose().pushPose();
@@ -153,20 +168,20 @@ final class ScopeScreen extends Screen {
         g.renderItem(sample,0,0);
         g.pose().popPose();
         panel(g,242,82,106,33,INK,0xff386079);
-        label(g,puzzle.solved()?DONE_LABEL.getString():Component.translatable("scope.vitalis.count",puzzle.found.size()).getString(),295,87,MINT);
+        label(g,puzzle.solved()?DONE_LABEL:countLabel,295,87,MINT);
         for(int i=0;i<3;i++) for(int j=-4;j<=4;j++) {
             int k=295+(i-1)*18,d=4-Math.abs(j);
             g.fill(k-d,104+j,k+d+1,105+j,i<puzzle.found.size()?GOLD:0xff355970);
         }
-        label(g,ZOOM_LABEL.getString(),295,121,TEXT);
-        for(int i=0;i<3;i++) button(g,i==0?"4×":i==1?"10×":"40×",243+i*36,133,32,19,field.zoom==i,mx,my);
+        label(g,ZOOM_LABEL,295,121,TEXT);
+        for(int i=0;i<3;i++) button(g,ZOOM_LEVELS[i],243+i*36,133,32,19,field.zoom==i,mx,my);
         panel(g,242,158,106,44,INK,0xff386079);
-        label(g,Component.translatable("scope.vitalis.focus",puzzle.focus).getString(),295,164,puzzle.sharp()?MINT:TEXT);
+        label(g,focusLabel,295,164,puzzle.sharp()?MINT:TEXT);
         g.fill(255,185,336,187,0xff3a939a);
         for(int n=0;n<=10;n++) g.fill(255+n*8,182,256+n*8,190,MINT);
         panel(g,252+puzzle.focus*8,179,7,14,0xffbe792c,GOLD);
-        button(g,puzzle.solved()?NEW_LABEL.getString():CENTER_LABEL.getString(),242,209,106,24,puzzle.solved(),mx,my);
-        label(g,HELP_LABEL.getString(),126,248,TEXT);
+        button(g,puzzle.solved()?NEW_LABEL:CENTER_LABEL,242,209,106,24,puzzle.solved(),mx,my);
+        label(g,HELP_LABEL,126,248,TEXT);
         g.pose().popPose();
     }
 
