@@ -241,7 +241,7 @@ final class ClinicalItem extends Item {
         double healing = 0;
         var effects = new EnumMap<Condition, Integer>(Condition.class);
         long age = data.getLong("age");
-        boolean critical = false;
+        NaturalCases.Symptoms pulse = null;
         var vision = VisionProfile.CLEAR;
         for (var symptom : symptoms) {
             var condition = symptom.condition();
@@ -254,7 +254,7 @@ final class ClinicalItem extends Item {
             effects.merge(condition, symptom.seconds() * 20, Math::max);
             boolean acuteCritical = symptom.severity() == 4
                     && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
-            critical |= acuteCritical;
+            if (acuteCritical && pulse == null) pulse = symptom;
             int grade = switch (Condition.phase(symptom.phaseTicks())) {
                 case EARLY -> Math.min(2, symptom.severity() + 1);
                 case PEAK -> symptom.severity() + 1;
@@ -286,9 +286,9 @@ final class ClinicalItem extends Item {
         adjust(player, Attributes.MAX_HEALTH, maxHealth);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
         data.putFloat("healingReduction", (float) healing);
-        if (critical && LETHAL.get() && age >= data.getLong("damageAfter") && age % 10 == 0
+        if (pulse != null && LETHAL.get() && age >= data.getLong("damageAfter") && age % 10 == 0
                 && !player.isCreative() && !player.isSpectator()) {
-            player.hurt(player.damageSources().magic(), 6f);
+            NaturalDiseaseEvents.damage(player, data, pulse);
         }
     }
 

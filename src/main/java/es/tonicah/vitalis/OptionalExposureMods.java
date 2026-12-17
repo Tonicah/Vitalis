@@ -25,7 +25,7 @@ final class OptionalExposureMods {
     private static final TagKey<Biome> SEASON_BLACKLIST = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath("sereneseasons", "blacklisted_biomes"));
 
-    private record SeasonSample(long minute, int season) {}
+    private record SeasonSample(long minute, int season, boolean applicable) {}
     private final Map<ResourceKey<Level>, SeasonSample> seasons = new HashMap<>();
     private Method getSeasonState;
     private Method getSeason;
@@ -34,10 +34,11 @@ final class OptionalExposureMods {
     private Method curiosInventory;
     private Method findCurios;
     private Method curioStack;
+    final boolean sereneSeasons = ModList.get().isLoaded("sereneseasons");
     final boolean farmersDelight = ModList.get().isLoaded("farmersdelight");
 
     OptionalExposureMods() {
-        if (ModList.get().isLoaded("sereneseasons")) {
+        if (sereneSeasons) {
             try {
                 getSeasonState = Class.forName("sereneseasons.api.season.SeasonHelper")
                         .getMethod("getSeasonState", Level.class);
@@ -67,8 +68,10 @@ final class OptionalExposureMods {
         var sample = seasons.get(level.dimension());
         if (sample != null && sample.minute == minute) return sample.season;
         int season = -1;
+        boolean applicable = false;
         try {
             if (Boolean.TRUE.equals(allowsDimension.invoke(seasonConfig.get(null), level.dimension()))) {
+                applicable = true;
                 Object state = getSeasonState.invoke(null, level);
                 if (state != null) {
                     season = switch (((Enum<?>) getSeason.invoke(state)).name()) {
@@ -83,8 +86,17 @@ final class OptionalExposureMods {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             disableSeasons(error);
         }
-        seasons.put(level.dimension(), new SeasonSample(minute, season));
+        seasons.put(level.dimension(), new SeasonSample(minute, season, applicable));
         return season;
+    }
+
+    String seasonStatus(ServerLevel level, Holder<Biome> biome) {
+        int effective = season(level, biome);
+        var sample = seasons.get(level.dimension());
+        boolean excluded = biome.is(SEASON_BLACKLIST) || sample != null && !sample.applicable();
+        return DebugText.integration(sereneSeasons, AcquisitionConfig.SEASONS.get(),
+                getSeasonState != null && (effective >= 0 || excluded),
+                excluded ? "no aplicable aquí" : Exposure.seasonName(effective));
     }
 
     List<ItemStack> curios(ServerPlayer player, Predicate<ItemStack> matches) {

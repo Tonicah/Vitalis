@@ -2,6 +2,8 @@ package es.tonicah.vitalis;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleSupplier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,10 +55,28 @@ final class NaturalCases {
         var original = event.getOriginal().getPersistentData();
         if (!original.contains(KEY)) return;
         var data = original.getCompound(KEY).copy();
-        if (event.isWasDeath()) {
-            data.putLong("damageAfter", data.getLong("age") + AcquisitionConfig.RESPAWN_SECONDS.get());
-        }
+        if (event.isWasDeath()) protectRespawn(data);
         player.getPersistentData().put(KEY, data);
+    }
+
+    static void protectRespawn(CompoundTag data) {
+        data.putLong("damageAfter", data.getLong("age") + AcquisitionConfig.RESPAWN_SECONDS.get());
+    }
+
+    static void finishFatal(CompoundTag data, Symptoms pulse, AcquisitionRules rules) {
+        var cases = data.getCompound("cases");
+        for (Condition owner : CONDITIONS) {
+            if (!cases.contains(owner.id)) continue;
+            var state = cases.getCompound(owner.id);
+            boolean direct = owner == pulse.condition() && state == pulse.state();
+            boolean secondary = state == pulse.partner() && state.get("complicationSounds") == pulse.state()
+                    && pulse.condition().id.equals(state.getString("complication"));
+            if (!direct && !secondary) continue;
+            cases.remove(owner.id);
+            var rule = rules.disease(owner);
+            if (rule.chronic()) data.getCompound("relapses").putLong(owner.id, data.getLong("age") + rule.relapseSeconds());
+            return;
+        }
     }
 
     static void cancel(CompoundTag data) {
@@ -118,19 +138,41 @@ final class NaturalCases {
 
     static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule,
                       boolean food) {
+        start(player.getRandom(), data, condition, rule, food, 0, 0, StartPhase.INCUBACION);
+    }
+
+    enum StartPhase { INCUBACION, INICIAL, AGUDO }
+
+    static CompoundTag start(RandomSource random, CompoundTag data, Condition condition, AcquisitionRules.Disease rule,
+                             boolean food, int seconds, int grade, StartPhase phase) {
         var cases = data.getCompound("cases");
-        if (!hasSpace(data, food) || hasCurrentCase(data, condition)) return;
-        var state = new CompoundTag();
-        var random = player.getRandom();
-        int incubation = rule.incubation()[0] + random.nextInt(rule.incubation()[1] - rule.incubation()[0] + 1);
-        double variation = AcquisitionConfig.VARIATION.get();
-        int duration = Math.max(incubation + 3, (int) Math.round(rule.duration()
-                * (1 + (2 * random.nextDouble() - 1) * variation)));
+        if (!hasSpace(data, food) || hasCurrentCase(data, condition)) return null;
+        if (grade < 0 || grade > 5 || grade > 0 && rule.severity()[grade - 1] == 0) return null;
+        boolean acute = phase == StartPhase.AGUDO;
+        int incubation = 0;
+        if (phase == StartPhase.INCUBACION) {
+            int min = rule.incubation()[0];
+            int max = rule.incubation()[1];
+            if (seconds != 0) {
+                min = Math.max(1, min);
+                max = Math.min(max, seconds - 3);
+            }
+            if (max < min) return null;
+            incubation = min + random.nextInt(max - min + 1);
+        }
+        int duration = seconds;
+        if (seconds == 0) {
+            double variation = AcquisitionConfig.VARIATION.get();
+            duration = Math.max(incubation + 3, (int) Math.round(rule.duration()
+                    * (1 + (2 * random.nextDouble() - 1) * variation)));
+        }
         int symptomatic = duration - incubation;
+        if (symptomatic < (acute ? 2 : 3)) return null;
         int[] stages = rule.stages();
-        int total = stages[0] + stages[1] + stages[2];
-        int early = Math.max(1, Math.min(symptomatic - 2, (int) ((long) symptomatic * stages[0] / total)));
-        int recovery = Math.max(1, Math.min(symptomatic - early - 1, (int) ((long) symptomatic * stages[2] / total)));
+        int total = (acute ? 0 : stages[0]) + stages[1] + stages[2];
+        int early = acute ? 0 : Math.clamp((long) symptomatic * stages[0] / total, 1, symptomatic - 2);
+        int recovery = Math.clamp((long) symptomatic * stages[2] / total, 1, symptomatic - early - 1);
+        var state = new CompoundTag();
         long age = data.getLong("age");
         state.putBoolean("food", food);
         state.putLong("started", age);
@@ -140,21 +182,32 @@ final class NaturalCases {
         state.putLong("acute", age + incubation + early);
         state.putLong("recover", age + duration - recovery);
         state.putLong("end", age + duration);
-        double sum = 0;
-        for (double weight : rule.severity()) sum += weight;
-        double point = random.nextDouble() * sum;
-        int severity = rule.severity().length - 1;
-        for (int i = 0; i < rule.severity().length; i++) {
-            if (point < rule.severity()[i]) {
-                severity = i;
-                break;
-            }
-            point -= rule.severity()[i];
-        }
-        state.putInt("severity", severity);
+        state.putInt("severity", grade == 0 ? severity(rule.severity(), random.nextDouble()) : grade - 1);
         cases.put(condition.id, state);
         if (rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
         data.getCompound("history").putBoolean(condition.id, true);
+        return state;
+    }
+
+    static int severity(double[] weights, double draw) {
+        double sum = 0;
+        for (double weight : weights) sum += weight;
+        double point = draw * sum;
+        int last = 0;
+        for (int i = 0; i < weights.length; i++) {
+            if (weights[i] > 0) last = i;
+            if (point < weights[i]) return i;
+            point -= weights[i];
+        }
+        return last;
+    }
+
+    static void enterAcute(DoubleSupplier random, CompoundTag data, CompoundTag state, Condition condition,
+                           DebugMonitor.Session debug, AcquisitionRules rules) {
+        if (state.getBoolean("rolledComplication")) return;
+        state.putBoolean("rolledComplication", true);
+        if (debug != null) debug.begin("Complicación " + condition.id);
+        rollComplication(random, data, state, condition, rules.disease(condition), debug, rules);
     }
 
     static List<Symptoms> advance(ServerPlayer player, CompoundTag data, AcquisitionRules rules) {
@@ -172,10 +225,7 @@ final class NaturalCases {
             }
             if (age < state.getLong("onset")) continue;
             if (age >= state.getLong("acute") && !state.getBoolean("rolledComplication")) {
-                state.putBoolean("rolledComplication", true);
-                var debug = DebugMonitor.observing(player);
-                if (debug != null) debug.begin("Complicación " + condition.id);
-                rollComplication(() -> player.getRandom().nextDouble(), data, state, condition, rule, debug, rules);
+                enterAcute(() -> player.getRandom().nextDouble(), data, state, condition, DebugMonitor.observing(player), rules);
             }
             int seconds = (int) (state.getLong("end") - age);
             boolean acute = age >= state.getLong("acute") && age < state.getLong("recover");
@@ -188,7 +238,7 @@ final class NaturalCases {
             if (severity > 0) {
                 visible.add(new Symptoms(condition, state, phaseTicks, severity, seconds, secondary));
                 if (paired) {
-                    visible.add(new Symptoms(complication, secondary, phaseTicks, Math.max(2, severity),
+                    visible.add(new Symptoms(complication, secondary, phaseTicks, Math.min(maxSeverity(rules.disease(complication)), Math.max(2, severity)),
                             (int) (state.getLong("recover") - age), state));
                 }
             }
@@ -216,7 +266,11 @@ final class NaturalCases {
         }
     }
 
-    static void rollComplication(java.util.function.DoubleSupplier random, CompoundTag data, CompoundTag state,
+    static int maxSeverity(AcquisitionRules.Disease rule) {
+        return rule.severity()[4] > 0 ? 4 : 3;
+    }
+
+    static void rollComplication(DoubleSupplier random, CompoundTag data, CompoundTag state,
                                          Condition primary, AcquisitionRules.Disease rule,
                                          DebugMonitor.Session debug, AcquisitionRules rules) {
         double multiplier = AcquisitionConfig.COMPLICATION_MULTIPLIER.get();
@@ -226,10 +280,17 @@ final class NaturalCases {
                     ? "desactivada" : state.getInt("severity") == 0 ? "asintomática" : "sin complicaciones posibles");
             return;
         }
+        double factor = switch (state.getInt("severity")) {
+            case 1 -> .5;
+            case 2 -> 1;
+            case 3 -> 2;
+            case 4 -> 3;
+            default -> 0;
+        };
         double[] weights = new double[CONDITIONS.length];
         for (Condition candidate : CONDITIONS) {
-            if (candidate == primary || !hasCurrentCase(data, candidate)) {
-                weights[candidate.ordinal()] = Math.min(1, rule.complications().getOrDefault(candidate.id, 0.0) * multiplier);
+            if (candidate == primary ? state.getInt("severity") < maxSeverity(rule) : !hasCurrentCase(data, candidate)) {
+                weights[candidate.ordinal()] = Math.min(1, rule.complications().getOrDefault(candidate.id, 0.0) * factor * multiplier);
             }
         }
         double total = java.util.Arrays.stream(weights).sum();
@@ -241,7 +302,8 @@ final class NaturalCases {
         int selected = AcquisitionRoll.choose(draw, weights);
         if (selected >= 0) applyComplication(state, primary, CONDITIONS[selected], false);
         if (debug != null) {
-            var detail = new StringBuilder("Multiplicador ×").append(DebugText.number(multiplier));
+            var detail = new StringBuilder("Multiplicador ×").append(DebugText.number(multiplier))
+                    .append(" · grado ×").append(DebugText.number(factor));
             for (var entry : rule.complications().entrySet()) {
                 var target = Condition.fromId(entry.getKey());
                 detail.append("\n# Candidato: ").append(target.id).append("\nBase: ").append(DebugText.percent(entry.getValue()))

@@ -4,6 +4,9 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Locale;
 import com.mojang.logging.LogUtils;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
@@ -19,6 +22,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.damagesource.DamageSource;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
@@ -43,11 +48,38 @@ final class NaturalDiseaseEvents {
         bus.addListener(EventPriority.LOWEST, NaturalDiseaseEvents::mine);
         bus.addListener(NaturalDiseaseEvents::rest);
         bus.addListener(NaturalCases::clonePlayer);
+        bus.addListener(EventPriority.LOWEST, NaturalDiseaseEvents::death);
         bus.addListener(NaturalDiseaseEvents::commands);
+    }
+
+    private static final class DiseaseDamage extends DamageSource {
+        private final ServerPlayer victim;
+        private LivingDeathEvent fatal;
+
+        DiseaseDamage(ServerPlayer player) {
+            super(player.damageSources().magic().typeHolder());
+            victim = player;
+        }
+    }
+
+    private static void death(LivingDeathEvent event) {
+        if (event.getSource() instanceof DiseaseDamage source && event.getEntity() == source.victim) {
+            source.fatal = event;
+        }
+    }
+
+    static void damage(ServerPlayer player, CompoundTag data, NaturalCases.Symptoms pulse) {
+        var source = new DiseaseDamage(player);
+        player.hurt(source, 6f);
+        if (source.fatal != null && !source.fatal.isCanceled() && player.isDeadOrDying()) {
+            NaturalCases.finishFatal(data, pulse, rules);
+        }
     }
 
     private static void startServer(ServerStartedEvent event) {
         rules = loadRules();
+        LogUtils.getLogger().info("Vitalis: exposición {} s, espontánea {} s, migración en memoria {}",
+                AcquisitionConfig.exposureSeconds(), AcquisitionConfig.spontaneousSeconds(), AcquisitionConfig.MIGRATE.get());
         exposure = rules == null ? null : new Exposure(rules, new OptionalExposureMods());
         if (rules == null) {
             try {
@@ -67,7 +99,7 @@ final class NaturalDiseaseEvents {
                 }
             }
             try (var reader = Files.newBufferedReader(path)) {
-                return AcquisitionRules.parse(reader).upgradeSuit();
+                return BalanceMigration.read(reader, AcquisitionConfig.MIGRATE.get()).upgradeSuit();
             }
         } catch (IOException | RuntimeException error) {
             LogUtils.getLogger().error("Vitalis: reglas inválidas en {}. Adquisición natural desactivada.", path, error);
@@ -119,15 +151,16 @@ final class NaturalDiseaseEvents {
             if (presenting || !symptoms.isEmpty()) ClinicalItem.presentNatural(player, data, symptoms);
             data.putBoolean("presenting", !symptoms.isEmpty());
         }
-        boolean scan = Math.floorMod(age + offset, AcquisitionConfig.EXPOSURE_SECONDS.get()) == 0;
+        if (!player.isAlive()) return;
+        boolean scan = Math.floorMod(age + offset, AcquisitionConfig.exposureSeconds()) == 0;
         int broken = scan || debug != null ? MiningWindow.count(data) : 0;
         if (debug != null && broken == 0) debug.block = "N/D";
         if (scan) {
             if (begin(player, data, "Proximidad", false, debug)) exposure.proximity(player, data, debug);
             if (begin(player, data, "Entorno", false, debug)) exposure.environment(player, data, broken, debug);
         }
-        if (age >= AcquisitionConfig.SPONTANEOUS_SECONDS.get()
-                && Math.floorMod(age + offset, AcquisitionConfig.SPONTANEOUS_SECONDS.get()) == 0
+        if (age >= AcquisitionConfig.spontaneousSeconds()
+                && Math.floorMod(age + offset, AcquisitionConfig.spontaneousSeconds()) == 0
                 && begin(player, data, "Espontánea", false, debug)) exposure.spontaneous(player, data, debug);
         if (debug != null) debug.send(player, data, blocked(player, data), offset, exposure, broken);
     }
@@ -164,9 +197,15 @@ final class NaturalDiseaseEvents {
     private static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(literal("vitalis").requires(source -> source.hasPermission(2))
                 .then(literal("infectar").then(argument("jugador", EntityArgument.player())
-                        .then(conditionArgument().executes(context -> infect(context.getSource(),
-                                EntityArgument.getPlayer(context, "jugador"),
-                                Condition.fromId(StringArgumentType.getString(context, "enfermedad")))))))
+                        .then(conditionArgument().executes(context -> infect(context, 0))
+                                .then(argument("segundos", IntegerArgumentType.integer(1, Integer.MAX_VALUE / 20))
+                                        .executes(context -> infect(context, 1))
+                                        .then(argument("grado", IntegerArgumentType.integer(1, 5))
+                                                .executes(context -> infect(context, 2))
+                                                .then(argument("fase", StringArgumentType.word())
+                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                                List.of("incubacion", "inicial", "agudo"), builder))
+                                                        .executes(context -> infect(context, 3))))))))
                 .then(literal("recuperar").then(argument("jugador", EntityArgument.player())
                         .executes(context -> recover(context.getSource(), EntityArgument.getPlayer(context, "jugador"), null))
                         .then(conditionArgument().executes(context -> recover(context.getSource(),
@@ -246,21 +285,40 @@ final class NaturalDiseaseEvents {
         if (primary == null) return failure(source, "Se requiere un caso compatible, sintomático y en fase aguda sin otra complicación.");
         if (primary != target && NaturalCases.hasCurrentCase(data, target)) return failure(source, "Ya está activa.");
         var state = cases.getCompound(primary.id);
-        if (primary == target && state.getInt("severity") >= 4) return failure(source, "Gravedad máxima.");
+        if (primary == target && state.getInt("severity") >= NaturalCases.maxSeverity(rules.disease(primary))) return failure(source, "Gravedad máxima.");
         NaturalCases.applyComplication(state, primary, target, true);
         var debug = DebugMonitor.observing(player);
         if (debug != null) debug.admin("Complicación " + primary.id + " → " + target.id);
         return feedback(source, "Complicación de prueba: " + primary.id + " → " + target.id);
     }
 
-    private static int infect(CommandSourceStack source, ServerPlayer player, Condition condition) {
+    private static int infect(CommandContext<CommandSourceStack> context, int optional) throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = EntityArgument.getPlayer(context, "jugador");
+        var condition = Condition.fromId(StringArgumentType.getString(context, "enfermedad"));
+        int seconds = optional >= 1 ? IntegerArgumentType.getInteger(context, "segundos") : 0;
+        int grade = optional >= 2 ? IntegerArgumentType.getInteger(context, "grado") : 0;
+        var phase = NaturalCases.StartPhase.INCUBACION;
+        if (optional == 3) {
+            try {
+                phase = NaturalCases.StartPhase.valueOf(StringArgumentType.getString(context, "fase").toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException error) {
+                return failure(source, "Fase válida: incubacion, inicial o agudo.");
+            }
+        }
         if (exposure == null) return failure(source, "Reglas de adquisición inválidas.");
         if (condition == null) return failure(source, "Enfermedad desconocida.");
         var data = NaturalCases.initialize(player);
         if (!NaturalCases.hasSpace(data, false) || NaturalCases.hasCurrentCase(data, condition)) {
             return failure(source, "Sin plaza disponible para este caso.");
         }
-        NaturalCases.start(player, data, condition, rules.disease(condition), false);
+        var rule = rules.disease(condition);
+        if (grade > 0 && rule.severity()[grade - 1] == 0) return failure(source, "Grado no permitido.");
+        var state = NaturalCases.start(player.getRandom(), data, condition, rule, false, seconds, grade, phase);
+        if (state == null) return failure(source, "Duración insuficiente para las fases restantes.");
+        if (phase == NaturalCases.StartPhase.AGUDO) {
+            NaturalCases.enterAcute(() -> player.getRandom().nextDouble(), data, state, condition, null, rules);
+        }
         var debug = DebugMonitor.observing(player);
         if (debug != null) debug.admin("Infección " + condition.id);
         return feedback(source, "Caso natural iniciado.");

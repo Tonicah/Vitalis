@@ -36,11 +36,13 @@ final class Exposure {
 
     private final AcquisitionRules rules;
     private final OptionalExposureMods mods;
+    private final boolean hasFarmerRules;
     private final Map<String, Selector> selectors = new HashMap<>();
 
     Exposure(AcquisitionRules rules, OptionalExposureMods mods) {
         this.rules = rules;
         this.mods = mods;
+        hasFarmerRules = rules.food().stream().anyMatch(AcquisitionRules.Food::farmersDelight);
         for (var entry : rules.mobs()) prepare(entry.entities());
         for (var entry : rules.environment()) prepare(entry.locations());
         for (var entry : rules.food()) prepare(entry.items());
@@ -402,7 +404,15 @@ final class Exposure {
         if (source.base != source.chance) trace.append("\nFactor ×").append(DebugText.number(source.chance / source.base));
     }
 
-    private String seasonName(int season) {
+    String integrations(ServerPlayer player) {
+        var level = player.serverLevel();
+        return "Serene Seasons: " + mods.seasonStatus(level, level.getBiome(player.blockPosition()))
+                + "\nFarmer's Delight: " + DebugText.integration(mods.farmersDelight,
+                        AcquisitionConfig.FARMERS_DELIGHT.get(), hasFarmerRules,
+                        "reglas alimentarias disponibles");
+    }
+
+    static String seasonName(int season) {
         return switch (season) {
             case 0 -> "primavera";
             case 1 -> "verano";

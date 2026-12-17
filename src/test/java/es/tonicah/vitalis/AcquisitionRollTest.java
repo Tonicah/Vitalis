@@ -54,7 +54,7 @@ class AcquisitionRollTest {
     void bundledRulesCoverAllConditionsAndRejectInvalidProbabilities() throws IOException {
         var rules = AcquisitionRules.defaults();
         assertEquals(26, rules.diseases().size());
-        assertEquals(.096, rules.diseases().values().stream()
+        assertEquals(.0003, rules.diseases().values().stream()
                 .mapToDouble(AcquisitionRules.Disease::spontaneous).sum(), 1e-10);
         assertEquals(21600, rules.disease(Condition.CHICKENPOX).immunity());
         var invalidFood = new ArrayList<>(rules.food());

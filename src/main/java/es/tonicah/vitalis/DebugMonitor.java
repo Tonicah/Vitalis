@@ -169,14 +169,17 @@ final class DebugMonitor extends Item {
             if (!food.equals("activa")) latest.remove("Comida");
             var out = new StringBuilder("# Adquisición general\nPlazas: ").append(NaturalCases.count(data, false)).append("/")
                     .append(NaturalCases.limit(false)).append("\nEstado: ").append(general);
-            int period = AcquisitionConfig.SPONTANEOUS_SECONDS.get();
-            long wait = next(age, offset, AcquisitionConfig.EXPOSURE_SECONDS.get(), 0);
+            int period = AcquisitionConfig.spontaneousSeconds();
+            long wait = next(age, offset, AcquisitionConfig.exposureSeconds(), 0);
             out.append("\n# Próxima evaluación\nProximidad: ").append(scanning && nearby ? wait + " s" : "N/D")
                     .append("\nEntorno: ").append(scanning && environment ? wait + " s" : "N/D")
                     .append("\nEspontánea: ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : "N/D")
                     .append("\n# Alimentos\nPlazas: ").append(NaturalCases.count(data, true)).append("/")
                     .append(NaturalCases.limit(true)).append("\nEstado: ").append(food);
             if (food.equals("activa")) out.append(" al comer");
+            out.append("\n# Integraciones\n").append(exposure == null
+                    ? "Serene Seasons: N/D · reglas inválidas\nFarmer's Delight: N/D · reglas inválidas"
+                    : exposure.integrations(player));
             out.append("\f# Equipo\n").append(exposure == null ? "N/D" : exposure.gear(player));
             if (AcquisitionConfig.MINING.get()) {
                 int activity = AcquisitionRoll.activity(broken);
@@ -213,10 +216,12 @@ final class DebugMonitor extends Item {
                 out.append("\n# Caso: ").append(id).append(state.getBoolean("food") ? "\nOrigen: comida" : "\nOrigen: general")
                         .append(severity == 0 ? "\nGrado: asintomática" : "\nGrado: G" + (severity + 1))
                         .append("\nFase: ").append(phase).append("\nFin en: ").append(state.getLong("end") - age).append(" s");
-                out.append("\t").append(severity).append("/4");
-                if (age < onset && state.contains("started")) {
+                if (state.contains("started")) {
                     long startAge = state.getLong("started");
-                    out.append("\nIncubación\t").append(age - startAge).append("/").append(onset - startAge);
+                    out.append("\t").append(DebugText.elapsed(startAge, age, state.getLong("end")));
+                    if (age <= onset && onset > startAge) {
+                        out.append("\nIncubación\t").append(DebugText.elapsed(startAge, age, onset));
+                    }
                 }
                 if (state.getBoolean("forcedComplication")) out.append("\nPrueba administrativa");
                 if (state.contains("complication")) {
