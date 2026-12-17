@@ -19,7 +19,7 @@ final class ColdParticles {
         TYPES.register(bus);
     }
 
-    @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT)
     static final class Client {
         @SubscribeEvent
         static void providers(RegisterParticleProvidersEvent event) {

@@ -63,7 +63,12 @@ class DebugTest {
         assertTrue(session.records().contains(label("selected") + ": " + DebugText.disease("cold")));
         session.begin(label("complication") + " " + DebugText.disease("cold"));
         session.result(.12, .12, .02, Condition.OTITIS, false, "otra", rules, null);
+        String prior = session.records().split("# " + label("infection"))[1];
+        session.begin(label("food"));
+        session.result(.8, .8, .01, Condition.GASTROENTERITIS, false, "blocked", rules, null, true);
+        assertTrue(session.records().contains(label("test_immunity")));
         String infection = session.records().split("# " + label("infection"))[1];
+        assertEquals(prior, infection);
         assertTrue(infection.contains(label("selected") + ": " + DebugText.disease("cold")));
         assertFalse(infection.contains(label("selected") + ": " + DebugText.disease("otitis")));
         assertTrue(infection.contains("original"));

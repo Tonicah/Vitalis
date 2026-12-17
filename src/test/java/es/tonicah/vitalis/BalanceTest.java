@@ -115,6 +115,11 @@ class BalanceTest {
         var equipment = AcquisitionRoll.protectedOutcome(.15, new double[]{.2}, new double[]{.1});
         assertFalse(Exposure.testImmunityBlocks(data, hit));
         data.putBoolean("testImmunity", true);
+        var copy = data.copy();
+        NaturalCases.protectRespawn(copy);
+        assertTrue(Exposure.testImmunityBlocks(copy, hit));
+        copy.putBoolean("testImmunity", false);
+        assertFalse(Exposure.testImmunityBlocks(copy, hit));
         assertTrue(Exposure.testImmunityBlocks(data, hit));
         assertFalse(Exposure.testImmunityBlocks(data, miss));
         assertFalse(Exposure.testImmunityBlocks(data, equipment));
