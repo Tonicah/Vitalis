@@ -21,8 +21,10 @@
 
 ## Fase 01 · En pruebas
 
+[60/60 pruebas automáticas](https://github.com/Tonicah/Vitalis/actions/runs/50169251820) · [16/16 en la revisión anterior y nueva validación pendiente](docs/design/regresion.md)
+
 > [!IMPORTANT]
-> Estas funciones están implementadas en el [PR #1](https://github.com/Tonicah/Vitalis/pull/1). La adquisición natural viene **desactivada por defecto** hasta completar la validación en Minecraft. [Actualizar una partida anterior](docs/design/contagios.md#actualizar-una-instalación-anterior).
+> Los últimos ajustes están en el [PR #2](https://github.com/Tonicah/Vitalis/pull/2). La adquisición natural viene **desactivada por defecto** hasta completar la validación en Minecraft. [Actualizar una partida anterior](docs/design/contagios.md#actualizar-una-instalación-anterior).
 
 | Sudor · fiebre | Visión empañada · conjuntivitis | Niebla · peste crítica |
 | :---: | :---: | :---: |
@@ -32,6 +34,10 @@ Vistas ilustrativas en primera persona. Ajusta `firstPersonSymptomIntensity` ent
 
 - **Exposición y prevención.** Mobs, jugadores, clima, minería, comida y aparición espontánea. Puedes reducir riesgos con mascarillas, traje biológico, cuero, descanso y refugio.
 - **Evolución.** Incubación silenciosa, cinco grados, complicaciones, recaídas e inmunidad. Los casos se pausan al desconectarte.
+- **Idiomas y DEBUG.** Los comandos usan inglés. El monitor traduce los nombres de las enfermedades y las complicaciones al español o al inglés sin perder el historial.
+- **Alimentación.** Cocinados, frutas y verduras sin sorteo. Riesgo base del 2 % para pescado crudo, 4 % para carne cruda, 8 % para pollo crudo, 50 % para ojo de araña y 80 % para carne podrida. Los equivalentes de Farmer’s Delight siguen estas categorías.
+- **Pruebas.** Con permiso 2, `/vitalis testimmunity @s true` permite observar positivos sin adquirir casos naturales. El ajuste persiste al salir y al morir. Usa `/vitalis testimmunity @s false` para volver a jugar con normalidad.
+- **Síntomas.** El asma crítica deja al menos un punto de vida si lo tienes. Otras enfermedades críticas pueden seguir siendo mortales. El estornudo del resfriado se reduce al 40 % y DEBUG distingue las complicaciones activas de las resueltas.
 - **Novedades.** Riesgos recalibrados para evaluaciones cada 5 s. Una muerte directa termina solo el caso responsable. El [monitor DEBUG](docs/design/contagios.md#monitor-de-desarrollo) muestra progreso e integraciones. Prueba el comando de operador `/vitalis infect @s cold 300 3 acute`.
 
 ### Integraciones opcionales

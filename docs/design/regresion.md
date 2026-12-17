@@ -4,6 +4,16 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Regresión automática de los ajustes 33–38
+
+17/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21
+
+- [Referencia 8a54cc9](https://github.com/Tonicah/Vitalis/actions/runs/50167804296) con 53/53. La [comparación con eecf8ad](https://github.com/Tonicah/Vitalis/compare/eecf8ad...8a54cc9) solo muestra tres documentos modificados tras la reversión.
+- [f88a4ff](https://github.com/Tonicah/Vitalis/actions/runs/50168803773) pasó 60/60. Al reforzar la prueba de historial, [f050d6c](https://github.com/Tonicah/Vitalis/actions/runs/50169061156) pasó 59/60. La aserción exigía que tampoco cambiase el detalle del nuevo sorteo. Se corrigió para exigir el nuevo detalle y conservar íntegro el contagio anterior.
+- [6c292f7 en la rama](https://github.com/Tonicah/Vitalis/actions/runs/50169251820) y [PR #2](https://github.com/Tonicah/Vitalis/actions/runs/50169264942) pasaron `bash gradlew build` con `:test` ejecutada, 60/60 en cada ejecución, sin fallos ni omisiones.
+
+La batería comprueba los 20 valores alimentarios, la migración de perfiles y la exclusión, los cortes de riesgo, el argumento booleano, el bloqueo de positivos frente a negativos y prevención, la copia NBT, el historial, los colores, la escala del estornudo, los límites del daño y la selección del pulso en ambos órdenes. Se mantiene la paridad de 297 claves y sus parámetros. La selección de la escala se prueba en memoria. El renderizado, los eventos de daño reales y la persistencia en disco requieren partida.
+
 ## Validación individual 49–64
 
 17/12/2026, Vitalis 0.5.3, Build #89, eecf8ad. Tonicah comunicó 16/16 pruebas satisfactorias en un mundo individual. Los resultados son observaciones manuales, no medición exhaustiva ni nueva ejecución automatizada.
@@ -21,7 +31,16 @@ Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods 
 | 63 | Farmer's Delight activo, primavera/invierno, gripe ×3, bronquitis ×2,5, conjuntivitis ×0,5 en invierno. No se probaron todas las configuraciones de mods. |
 | 64 | Efectos visuales de las cuatro enfermedades indicadas, desaparición al curar y compatibilidad básica con HUD/DEBUG, confirmado por Tonicah. |
 
-Pendientes: revisar mejoras 33–38 con la nueva compilación y repetir muerte directa usando neumonía V, límite no letal del asma, migración alimentaria, clasificación de riesgos, presentación de complicaciones, partículas y comando de inmunidad de pruebas. Los casos 46–48 de multijugador y otras comprobaciones no realizadas siguen pendientes.
+## Repetición en Minecraft tras 33–38
+
+Pendiente de Tonicah. Usar una partida de pruebas, permiso 2 y supervivencia. Para adquisición, habilitarla expresamente y esperar a que terminen las protecciones. Anotar temporada, multiplicadores, versión del perfil y mods.
+
+1. Repetir 57 con perfil nuevo, anterior y personalizado. Verificar los porcentajes base de [33](fase-01-ajustes-finales.md), etiquetas y equivalentes de Farmer’s Delight. Al consumir fruta, verdura o platos cocinados, el último sorteo debe permanecer intacto. Comprobar la escala sobre la probabilidad final.
+2. Probar `/vitalis testimmunity @s true` con un contagio previo en el historial y plaza libre. Distinguir negativo, prevención por equipo y positivo bloqueado. Revisar desgaste, inmunidades normales, plazas y comando manual. Reconectar y reaparecer, comprobar General y desactivar con `false`. Verificar rechazo sin permiso.
+3. Repetir 58–59 en español e inglés. Seguir sinusitis hasta su resolución y comparar estornudos de resfriado, sinusitis aislada y ambos a la vez. Comprobar tamaño, color, cadencia y ausencia de duplicados.
+4. Repetir 60–61 con daño crítico habilitado, sin regeneración ni protección temporal. Usar `/vitalis infect @s asthma 300 5 acute`. Esperar pulsos de hasta 6 cada 10 s sin bajar de 1. Comprobar muerte externa, luego simultaneidad con `/vitalis infect @s pneumonia 300 5 acute` en ambos órdenes. Solo debe haber un pulso y la muerte directa por neumonía debe conservar el asma. Comprobar la protección al reaparecer.
+
+Las pruebas 46–48 de servidor dedicado y multijugador siguen aplazadas.
 
 ## Idiomas y comandos
 
@@ -64,7 +83,7 @@ Java 21, Minecraft 1.21.1, NeoForge 21.1.268 y Vitalis 0.5.3. GitHub Actions eje
 
 1. En copias separadas usa reglas nuevas y [anteriores](contagios.md#actualizar-una-instalación-anterior) con un ajuste propio. Verifica los originales, el registro 5/5, un intervalo personalizado y la exclusión de migración. Habilita la adquisición solo en la copia. Sin modificadores y con las doce candidatas elegibles, comprueba 0,03 % espontáneo. Revisa equipo, profundidad, comida y pausas por plaza.
 2. Prueba los [cuatro formatos del comando](contagios.md#pruebas-de-evolución-con-permiso-2), sugerencias, permiso insuficiente, duplicado, fase desconocida y grado V en cold. Con 300 s en agudo comprueba 225 s hasta recuperación, sin segundo sorteo ni falso contagio. Guarda, carga y compara plazos. Observa ambas barras crecer con los segundos restantes en descenso.
-3. En supervivencia con daño crítico y simultaneidad activados, inicia una crisis de asma V aguda y otro caso leve. Deja que el pulso resulte fatal. Comprueba el otro caso, historial, recaída, ausencia de nueva inmunidad y de protección general, y 120 s de protección de daño. Repite con neumonía secundaria, muerte externa tras un pulso no fatal, frasco y tótem. Solo la muerte natural directa debe terminar un caso.
+3. En supervivencia con daño crítico y simultaneidad activados, inicia neumonía V aguda y otro caso leve. Deja que el pulso resulte fatal. Comprueba el otro caso, historial, ausencia de nueva inmunidad y de protección general, y 120 s de protección de daño. Repite con neumonía secundaria, muerte externa tras un pulso no fatal, frasco y tótem. Solo la muerte natural directa debe terminar un caso.
 4. En General prueba ambos mods ausentes, presentes y desactivados, con adquisición global apagada y encendida. Cambia de estación, bioma y dimensión excluida. Si hay una API incompatible comprueba el estado de error. Revisa legibilidad, páginas, chat y pausa.
 
 ## Partida individual · cuarta ronda
