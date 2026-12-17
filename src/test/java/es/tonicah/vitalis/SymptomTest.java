@@ -97,6 +97,9 @@ class SymptomTest {
         assertNull(at(data, 0, a, b));
         assertEquals(Symptom.SNEEZE, at(data, 3, a, b).cue());
         assertNull(at(data, 6, a, b));
+        var clock = data.getCompound("cueClock");
+        assertEquals(33L, clock.getLong(Symptom.SNEEZE.name()));
+        clock.putLong(Symptom.SNIFF.name(), 34L);
         assertNull(at(data, 32, b));
         assertEquals(Symptom.SNEEZE, at(data, 33, b).cue());
     }

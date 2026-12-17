@@ -56,6 +56,8 @@ class AcquisitionRollTest {
         assertEquals(23, rules.diseases().size());
         assertEquals(.00027, rules.diseases().values().stream()
                 .mapToDouble(AcquisitionRules.Disease::spontaneous).sum(), 1e-10);
+        assertEquals(.000222, Condition.CATALOG.stream().map(rules::disease)
+                .mapToDouble(AcquisitionRules.Disease::spontaneous).sum(), 1e-10);
         assertEquals(21600, rules.disease(Condition.CHICKENPOX).immunity());
         var invalidFood = new ArrayList<>(rules.food());
         invalidFood.add(new AcquisitionRules.Food(List.of("minecraft:carrot"), 1.01, false));
