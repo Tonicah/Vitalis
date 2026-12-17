@@ -20,7 +20,7 @@ record DebugPayload(String text) implements CustomPacketPayload {
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(TYPE, StreamCodec.composite(
+        event.registrar("2").playToClient(TYPE, StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, DebugPayload::text, DebugPayload::new), (packet, context) -> {
             var player = context.player();
             if (packet.text.isEmpty()) {

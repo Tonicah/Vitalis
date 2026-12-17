@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -96,7 +98,7 @@ final class OptionalExposureMods {
         boolean excluded = biome.is(SEASON_BLACKLIST) || sample != null && !sample.applicable();
         return DebugText.integration(sereneSeasons, AcquisitionConfig.SEASONS.get(),
                 getSeasonState != null && (effective >= 0 || excluded),
-                excluded ? "no aplicable aquí" : Exposure.seasonName(effective));
+                excluded ? label("excluded") : Exposure.seasonName(effective));
     }
 
     List<ItemStack> curios(ServerPlayer player, Predicate<ItemStack> matches) {

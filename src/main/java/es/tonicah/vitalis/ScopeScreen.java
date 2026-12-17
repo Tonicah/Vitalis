@@ -27,7 +27,14 @@ final class ScopeScreen extends Screen {
     private boolean pan, moved, sliding;
     private double startX,startY,time;
 
-    private ScopeScreen() { super(Component.literal("Microscopio")); }
+    private static final Component SAMPLE_LABEL = Component.translatable("scope.vitalis.sample");
+    private static final Component DONE_LABEL = Component.translatable("scope.vitalis.done");
+    private static final Component ZOOM_LABEL = Component.translatable("scope.vitalis.zoom");
+    private static final Component NEW_LABEL = Component.translatable("scope.vitalis.new");
+    private static final Component CENTER_LABEL = Component.translatable("scope.vitalis.center");
+    private static final Component HELP_LABEL = Component.translatable("scope.vitalis.help");
+
+    private ScopeScreen() { super(Component.translatable("block.vitalis.microscope")); }
     static void open() { Minecraft.getInstance().setScreen(new ScopeScreen()); }
     @Override public boolean isPauseScreen() { return false; }
 
@@ -131,13 +138,13 @@ final class ScopeScreen extends Screen {
         for(int y:new int[]{53,197}) panel(g,0,y,8,12,0xffb87553,0xffedb78a);
         lens(g,mx,my);
         panel(g,69,2,209,18,0xff071728,0xff527b97);
-        label(g,"VITALIS   /   Microscopio",173,7,MINT);
+        label(g,"VITALIS   /   "+getTitle().getString(),173,7,MINT);
         button(g,"−",245,241,17,17,false,mx,my);
         label(g,sizePercent+"%",295,246,TEXT);
         button(g,"+",328,241,17,17,false,mx,my);
         button(g,"X",334,6,16,15,false,mx,my);
         panel(g,242,26,106,52,0xff0a1c30,0xff386079);
-        label(g,"Muestra de Sculk",295,32,TEXT);
+        label(g,SAMPLE_LABEL.getString(),295,32,TEXT);
         panel(g,261,50,68,17,0xff305575,0xff98c3ce);
         g.fill(265,52,276,65,0xff7298b1);
         g.pose().pushPose();
@@ -146,20 +153,20 @@ final class ScopeScreen extends Screen {
         g.renderItem(sample,0,0);
         g.pose().popPose();
         panel(g,242,82,106,33,INK,0xff386079);
-        label(g,puzzle.solved()?"¡Completado!":"Anomalías  "+puzzle.found.size()+"/3",295,87,MINT);
+        label(g,puzzle.solved()?DONE_LABEL.getString():Component.translatable("scope.vitalis.count",puzzle.found.size()).getString(),295,87,MINT);
         for(int i=0;i<3;i++) for(int j=-4;j<=4;j++) {
             int k=295+(i-1)*18,d=4-Math.abs(j);
             g.fill(k-d,104+j,k+d+1,105+j,i<puzzle.found.size()?GOLD:0xff355970);
         }
-        label(g,"Aumento",295,121,TEXT);
+        label(g,ZOOM_LABEL.getString(),295,121,TEXT);
         for(int i=0;i<3;i++) button(g,i==0?"4×":i==1?"10×":"40×",243+i*36,133,32,19,field.zoom==i,mx,my);
         panel(g,242,158,106,44,INK,0xff386079);
-        label(g,"Enfoque  "+puzzle.focus+"/10",295,164,puzzle.sharp()?MINT:TEXT);
+        label(g,Component.translatable("scope.vitalis.focus",puzzle.focus).getString(),295,164,puzzle.sharp()?MINT:TEXT);
         g.fill(255,185,336,187,0xff3a939a);
         for(int n=0;n<=10;n++) g.fill(255+n*8,182,256+n*8,190,MINT);
         panel(g,252+puzzle.focus*8,179,7,14,0xffbe792c,GOLD);
-        button(g,puzzle.solved()?"Nueva muestra":"Centrar muestra",242,209,106,24,puzzle.solved(),mx,my);
-        label(g,"Arrastra para mover  /  Rueda para enfocar",126,248,TEXT);
+        button(g,puzzle.solved()?NEW_LABEL.getString():CENTER_LABEL.getString(),242,209,106,24,puzzle.solved(),mx,my);
+        label(g,HELP_LABEL.getString(),126,248,TEXT);
         g.pose().popPose();
     }
 

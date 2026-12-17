@@ -4,16 +4,34 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 final class DebugText {
+    static String token(String key) {
+        return "~" + key + "~";
+    }
+
+    static String label(String name) {
+        return "~debug.vitalis." + name + "~";
+    }
+
+    static String disease(String id) {
+        return token("effect.vitalis." + id);
+    }
+
+    static String bounded(StringBuilder out) {
+        if (out.length() <= 32000) return out.toString();
+        int end = out.lastIndexOf("\n", 32000);
+        return end < 0 ? label("na") : out.substring(0, end);
+    }
+
     static String elapsed(long start, long now, long end) {
         long duration = Math.max(1, end - start);
         return Math.clamp(now - start, 0L, duration) + "/" + duration;
     }
 
     static String integration(boolean installed, boolean enabled, boolean available, String detail) {
-        if (!installed) return "no instalado";
-        if (!enabled) return "desactivado por configuración";
-        if (!available) return "no disponible / error";
-        return "activo · " + detail;
+        if (!installed) return label("missing");
+        if (!enabled) return label("config_off");
+        if (!available) return label("error");
+        return label("active") + " · " + detail;
     }
 
     static String number(double value) {
@@ -32,11 +50,11 @@ final class DebugText {
     }
 
     static String interval(double start, double end, double cut, double draw) {
-        String range = "\nIntervalo [" + boundary(start, draw) + " – " + boundary(end, draw)
-                + ")\nCorte con equipo: " + boundary(cut, draw);
+        String range = "\n" + label("range") + " [" + boundary(start, draw) + " – " + boundary(end, draw)
+                + ")\n" + label("cut") + ": " + boundary(cut, draw);
         String rounded = percent(draw);
         if (rounded.equals(percent(start)) || rounded.equals(percent(end)) || rounded.equals(percent(cut))) {
-            range += "\nAzar preciso: " + boundary(draw, draw);
+            range += "\n" + label("precise") + ": " + boundary(draw, draw);
         }
         return range;
     }

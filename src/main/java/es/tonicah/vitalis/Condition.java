@@ -1,48 +1,56 @@
 package es.tonicah.vitalis;
 
+import net.minecraft.network.chat.Component;
+
 enum Condition {
-    SWAMP("swamp", "Fiebre del pantano", 2, 30, 0, 0, 0, Signal.FEVER, 0x9aca45),
-    SCULK("sculk", "Corrupción de Sculk", 2, 0, 30, 0, 0, Signal.EAR, 0x25d7c6),
-    END("end", "Cristalización del End", 2, 0, 0, 30, 0, Signal.JOINT, 0xc28cf9),
-    COLD("cold", "Resfriado común", 1, 5, 0, 0, 0, Signal.SNEEZE, 0x85cedf),
-    FLU("flu", "Gripe", 2, 20, 20, 15, 0, Signal.FEVER, 0xeab458),
-    BRONCHITIS("bronchitis", "Bronquitis aguda", 2, 10, 20, 0, 0, Signal.COUGH, 0xdf9742),
-    PNEUMONIA("pneumonia", "Neumonía", 4, 35, 30, 20, 65, Signal.BREATH, 0xe35450),
-    ASTHMA("asthma", "Asma", 3, 25, 10, 0, 0, Signal.BREATH, 0x6abbd3),
-    SINUSITIS("sinusitis", "Sinusitis", 1, 0, 10, 0, 0, Signal.SNEEZE, 0xa1d3ac),
-    OTITIS("otitis", "Otitis media", 2, 0, 10, 10, 0, Signal.EAR, 0xeaad61),
-    CONJUNCTIVITIS("conjunctivitis", "Conjuntivitis", 1, 0, 8, 5, 0, Signal.EYE, 0xfc878c),
-    MIGRAINE("migraine", "Migraña", 3, 0, 25, 15, 0, Signal.EYE, 0xcc8ae0),
-    MENIERE("meniere", "Enfermedad de Ménière", 3, 25, 10, 0, 0, Signal.EAR, 0x92a6ea),
-    GASTROENTERITIS("gastroenteritis", "Gastroenteritis", 2, 10, 0, 0, 20, Signal.GUT, 0xa8ca55),
-    APPENDICITIS("appendicitis", "Apendicitis", 4, 40, 20, 20, 55, Signal.PAIN, 0xe45e46),
-    STONES("stones", "Cálculos renales", 3, 35, 25, 10, 0, Signal.PAIN, 0xf5ce66),
-    ANEMIA("anemia", "Anemia ferropénica", 2, 15, 0, 15, 15, Signal.FATIGUE, 0xd65b64),
-    HYPOTHYROIDISM("hypothyroidism", "Hipotiroidismo", 2, 10, 15, 0, 0, Signal.CHILL, 0x86ddff),
-    ARTHRITIS("arthritis", "Artritis reumatoide", 3, 15, 30, 25, 0, Signal.JOINT, 0xe9b87a),
-    GOUT("gout", "Gota", 3, 35, 0, 0, 0, Signal.JOINT, 0xee805a),
-    CHICKENPOX("chickenpox", "Varicela", 2, 10, 15, 0, 0, Signal.SKIN, 0xed847a),
-    SHINGLES("shingles", "Herpes zóster", 3, 15, 15, 10, 0, Signal.SKIN, 0xcc5975),
-    MALARIA("malaria", "Malaria", 4, 30, 20, 20, 60, Signal.CHILL, 0xd5a54f),
-    FLU1918("flu1918", "Gripe española de 1918", 4, 40, 50, 35, 80, Signal.COUGH, 0xec5650),
-    PLAGUE("plague", "Peste bubónica", 4, 45, 30, 40, 100, Signal.SKIN, 0x9ab049),
-    COVID("covid", "COVID-19", 4, 30, 25, 10, 30, Signal.BREATH, 0xe78163);
+    SWAMP("swamp", 2, 30, 0, 0, 0, Signal.FEVER, 0x9aca45),
+    SCULK("sculk", 2, 0, 30, 0, 0, Signal.EAR, 0x25d7c6),
+    END("end", 2, 0, 0, 30, 0, Signal.JOINT, 0xc28cf9),
+    COLD("cold", 1, 5, 0, 0, 0, Signal.SNEEZE, 0x85cedf),
+    FLU("flu", 2, 20, 20, 15, 0, Signal.FEVER, 0xeab458),
+    BRONCHITIS("bronchitis", 2, 10, 20, 0, 0, Signal.COUGH, 0xdf9742),
+    PNEUMONIA("pneumonia", 4, 35, 30, 20, 65, Signal.BREATH, 0xe35450),
+    ASTHMA("asthma", 3, 25, 10, 0, 0, Signal.BREATH, 0x6abbd3),
+    SINUSITIS("sinusitis", 1, 0, 10, 0, 0, Signal.SNEEZE, 0xa1d3ac),
+    OTITIS("otitis", 2, 0, 10, 10, 0, Signal.EAR, 0xeaad61),
+    CONJUNCTIVITIS("conjunctivitis", 1, 0, 8, 5, 0, Signal.EYE, 0xfc878c),
+    MIGRAINE("migraine", 3, 0, 25, 15, 0, Signal.EYE, 0xcc8ae0),
+    MENIERE("meniere", 3, 25, 10, 0, 0, Signal.EAR, 0x92a6ea),
+    GASTROENTERITIS("gastroenteritis", 2, 10, 0, 0, 20, Signal.GUT, 0xa8ca55),
+    APPENDICITIS("appendicitis", 4, 40, 20, 20, 55, Signal.PAIN, 0xe45e46),
+    STONES("stones", 3, 35, 25, 10, 0, Signal.PAIN, 0xf5ce66),
+    ANEMIA("anemia", 2, 15, 0, 15, 15, Signal.FATIGUE, 0xd65b64),
+    HYPOTHYROIDISM("hypothyroidism", 2, 10, 15, 0, 0, Signal.CHILL, 0x86ddff),
+    ARTHRITIS("arthritis", 3, 15, 30, 25, 0, Signal.JOINT, 0xe9b87a),
+    GOUT("gout", 3, 35, 0, 0, 0, Signal.JOINT, 0xee805a),
+    CHICKENPOX("chickenpox", 2, 10, 15, 0, 0, Signal.SKIN, 0xed847a),
+    SHINGLES("shingles", 3, 15, 15, 10, 0, Signal.SKIN, 0xcc5975),
+    MALARIA("malaria", 4, 30, 20, 20, 60, Signal.CHILL, 0xd5a54f),
+    FLU1918("flu1918", 4, 40, 50, 35, 80, Signal.COUGH, 0xec5650),
+    PLAGUE("plague", 4, 45, 30, 40, 100, Signal.SKIN, 0x9ab049),
+    COVID("covid", 4, 30, 25, 10, 30, Signal.BREATH, 0xe78163);
 
     enum Signal { FEVER, EAR, JOINT, SNEEZE, COUGH, BREATH, EYE, GUT, PAIN, FATIGUE, CHILL, SKIN }
     enum Phase {
-        EARLY("Inicio"), PEAK("Fase aguda"), RECOVERY("Recuperación");
-        final String label;
-        Phase(String label) { this.label=label; }
+        EARLY, PEAK, RECOVERY;
+
+        String key() {
+            return "phase.vitalis." + name().toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
     static final int DURATION = 135 * 20;
-    final String id, title;
+    final String id;
     final int grade, walk, mine, attack, heal, color;
     final Signal signal;
 
-    Condition(String id, String title, int grade, int walk, int mine, int attack, int heal, Signal signal, int color) {
-        this.id=id; this.title=title; this.grade=grade; this.walk=walk; this.mine=mine;
+    Condition(String id, int grade, int walk, int mine, int attack, int heal, Signal signal, int color) {
+        this.id=id; this.grade=grade; this.walk=walk; this.mine=mine;
         this.attack=attack; this.heal=heal; this.signal=signal; this.color=color;
+    }
+
+    static Component display(String id) {
+        return Component.translatableWithFallback("effect.vitalis." + id, id);
     }
 
     static Condition fromId(String id) {

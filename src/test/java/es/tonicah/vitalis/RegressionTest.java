@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
@@ -145,18 +147,18 @@ class RegressionTest {
         var exposure = new Exposure(rules, null);
         var session = new DebugMonitor.Session();
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "spontaneous", false);
-        session.begin("Espontánea");
+        session.begin(label("spontaneous"));
         exposure.spontaneous(null, data, session);
-        assertTrue(session.records().contains("Motivo: desactivada"));
+        assertTrue(session.records().contains(label("reason") + ": " + label("disabled")));
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "proximityRadius", 0.0);
-        session.begin("Proximidad");
+        session.begin(label("nearby"));
         exposure.proximity(null, data, session);
-        assertTrue(session.records().contains("Motivo: radio cero"));
-        assertTrue(session.records().contains("# Último sorteo\nN/D"));
+        assertTrue(session.records().contains(label("reason") + ": " + label("radius_zero")));
+        assertTrue(session.records().contains("# " + label("roll") + "\n" + label("na")));
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "acquisitionMultiplier", 0.0);
-        session.begin("Espontánea");
+        session.begin(label("spontaneous"));
         exposure.spontaneous(null, data, session);
-        assertTrue(session.records().contains("Motivo: multiplicador cero"));
+        assertTrue(session.records().contains(label("reason") + ": " + label("zero")));
     }
 
     @Test void equipmentCoverageAndMultiplication() {

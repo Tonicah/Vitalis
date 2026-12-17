@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
@@ -97,7 +99,7 @@ class BalanceTest {
         assertTrue(AcquisitionRoll.protectedOutcome(.000001, base, reduced).prevented());
         assertFalse(AcquisitionRoll.protectedOutcome(Math.nextDown(.000001), base, reduced).prevented());
         assertEquals("0,0002%", DebugText.percent(base[0]));
-        assertTrue(DebugText.interval(0, base[0], reduced[0], .00000199999).contains("Azar preciso"));
+        assertTrue(DebugText.interval(0, base[0], reduced[0], .00000199999).contains(label("precise")));
         assertEquals("0/60", DebugText.elapsed(10, 10, 70));
         assertEquals("30/60", DebugText.elapsed(10, 40, 70));
         assertEquals("60/60", DebugText.elapsed(10, 71, 70));
@@ -132,14 +134,14 @@ class BalanceTest {
     @Test void brigadierParsesOldAndExtendedForms() {
         var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
         dispatcher.getRoot().addChild(NaturalDiseaseEvents.infectionArguments().build());
-        for (String input : List.of("cold", "cold 300", "cold 300 3", "cold 300 3 agudo",
-                "cold 300 1 incubacion", "cold 300 4 inicial")) {
+        for (String input : List.of("cold", "cold 300", "cold 300 3", "cold 300 3 acute",
+                "cold 300 1 incubation", "cold 300 4 initial")) {
             var parsed = dispatcher.parse(input, null);
             assertFalse(parsed.getReader().canRead(), input);
             assertNotNull(parsed.getContext().getCommand());
-            assertEquals("cold", parsed.getContext().getArguments().get("enfermedad").getResult());
+            assertEquals("cold", parsed.getContext().getArguments().get("disease").getResult());
         }
-        for (String input : List.of("cold 0", "cold -1", "cold 300 0", "cold 300 6", "cold 300 agudo")) {
+        for (String input : List.of("cold 0", "cold -1", "cold 300 0", "cold 300 6", "cold 300 acute")) {
             assertTrue(dispatcher.parse(input, null).getReader().canRead(), input);
         }
     }
@@ -147,31 +149,31 @@ class BalanceTest {
     @Test void defaultStartVariesAndExplicitStartKeepsTotal() {
         var durations = new java.util.HashSet<Long>();
         for (int i = 0; i < 50; i++) {
-            var state = start("cold", 0, 0, NaturalCases.StartPhase.INCUBACION);
+            var state = start("cold", 0, 0, NaturalCases.StartPhase.INCUBATION);
             assertTrue(state.getLong("end") >= 720 && state.getLong("end") <= 1080);
             durations.add(state.getLong("end"));
             NaturalCases.cancel(data);
         }
         assertTrue(durations.size() > 1);
-        assertNull(start("cold", 62, 3, NaturalCases.StartPhase.INCUBACION));
-        assertNull(start("cold", 300, 5, NaturalCases.StartPhase.AGUDO));
-        assertNull(start("cold", 1, 3, NaturalCases.StartPhase.AGUDO));
-        assertNull(start("cold", 2, 3, NaturalCases.StartPhase.INICIAL));
-        var state = start("cold", 63, 3, NaturalCases.StartPhase.INCUBACION);
+        assertNull(start("cold", 62, 3, NaturalCases.StartPhase.INCUBATION));
+        assertNull(start("cold", 300, 5, NaturalCases.StartPhase.ACUTE));
+        assertNull(start("cold", 1, 3, NaturalCases.StartPhase.ACUTE));
+        assertNull(start("cold", 2, 3, NaturalCases.StartPhase.INITIAL));
+        var state = start("cold", 63, 3, NaturalCases.StartPhase.INCUBATION);
         assertEquals(60, state.getLong("onset"));
         assertEquals(61, state.getLong("acute"));
         assertEquals(62, state.getLong("recover"));
         assertEquals(63, state.getLong("end"));
-        assertNull(start("flu", 300, 2, NaturalCases.StartPhase.INICIAL));
+        assertNull(start("flu", 300, 2, NaturalCases.StartPhase.INITIAL));
         NaturalCases.cancel(data);
-        state = start("cold", 300, 3, NaturalCases.StartPhase.INICIAL);
+        state = start("cold", 300, 3, NaturalCases.StartPhase.INITIAL);
         assertEquals(60, state.getLong("acute"));
         assertEquals(240, state.getLong("recover"));
         assertEquals(300, state.getLong("end"));
     }
 
     @Test void acuteStartRollsExactlyOnce() {
-        var state = start("cold", 300, 3, NaturalCases.StartPhase.AGUDO);
+        var state = start("cold", 300, 3, NaturalCases.StartPhase.ACUTE);
         assertEquals(0, state.getLong("acute"));
         assertEquals(225, state.getLong("recover"));
         assertEquals(300, state.getLong("end"));
@@ -185,29 +187,29 @@ class BalanceTest {
         for (int grade = 1; grade <= 5; grade++) {
             double limit = new double[]{0, .125, .25, .5, .75}[grade - 1];
             for (double draw : new double[]{0, .124, .125, .25, .49, .5, .749, .75}) {
-                var state = start("covid", 300, grade, NaturalCases.StartPhase.AGUDO);
+                var state = start("covid", 300, grade, NaturalCases.StartPhase.ACUTE);
                 NaturalCases.enterAcute(() -> draw, data, state, Condition.fromId("covid"), null, rules);
                 assertEquals(draw < limit, state.contains("complication"));
                 NaturalCases.cancel(data);
             }
         }
         for (int grade : List.of(4, 5)) {
-            var state = start("flu1918", 300, grade, NaturalCases.StartPhase.AGUDO);
+            var state = start("flu1918", 300, grade, NaturalCases.StartPhase.ACUTE);
             NaturalCases.enterAcute(() -> Math.nextDown(1.0), data, state, Condition.fromId("flu1918"), null, rules);
             assertEquals("pneumonia", state.getString("complication"));
             NaturalCases.cancel(data);
         }
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "complicationMultiplier", 2.0);
-        var state = start("cold", 300, 4, NaturalCases.StartPhase.AGUDO);
+        var state = start("cold", 300, 4, NaturalCases.StartPhase.ACUTE);
         NaturalCases.enterAcute(() -> .47, data, state, Condition.COLD, null, rules);
         assertTrue(state.contains("complication"));
     }
 
     @Test void fatalSecondaryOnlyEndsItsOwnCase() {
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "allowSimultaneousDiseases", true);
-        var state = start("covid", 300, 5, NaturalCases.StartPhase.AGUDO);
+        var state = start("covid", 300, 5, NaturalCases.StartPhase.ACUTE);
         NaturalCases.enterAcute(() -> 0, data, state, Condition.fromId("covid"), null, rules);
-        var other = start("asthma", 300, 5, NaturalCases.StartPhase.AGUDO);
+        var other = start("asthma", 300, 5, NaturalCases.StartPhase.ACUTE);
         NaturalCases.enterAcute(() -> fail(), data, other, Condition.fromId("asthma"), null, rules);
         var symptoms = NaturalCases.advance(null, data, rules);
         var secondary = symptoms.stream().filter(s -> s.condition().id.equals("pneumonia")).findFirst().orElseThrow();
@@ -224,7 +226,7 @@ class BalanceTest {
     }
 
     @Test void fatalCrisisPreservesPredisposition() {
-        var state = start("asthma", 300, 5, NaturalCases.StartPhase.AGUDO);
+        var state = start("asthma", 300, 5, NaturalCases.StartPhase.ACUTE);
         NaturalCases.enterAcute(() -> fail(), data, state, Condition.fromId("asthma"), null, rules);
         var pulse = NaturalCases.advance(null, data, rules).getFirst();
         NaturalCases.finishFatal(data, pulse, rules);
@@ -235,10 +237,10 @@ class BalanceTest {
     }
 
     @Test void serverStatusesDistinguishMissingDisabledAndExcluded() {
-        assertEquals("no instalado", DebugText.integration(false, true, true, ""));
-        assertEquals("desactivado por configuración", DebugText.integration(true, false, true, ""));
-        assertEquals("no disponible / error", DebugText.integration(true, true, false, ""));
-        assertEquals("activo · no aplicable aquí", DebugText.integration(true, true, true, "no aplicable aquí"));
-        assertEquals("activo · invierno", DebugText.integration(true, true, true, Exposure.seasonName(3)));
+        assertEquals(label("missing"), DebugText.integration(false, true, true, ""));
+        assertEquals(label("config_off"), DebugText.integration(true, false, true, ""));
+        assertEquals(label("error"), DebugText.integration(true, true, false, ""));
+        assertEquals(label("active") + " · " + label("excluded"), DebugText.integration(true, true, true, label("excluded")));
+        assertEquals(label("active") + " · " + label("winter"), DebugText.integration(true, true, true, Exposure.seasonName(3)));
     }
 }

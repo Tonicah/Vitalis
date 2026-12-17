@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import es.tonicah.vitalis.AcquisitionRules.Route;
 import es.tonicah.vitalis.AcquisitionRules.Trigger;
 import java.util.ArrayList;
@@ -77,12 +79,12 @@ final class Exposure {
         boolean mobs = AcquisitionConfig.MOBS.get();
         boolean players = AcquisitionConfig.PLAYERS.get();
         if (!mobs && !players) {
-            if (debug != null) debug.skip("mobs y jugadores desactivados");
+            if (debug != null) debug.skip(label("nearby_off"));
             return;
         }
         double radius = AcquisitionConfig.RADIUS.get();
         if (radius == 0) {
-            if (debug != null) debug.skip("radio cero");
+            if (debug != null) debug.skip(label("radius_zero"));
             return;
         }
         var area = AABB.ofSize(player.position(), 2 * radius, 2 * radius, 2 * radius);
@@ -115,7 +117,7 @@ final class Exposure {
             boolean selected = random.nextInt(compatible) == 0;
             if (selected) chosen = source;
             if (debug != null) {
-                String type = entity instanceof ServerPlayer ? "jugador contagioso"
+                String type = entity instanceof ServerPlayer ? label("carrier")
                         : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
                 double distance = entity.distanceTo(player);
                 distances.computeIfAbsent(type, key -> new java.util.DoubleSummaryStatistics()).accept(distance);
@@ -123,18 +125,18 @@ final class Exposure {
             }
         }
         if (debug != null) {
-            var summary = new StringBuilder("Radio: ").append(DebugText.number(radius)).append("\nCompatibles: ").append(compatible)
+            var summary = new StringBuilder(label("radius") + ": ").append(DebugText.number(radius)).append("\n" + label("compatible") + ": ").append(compatible)
                     .append("/").append(nearby.size());
             distances.forEach((type, stats) -> {
                 if (summary.length() < 500) summary.append("\n").append(stats.getCount()).append("× ").append(type)
                         .append(" ").append(DebugText.number(stats.getMin())).append("–")
                         .append(DebugText.number(stats.getMax())).append(" m");
             });
-            if (selectedSource != null) summary.append("\nFoco: ").append(selectedSource);
+            if (selectedSource != null) summary.append("\n" + label("source") + ": ").append(selectedSource);
             debug.context(summary.toString());
         }
         if (chosen == null) {
-            if (debug != null) debug.skip("sin fuentes compatibles");
+            if (debug != null) debug.skip(label("no_sources"));
             return;
         }
         var eligible = chosen.options.stream().filter(option -> NaturalCases.eligible(data, option.condition, false)).toList();
@@ -165,7 +167,7 @@ final class Exposure {
 
     void environment(ServerPlayer player, CompoundTag data, int blocks, DebugMonitor.Session debug) {
         if (!AcquisitionConfig.ENVIRONMENT.get() && !AcquisitionConfig.MINING.get()) {
-            if (debug != null) debug.skip("entorno y minería desactivados");
+            if (debug != null) debug.skip(label("environment_off"));
             return;
         }
         var level = player.serverLevel();
@@ -179,11 +181,11 @@ final class Exposure {
         boolean water = player.isUnderWater();
         var dimension = level.dimension().location();
         if (debug != null) {
-            debug.miningSample = mining ? "×" + DebugText.number(miningFactor) : "N/D · cielo abierto";
-            debug.context("Bioma: " + biome.unwrapKey().map(key -> key.location().toString()).orElse("N/D")
-                    + "\nLluvia: " + (rain ? "sí" : "no") + "\nInmersión: " + (water ? "sí" : "no")
-                    + "\nY: " + position.getY() + "\nBloques: " + blocks + "\nÚltimo bloque: " + debug.block
-                    + "\nMinería ×" + DebugText.number(miningFactor));
+            debug.miningSample = mining ? "×" + DebugText.number(miningFactor) : label("na") + " · " + label("sky");
+            debug.context(label("biome") + ": " + biome.unwrapKey().map(key -> key.location().toString()).orElse(label("na"))
+                    + "\n" + label("rain") + ": " + (rain ? label("yes") : label("no")) + "\n" + label("submerged") + ": " + (water ? label("yes") : label("no"))
+                    + "\nY: " + position.getY() + "\n" + label("blocks") + ": " + blocks + "\n" + label("block") + ": " + debug.block
+                    + "\n" + label("mining") + " ×" + DebugText.number(miningFactor));
         }
         var candidates = new ArrayList<Candidate>();
         for (var rule : rules.environment()) {
@@ -221,7 +223,7 @@ final class Exposure {
 
     void spontaneous(ServerPlayer player, CompoundTag data, DebugMonitor.Session debug) {
         if (!AcquisitionConfig.SPONTANEOUS.get()) {
-            if (debug != null) debug.skip("desactivada");
+            if (debug != null) debug.skip(label("disabled"));
             return;
         }
         long age = data.getLong("age");
@@ -241,7 +243,7 @@ final class Exposure {
     void food(ServerPlayer player, CompoundTag data, ItemStack stack, DebugMonitor.Session debug) {
         if (debug != null) debug.context(DebugMonitor.item(stack));
         if (!AcquisitionConfig.FOOD.get()) {
-            if (debug != null) debug.skip("desactivada");
+            if (debug != null) debug.skip(label("disabled"));
             return;
         }
         for (boolean tags : new boolean[]{false, true}) {
@@ -250,7 +252,7 @@ final class Exposure {
                 for (String value : rule.items()) {
                     var selector = selectors.get(value);
                     if (selector.tag != tags || !selector.matches(Registries.ITEM, stack.getItemHolder())) continue;
-                    if (debug != null) debug.context("Alimento: " + DebugMonitor.item(stack) + "\nRegla: " + value
+                    if (debug != null) debug.context(label("item") + ": " + DebugMonitor.item(stack) + "\n" + label("rule") + ": " + value
                             + (rule.farmersDelight() ? " Farmer's Delight" : ""));
                     evaluate(player, data, Route.FOOD,
                             List.of(new Candidate(Condition.GASTROENTERITIS, rule.chance(), null)), 1, debug);
@@ -258,20 +260,20 @@ final class Exposure {
                 }
             }
         }
-        if (debug != null) debug.skip("sin regla alimentaria aplicable");
+        if (debug != null) debug.skip(label("no_rule"));
     }
 
     private String excluded(CompoundTag data, Condition condition) {
-        return condition.id + (NaturalCases.hasCurrentCase(data, condition) ? " ya activa"
+        return DebugText.disease(condition.id) + (NaturalCases.hasCurrentCase(data, condition) ? " " + label("already")
                 : !AcquisitionConfig.REINFECTION.get() && data.getCompound("history").contains(condition.id)
-                ? " reinfección desactivada" : " inmunidad");
+                ? " " + label("reinfection_off") : " " + label("immunity"));
     }
 
     private String coverage(ItemStack stack, AcquisitionRules.Gear rule) {
-        return "Pieza: " + DebugMonitor.item(stack) + "\nRanura: " + rule.slot()
-                + "\nReducción: " + DebugText.percent(rule.reduction())
-                + "\nVías: " + rule.routes() + (rule.respiratory() ? "\nSolo respiratorias" : "")
-                + (rule.triggers().isEmpty() ? "" : "\nDesencadenantes: " + rule.triggers());
+        return label("piece") + ": " + DebugMonitor.item(stack) + "\n" + label("slot") + ": " + rule.slot()
+                + "\n" + label("reduction") + ": " + DebugText.percent(rule.reduction())
+                + "\n" + label("routes") + ": " + rule.routes() + (rule.respiratory() ? "\n" + label("respiratory") : "")
+                + (rule.triggers().isEmpty() ? "" : "\n" + label("triggers") + ": " + rule.triggers());
     }
 
     String gear(ServerPlayer player) {
@@ -287,25 +289,25 @@ final class Exposure {
                 if (rule.slot().equals("curios") && matchesItem(rule.items(), stack)) items.add(coverage(stack, rule));
             }
         }
-        return items.isEmpty() ? "sin coincidencias" : String.join("\n", items);
+        return items.isEmpty() ? label("no_match") : String.join("\n", items);
     }
 
     private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
                           DebugMonitor.Session debug) {
         boolean food = route == Route.FOOD;
         if (candidates.isEmpty() || !NaturalCases.hasSpace(data, food)) {
-            if (debug != null) debug.skip(candidates.isEmpty() ? "sin candidatos" : "límite de casos");
+            if (debug != null) debug.skip(candidates.isEmpty() ? label("no_candidates") : label("case_limit"));
             return;
         }
         double multiplier = scale * AcquisitionConfig.GLOBAL.get();
         if (multiplier == 0) {
-            if (debug != null) debug.skip("multiplicador cero");
+            if (debug != null) debug.skip(label("zero"));
             return;
         }
         int season = mods.season(player.serverLevel(), player.serverLevel().getBiome(player.blockPosition()));
         if (debug != null) debug.season(seasonName(season));
-        var trace = debug == null ? null : new StringBuilder("Global ×").append(DebugText.number(AcquisitionConfig.GLOBAL.get()));
-        if (debug != null && route == Route.PROXIMITY) trace.append("\nDensidad ×").append(DebugText.number(scale));
+        var trace = debug == null ? null : new StringBuilder(label("global") + " ×").append(DebugText.number(AcquisitionConfig.GLOBAL.get()));
+        if (debug != null && route == Route.PROXIMITY) trace.append("\n" + label("density") + " ×").append(DebugText.number(scale));
         var originals = debug == null ? null : new Candidate[CONDITIONS.length];
         var sources = debug == null ? null : new Candidate[CONDITIONS.length];
         var baseline = new double[CONDITIONS.length];
@@ -324,7 +326,7 @@ final class Exposure {
             var disease = rules.disease(condition);
             double raw = candidate.chance * multiplier * (season < 0 ? 1 : disease.seasons()[season]);
             if (raw <= 0) {
-                if (debug != null) trace.append("\n").append(condition.id).append(" peso cero");
+                if (debug != null) trace.append("\n").append(DebugText.disease(condition.id)).append(" " + label("weight_zero"));
                 continue;
             }
             Route actualRoute = candidate.trigger == Trigger.MINING ? Route.MINING : route;
@@ -340,7 +342,7 @@ final class Exposure {
         }
         double total = java.util.Arrays.stream(baseline).sum();
         if (total == 0) {
-            if (debug != null) debug.skip(trace + " · sin peso elegible");
+            if (debug != null) debug.skip(trace + " · " + label("no_weight"));
             return;
         }
         double draw = player.getRandom().nextDouble();
@@ -359,19 +361,19 @@ final class Exposure {
                 var source = sources[i];
                 if (source == null) continue;
                 var original = originals[i];
-                trace.append("\n# Candidato: ").append(source.condition.id).append("\nBase: ");
+                trace.append("\n# " + label("candidate") + ": ").append(DebugText.disease(source.condition.id)).append("\n" + label("base") + ": ");
                 describe(trace, original);
                 if (source != original) {
-                    trace.append("\nMáximo con equipo: ");
+                    trace.append("\n" + label("maximum") + ": ");
                     describe(trace, source);
                 }
-                if (season >= 0) trace.append("\nEstación ×").append(DebugText.number(rules.disease(source.condition).seasons()[season]));
-                trace.append("\nSin equipo: ").append(DebugText.percent(baseline[i] / divisor))
-                        .append("\nCon equipo: ").append(DebugText.percent(reduced[i] / divisor))
+                if (season >= 0) trace.append("\n" + label("season") + " ×").append(DebugText.number(rules.disease(source.condition).seasons()[season]));
+                trace.append("\n" + label("without") + ": ").append(DebugText.percent(baseline[i] / divisor))
+                        .append("\n" + label("with") + ": ").append(DebugText.percent(reduced[i] / divisor))
                         .append(DebugText.interval(cursor / divisor, (cursor + baseline[i]) / divisor,
                                 (cursor + reduced[i]) / divisor, draw));
                 cursor += baseline[i];
-                trace.append("\nReducción neta: ").append(DebugText.percent(1 - reduced[i] / baseline[i]));
+                trace.append("\n" + label("net") + ": ").append(DebugText.percent(1 - reduced[i] / baseline[i]));
                 for (var protection : protections.get(source.condition)) {
                     trace.append("\n").append(DebugMonitor.item(protection.stack))
                             .append(" −").append(DebugText.percent(protection.reduction));
@@ -401,7 +403,7 @@ final class Exposure {
     private void describe(StringBuilder trace, Candidate source) {
         if (source.trigger != null) trace.append(source.trigger).append(" ");
         trace.append(DebugText.percent(source.base));
-        if (source.base != source.chance) trace.append("\nFactor ×").append(DebugText.number(source.chance / source.base));
+        if (source.base != source.chance) trace.append("\n" + label("factor") + " ×").append(DebugText.number(source.chance / source.base));
     }
 
     String integrations(ServerPlayer player) {
@@ -409,16 +411,16 @@ final class Exposure {
         return "Serene Seasons: " + mods.seasonStatus(level, level.getBiome(player.blockPosition()))
                 + "\nFarmer's Delight: " + DebugText.integration(mods.farmersDelight,
                         AcquisitionConfig.FARMERS_DELIGHT.get(), hasFarmerRules,
-                        "reglas alimentarias disponibles");
+                        label("food_rules"));
     }
 
     static String seasonName(int season) {
         return switch (season) {
-            case 0 -> "primavera";
-            case 1 -> "verano";
-            case 2 -> "otoño";
-            case 3 -> "invierno";
-            default -> "N/D";
+            case 0 -> label("spring");
+            case 1 -> label("summer");
+            case 2 -> label("autumn");
+            case 3 -> label("winter");
+            default -> label("na");
         };
     }
 

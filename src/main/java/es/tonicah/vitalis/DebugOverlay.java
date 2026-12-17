@@ -2,7 +2,7 @@ package es.tonicah.vitalis;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
+import net.minecraft.locale.Language;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraft.client.DeltaTracker;
@@ -26,17 +26,16 @@ import org.lwjgl.glfw.GLFW;
 final class DebugOverlay {
     private record Row(FormattedCharSequence text, float progress) {}
 
-    private static final String[] TITLES = {"General", "Riesgos", "Enfermedades", "Sorteos"};
+    private static final Component[] TITLES = {
+            Component.translatable("debug.vitalis.general"), Component.translatable("debug.vitalis.risks"),
+            Component.translatable("debug.vitalis.diseases"), Component.translatable("debug.vitalis.rolls")
+    };
     private static final KeyMapping PREV = key("previous_section", GLFW.GLFW_KEY_HOME);
     private static final KeyMapping NEXT = key("next_section", GLFW.GLFW_KEY_END);
     private static final KeyMapping UP = key("previous_page", GLFW.GLFW_KEY_PAGE_UP);
     private static final KeyMapping DOWN = key("next_page", GLFW.GLFW_KEY_PAGE_DOWN);
     private static final List<Row> lines = new ArrayList<>();
-    private static final String CONDITIONS = java.util.Arrays.stream(Condition.values()).map(c -> c.id)
-            .collect(java.util.stream.Collectors.joining("|"));
-    private static final Pattern TOKENS = Pattern.compile("§.|\\b(" + CONDITIONS
-            + "|Complicación|agravamiento|Ninguna|asintomática|incubación|activa|activo|bajo|Negativa|moderado|Omitida"
-            + "|alto|crítico|Positiva|N/D|desactivada|inactiva|pausada)\\b|\\d+(?:[.:,]\\d+)*(?:E[+-]?\\d+)?%?");
+    private static Language language;
     private static DebugPayload last;
     private static int width, page, lastTick, section;
     private static String content;
@@ -58,48 +57,20 @@ final class DebugOverlay {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("vitalis", "debug_monitor"), DebugOverlay::draw);
     }
 
-    private static Component styled(String line) {
-        boolean heading = line.startsWith("# ");
-        var result = Component.empty();
-        if (heading) {
-            line = "— " + line.substring(2);
-            result.withStyle(style -> style.withColor(0xFFCE86));
-        }
-        if (line.contains("Omitida")) result.withStyle(style -> style.withColor(0x999EA9));
-        var matcher = TOKENS.matcher(line);
-        int start = 0;
-        while (matcher.find()) {
-            if (start < matcher.start()) result.append(line.substring(start, matcher.start()));
-            String word = matcher.group();
-            start = matcher.end();
-            if (word.startsWith("§")) continue;
-            int color = switch (word) {
-                case "activa", "activo", "bajo", "Negativa" -> 0x7BE39D;
-                case "moderado" -> 0xFFE077;
-                case "alto" -> 0xFF933C;
-                case "crítico", "Positiva" -> 0xFF6464;
-                case "Omitida", "Ninguna", "desactivada", "pausada", "inactiva", "N/D" -> 0x999EA9;
-                default -> Character.isDigit(word.charAt(0)) ? 0x75CAFF : 0xD5A2FF;
-            };
-            result.append(Component.literal(word).withStyle(style -> style.withColor(color)));
-        }
-        return result.append(line.substring(start));
-    }
-
     private static void layout(Minecraft client, String body) {
         lines.clear();
         content = body;
         for (String line : body.split("\n")) {
             int tab = line.indexOf('\t');
             String label = tab < 0 ? line : line.substring(0, tab);
-            for (var part : client.font.split(styled(label), width - 12)) lines.add(new Row(part, -1));
+            for (var part : client.font.split(DebugLine.styled(label), width - 12)) lines.add(new Row(part, -1));
             if (tab >= 0) {
                 String[] ratio = line.substring(tab + 1).split("/");
                 float progress = Float.parseFloat(ratio[0]) / Float.parseFloat(ratio[1]);
                 lines.add(new Row(null, Math.clamp(progress, 0f, 1f)));
             }
         }
-        if (lines.isEmpty()) lines.add(new Row(styled("N/D").getVisualOrderText(), -1));
+        if (lines.isEmpty()) lines.add(new Row(DebugLine.styled(DebugText.label("na")).getVisualOrderText(), -1));
     }
 
     @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT)
@@ -144,10 +115,12 @@ final class DebugOverlay {
         scale = Math.min(scale, Math.min(graphics.guiWidth() / 320f, graphics.guiHeight() / 140f));
         int available = (int) (graphics.guiHeight() / scale);
         int panel = Math.min(228, (int) (graphics.guiWidth() / scale * .46));
-        if (update || move != 0 || width != panel) {
+        var currentLanguage = Language.getInstance();
+        if (update || move != 0 || width != panel || language != currentLanguage) {
             String[] sections = packet.text().split("\f", -1);
             String body = section < sections.length ? sections[section] : "";
-            if (width != panel || !body.equals(content)) {
+            if (width != panel || !body.equals(content) || language != currentLanguage) {
+                language = currentLanguage;
                 width = panel;
                 layout(client, body);
             }

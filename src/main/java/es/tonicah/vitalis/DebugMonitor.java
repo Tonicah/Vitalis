@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
@@ -62,10 +64,10 @@ final class DebugMonitor extends Item {
     }
 
     static final class Session {
-        private String evaluation = "N/D", lastRoll = "N/D", infection = "N/D";
+        private String evaluation = label("na"), lastRoll = label("na"), infection = label("na");
         private String rollDetail = "", infectionDetail = "";
         private final Map<String, String> latest = new LinkedHashMap<>();
-        String block = "N/D";
+        String block = label("na");
         String miningSample;
         private long start;
         private String route, context;
@@ -81,11 +83,11 @@ final class DebugMonitor extends Item {
         }
 
         void contextFactor(String factor) {
-            context += "\nDesencadenante: " + factor;
+            context += "\n" + label("trigger") + ": " + factor;
         }
 
         void season(String name) {
-            context += "\nEstación: " + name;
+            context += "\n" + label("season") + ": " + name;
         }
 
         private String stamp() {
@@ -93,48 +95,48 @@ final class DebugMonitor extends Item {
         }
 
         void admin(String action) {
-            evaluation = "Hora: " + stamp() + "\nOrigen: Prueba administrativa\nAcción: " + action;
+            evaluation = label("time") + ": " + stamp() + "\n" + label("origin") + ": " + label("admin") + "\n" + label("action") + ": " + action;
         }
 
         void skip(String reason) {
-            evaluation = "Hora: " + stamp() + "\nOrigen: " + route + "\nEstado: Omitida\nMotivo: " + reason
-                    + "\nProcesamiento: " + (System.nanoTime() - start) / 1000 + " µs";
+            evaluation = label("time") + ": " + stamp() + "\n" + label("origin") + ": " + route + "\n" + label("status") + ": " + label("skipped") + "\n" + label("reason") + ": " + reason
+                    + "\n" + label("processing") + ": " + (System.nanoTime() - start) / 1000 + " µs";
             latest.remove(route);
         }
 
         void result(double base, double chance, double draw, Condition chosen, boolean prevented,
                     String details, AcquisitionRules rules, CompoundTag acquired) {
             long micros = (System.nanoTime() - start) / 1000;
-            String risk = chance >= rules.rarity().getOrDefault("very_common", 1.0) ? "crítico"
-                    : chance >= rules.rarity().getOrDefault("common", 1.0) ? "alto"
-                    : chance >= rules.rarity().getOrDefault("uncommon", 1.0) ? "moderado" : "bajo";
-            String time = "Hora: " + stamp() + "\nOrigen: " + route;
-            String outcome = chosen == null ? "Negativa" : prevented ? "Negativa\nPrevención: equipo" : "Positiva";
-            evaluation = time + "\nEstado: " + outcome + "\nProcesamiento: " + micros + " µs";
-            lastRoll = evaluation + (chosen == null ? "" : "\nSelección: " + chosen.id)
-                    + "\nBase conjunta: " + DebugText.percent(base) + "\nFinal conjunta: " + DebugText.percent(chance)
-                    + "\nAzar: " + DebugText.percent(draw);
+            String risk = chance >= rules.rarity().getOrDefault("very_common", 1.0) ? label("critical")
+                    : chance >= rules.rarity().getOrDefault("common", 1.0) ? label("high")
+                    : chance >= rules.rarity().getOrDefault("uncommon", 1.0) ? label("medium") : label("low");
+            String time = label("time") + ": " + stamp() + "\n" + label("origin") + ": " + route;
+            String outcome = chosen == null ? label("negative") : prevented ? label("negative") + "\n" + label("prevention") + ": " + label("gear_value") : label("positive");
+            evaluation = time + "\n" + label("status") + ": " + outcome + "\n" + label("processing") + ": " + micros + " µs";
+            lastRoll = evaluation + (chosen == null ? "" : "\n" + label("selected") + ": " + DebugText.disease(chosen.id))
+                    + "\n" + label("base_total") + ": " + DebugText.percent(base) + "\n" + label("final_total") + ": " + DebugText.percent(chance)
+                    + "\n" + label("draw") + ": " + DebugText.percent(draw);
             rollDetail = context.strip() + "\n" + details;
             if (acquired != null) {
                 long started = acquired.getLong("started");
                 int grade = acquired.getInt("severity");
-                infection = lastRoll + "\nGravedad: " + (grade == 0 ? "asintomática" : "G" + (grade + 1))
-                        + "\nIncubación: " + (acquired.getLong("onset") - started)
-                        + " s\nDuración: " + (acquired.getLong("end") - started) + " s";
+                infection = lastRoll + "\n" + label("severity") + ": " + (grade == 0 ? label("asymptomatic") : "G" + (grade + 1))
+                        + "\n" + label("incubation") + ": " + (acquired.getLong("onset") - started)
+                        + " s\n" + label("duration") + ": " + (acquired.getLong("end") - started) + " s";
                 infectionDetail = rollDetail;
             }
-            if (!route.startsWith("Complicación")) {
-                latest.put(route, time + "\nRiesgo: " + risk + "\nProbabilidad: " + DebugText.percent(chance) + "\n" + context.strip());
+            if (!route.startsWith(label("complication"))) {
+                latest.put(route, time + "\n" + label("risk") + ": " + risk + "\n" + label("chance") + ": " + DebugText.percent(chance) + "\n" + context.strip());
             }
         }
 
         String records() {
-            var out = new StringBuilder("# Última evaluación\n").append(evaluation)
-                    .append("\n# Último sorteo\n").append(lastRoll)
-                    .append("\n# Último contagio\n").append(infection);
-            if (!rollDetail.isEmpty()) out.append("\n# Detalle del sorteo\n").append(rollDetail);
+            var out = new StringBuilder("# " + label("evaluation") + "\n").append(evaluation)
+                    .append("\n# " + label("roll") + "\n").append(lastRoll)
+                    .append("\n# " + label("infection") + "\n").append(infection);
+            if (!rollDetail.isEmpty()) out.append("\n# " + label("roll_details") + "\n").append(rollDetail);
             if (!infectionDetail.isEmpty() && !infectionDetail.equals(rollDetail)) {
-                out.append("\n# Detalle del contagio\n").append(infectionDetail);
+                out.append("\n# " + label("infection_details") + "\n").append(infectionDetail);
             }
             return out.toString();
         }
@@ -145,11 +147,11 @@ final class DebugMonitor extends Item {
         }
 
         private String status(CompoundTag currentData, boolean food, String reason) {
-            if (!NaturalCases.hasSpace(currentData, food)) return "pausada · límite";
-            if ("desactivada".equals(reason)) return reason;
-            if (reason != null) return "pausada · " + reason;
-            if (food && !AcquisitionConfig.FOOD.get()) return "desactivada";
-            return "activa";
+            if (!NaturalCases.hasSpace(currentData, food)) return label("paused") + " · " + label("limit");
+            if (label("disabled").equals(reason)) return reason;
+            if (reason != null) return label("paused") + " · " + reason;
+            if (food && !AcquisitionConfig.FOOD.get()) return label("disabled");
+            return label("enabled");
         }
 
         void send(ServerPlayer player, CompoundTag data, String reason, int offset, Exposure exposure, int broken) {
@@ -160,84 +162,84 @@ final class DebugMonitor extends Item {
             boolean nearby = AcquisitionConfig.RADIUS.get() > 0 && (AcquisitionConfig.MOBS.get() || AcquisitionConfig.PLAYERS.get());
             boolean environment = AcquisitionConfig.ENVIRONMENT.get() || AcquisitionConfig.MINING.get();
             boolean spontaneous = AcquisitionConfig.SPONTANEOUS.get();
-            if (!nearby && !environment && !spontaneous) general = "desactivada";
-            boolean scanning = general.equals("activa");
-            if (!scanning || !nearby) latest.remove("Proximidad");
-            if (!scanning || !environment) latest.remove("Entorno");
+            if (!nearby && !environment && !spontaneous) general = label("disabled");
+            boolean scanning = general.equals(label("enabled"));
+            if (!scanning || !nearby) latest.remove(label("nearby"));
+            if (!scanning || !environment) latest.remove(label("environment"));
             if (!scanning || !AcquisitionConfig.MINING.get()) miningSample = null;
-            if (!scanning || !spontaneous) latest.remove("Espontánea");
-            if (!food.equals("activa")) latest.remove("Comida");
-            var out = new StringBuilder("# Adquisición general\nPlazas: ").append(NaturalCases.count(data, false)).append("/")
-                    .append(NaturalCases.limit(false)).append("\nEstado: ").append(general);
+            if (!scanning || !spontaneous) latest.remove(label("spontaneous"));
+            if (!food.equals(label("enabled"))) latest.remove(label("food"));
+            var out = new StringBuilder("# " + label("acquisition") + "\n" + label("slots") + ": ").append(NaturalCases.count(data, false)).append("/")
+                    .append(NaturalCases.limit(false)).append("\n" + label("status") + ": ").append(general);
             int period = AcquisitionConfig.spontaneousSeconds();
             long wait = next(age, offset, AcquisitionConfig.exposureSeconds(), 0);
-            out.append("\n# Próxima evaluación\nProximidad: ").append(scanning && nearby ? wait + " s" : "N/D")
-                    .append("\nEntorno: ").append(scanning && environment ? wait + " s" : "N/D")
-                    .append("\nEspontánea: ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : "N/D")
-                    .append("\n# Alimentos\nPlazas: ").append(NaturalCases.count(data, true)).append("/")
-                    .append(NaturalCases.limit(true)).append("\nEstado: ").append(food);
-            if (food.equals("activa")) out.append(" al comer");
-            out.append("\n# Integraciones\n").append(exposure == null
-                    ? "Serene Seasons: N/D · reglas inválidas\nFarmer's Delight: N/D · reglas inválidas"
+            out.append("\n# " + label("next") + "\n" + label("nearby") + ": ").append(scanning && nearby ? wait + " s" : label("na"))
+                    .append("\n" + label("environment") + ": ").append(scanning && environment ? wait + " s" : label("na"))
+                    .append("\n" + label("spontaneous") + ": ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : label("na"))
+                    .append("\n# " + label("foods") + "\n" + label("slots") + ": ").append(NaturalCases.count(data, true)).append("/")
+                    .append(NaturalCases.limit(true)).append("\n" + label("status") + ": ").append(food);
+            if (food.equals(label("enabled"))) out.append(" " + label("on_eat"));
+            out.append("\n# " + label("integrations") + "\n").append(exposure == null
+                    ? "Serene Seasons: " + label("na") + " · " + label("invalid") + "\nFarmer's Delight: " + label("na") + " · " + label("invalid")
                     : exposure.integrations(player));
-            out.append("\f# Equipo\n").append(exposure == null ? "N/D" : exposure.gear(player));
+            out.append("\f# " + label("gear") + "\n").append(exposure == null ? label("na") : exposure.gear(player));
             if (AcquisitionConfig.MINING.get()) {
                 int activity = AcquisitionRoll.activity(broken);
                 String intensity = switch (activity) {
-                    case 0 -> "permanencia";
-                    case 1 -> "ligera";
-                    case 2 -> "moderada";
-                    default -> "intensa";
+                    case 0 -> label("idle");
+                    case 1 -> label("light");
+                    case 2 -> label("moderate");
+                    default -> label("intense");
                 };
                 double depth = AcquisitionConfig.DEPTH.get(AcquisitionRoll.depth(player.getBlockY())).get();
-                out.append("\n# Minería\nIntensidad: ").append(intensity).append("\nBloques: ").append(broken).append("/61")
+                out.append("\n# " + label("mining") + "\n" + label("intensity") + ": ").append(intensity).append("\n" + label("blocks") + ": ").append(broken).append("/61")
                         .append("\t").append(broken).append("/61")
-                        .append("\nActividad ×").append(DebugText.number(AcquisitionConfig.ACTIVITY.get(activity).get()))
-                        .append("\nProfundidad ×").append(DebugText.number(depth))
-                        .append("\nPróxima caducidad: ").append(broken == 0 ? "N/D" : MiningWindow.nextExpiry(data) + " s");
-                if (!scanning) out.append("\nRiesgo minero · ").append(general);
-                else if (depth == 0) out.append("\nN/D · profundidad sin riesgo");
-                else out.append("\nÚltimo escaneo (histórico): ").append(miningSample == null ? "N/D" : miningSample);
-                if (broken > 0) out.append("\nÚltimo bloque: ").append(block);
-            } else out.append("\nMinería desactivada");
-            out.append("\n# Muestras históricas por vía");
-            if (latest.isEmpty()) out.append(" · N/D");
+                        .append("\n" + label("activity") + " ×").append(DebugText.number(AcquisitionConfig.ACTIVITY.get(activity).get()))
+                        .append("\n" + label("depth") + " ×").append(DebugText.number(depth))
+                        .append("\n" + label("expiry") + ": ").append(broken == 0 ? label("na") : MiningWindow.nextExpiry(data) + " s");
+                if (!scanning) out.append("\n" + label("mining_risk") + " · ").append(general);
+                else if (depth == 0) out.append("\n" + label("na") + " · " + label("safe_depth"));
+                else out.append("\n" + label("scan") + ": ").append(miningSample == null ? label("na") : miningSample);
+                if (broken > 0) out.append("\n" + label("block") + ": ").append(block);
+            } else out.append("\n" + label("mining_off"));
+            out.append("\n# " + label("history"));
+            if (latest.isEmpty()) out.append(" · " + label("na"));
             for (String sample : latest.values()) out.append("\n").append(sample);
             out.append("\f");
             var cases = data.getCompound("cases");
-            out.append("# Casos naturales · ").append(cases.size());
+            out.append("# " + label("cases") + " · ").append(cases.size());
             for (String id : cases.getAllKeys()) {
                 var state = cases.getCompound(id);
                 long onset = state.getLong("onset");
-                String phase = age < onset ? "incubación " + (onset - age) + " s"
-                        : age < state.getLong("acute") ? "inicio"
-                        : age < state.getLong("recover") ? "aguda" : "recuperación";
+                String phase = age < onset ? label("incubating") + " " + (onset - age) + " s"
+                        : age < state.getLong("acute") ? label("early")
+                        : age < state.getLong("recover") ? label("acute") : label("recovering");
                 int severity = state.getInt("severity");
-                out.append("\n# Caso: ").append(id).append(state.getBoolean("food") ? "\nOrigen: comida" : "\nOrigen: general")
-                        .append(severity == 0 ? "\nGrado: asintomática" : "\nGrado: G" + (severity + 1))
-                        .append("\nFase: ").append(phase).append("\nFin en: ").append(state.getLong("end") - age).append(" s");
+                out.append("\n# " + label("case") + ": ").append(DebugText.disease(id)).append(state.getBoolean("food") ? "\n" + label("origin") + ": " + label("food_origin") : "\n" + label("origin") + ": " + label("default_origin"))
+                        .append(severity == 0 ? "\n" + label("grade") + ": " + label("asymptomatic") : "\n" + label("grade") + ": G" + (severity + 1))
+                        .append("\n" + label("phase") + ": ").append(phase).append("\n" + label("ends") + ": ").append(state.getLong("end") - age).append(" s");
                 if (state.contains("started")) {
                     long startAge = state.getLong("started");
                     out.append("\t").append(DebugText.elapsed(startAge, age, state.getLong("end")));
                     if (age <= onset && onset > startAge) {
-                        out.append("\nIncubación\t").append(DebugText.elapsed(startAge, age, onset));
+                        out.append("\n" + label("incubation") + "\t").append(DebugText.elapsed(startAge, age, onset));
                     }
                 }
-                if (state.getBoolean("forcedComplication")) out.append("\nPrueba administrativa");
+                if (state.getBoolean("forcedComplication")) out.append("\n" + label("admin"));
                 if (state.contains("complication")) {
-                    out.append(age < state.getLong("recover") ? "\nComplicación" : "\nComplicación finalizada")
-                            .append(" + ").append(state.getString("complication"));
+                    out.append(age < state.getLong("recover") ? "\n" + label("complication") : "\n" + label("complication") + " " + label("ended"))
+                            .append(" + ").append(DebugText.disease(state.getString("complication")));
                 }
-                if (state.getBoolean("worsened")) out.append("\nComplicación · agravamiento");
+                if (state.getBoolean("worsened")) out.append("\n" + label("complication") + " · " + label("worse"));
             }
             if (ClinicalItem.testing(player)) {
                 var state = player.getPersistentData().getCompound("vitalis:case");
                 var c = Condition.fromId(state.getString("id"));
                 int ticks = state.getInt("ticks"), roll = state.getInt("roll");
                 if (c != null && Condition.phase(ticks) != null) {
-                    out.append("\n# Frasco\nCaso: ").append(c.id).append("\nGrado: G").append(c.severity(ticks, roll))
-                            .append("\nFase: ").append(Condition.phase(ticks).label).append("\nFin en: ").append((ticks + 19) / 20).append(" s");
-                    if (ticks <= 1200 && c.complication(roll)) out.append("\nComplicación: ").append(Condition.PNEUMONIA.id);
+                    out.append("\n# " + label("vial") + "\n" + label("case") + ": ").append(DebugText.disease(c.id)).append("\n" + label("grade") + ": G").append(c.severity(ticks, roll))
+                            .append("\n" + label("phase") + ": ").append(DebugText.token(Condition.phase(ticks).key())).append("\n" + label("ends") + ": ").append((ticks + 19) / 20).append(" s");
+                    if (ticks <= 1200 && c.complication(roll)) out.append("\n" + label("complication") + ": ").append(DebugText.disease(Condition.PNEUMONIA.id));
                 }
             }
             var immune = data.getCompound("immunity");
@@ -245,19 +247,19 @@ final class DebugMonitor extends Item {
             for (String id : immune.getAllKeys()) {
                 long left = immune.getLong(id) - age;
                 if (left <= 0) continue;
-                if (!any) out.append("\n# Inmunidades").append(AcquisitionConfig.IMMUNITY.get() ? "" : " (desactivadas)");
+                if (!any) out.append("\n# " + label("immunities")).append(AcquisitionConfig.IMMUNITY.get() ? "" : " (" + label("off") + ")");
                 any = true;
-                out.append("\n").append(id).append(" ").append(left).append(" s");
+                out.append("\n").append(DebugText.disease(id)).append(" ").append(left).append(" s");
             }
-            if (!any) out.append("\n# Inmunidades\nNinguna");
-            out.append("\n# Protecciones");
-            countdown(out, "Protección general", data.getLong("protectedUntil") - age);
-            countdown(out, "Bienvenida", data.getLong("welcomeUntil") - age);
-            countdown(out, "Recuperación", data.getLong("recoveryUntil") - age);
-            countdown(out, "Daño tras reaparecer", data.getLong("damageAfter") - age);
-            countdown(out, "Descanso ×" + DebugText.number(AcquisitionConfig.RESTED_MIGRAINE.get()), data.getLong("restedUntil") - age);
+            if (!any) out.append("\n# " + label("immunities") + "\n" + label("none"));
+            out.append("\n# " + label("protections"));
+            countdown(out, label("protection"), data.getLong("protectedUntil") - age);
+            countdown(out, label("welcome"), data.getLong("welcomeUntil") - age);
+            countdown(out, label("recovery"), data.getLong("recoveryUntil") - age);
+            countdown(out, label("respawn"), data.getLong("damageAfter") - age);
+            countdown(out, label("rest") + " ×" + DebugText.number(AcquisitionConfig.RESTED_MIGRAINE.get()), data.getLong("restedUntil") - age);
             out.append("\f").append(records());
-            DebugPayload.send(player, out.substring(0, Math.min(32000, out.length())));
+            DebugPayload.send(player, DebugText.bounded(out));
         }
 
         private void countdown(StringBuilder out, String name, long seconds) {
