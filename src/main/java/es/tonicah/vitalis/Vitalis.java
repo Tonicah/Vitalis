@@ -61,7 +61,10 @@ public class Vitalis {
         tabs.register("equipment", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.vitalis"))
                 .icon(() -> scope.get().getDefaultInstance())
-                .displayItems((params, output) -> items.getEntries().forEach(item -> output.accept(item.get())))
+                .displayItems((params, output) -> items.getEntries().forEach(item -> {
+                    String path = item.getId().getPath();
+                    if (!path.startsWith("case_") || Condition.fromId(path.substring(5)).primary()) output.accept(item.get());
+                }))
                 .build());
         tabs.register(bus);
         NeoForge.EVENT_BUS.addListener(ClinicalItem::tick);

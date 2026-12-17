@@ -38,7 +38,11 @@ final class NaturalCases {
 
     static CompoundTag initialize(ServerPlayer player) {
         var persistent = player.getPersistentData();
-        if (persistent.contains(KEY)) return persistent.getCompound(KEY);
+        if (persistent.contains(KEY)) {
+            var saved = persistent.getCompound(KEY);
+            migrateCatalog(saved);
+            return saved;
+        }
         var data = new CompoundTag();
         data.put("cases", new CompoundTag());
         data.put("immunity", new CompoundTag());
@@ -48,8 +52,32 @@ final class NaturalCases {
             data.putLong("protectedUntil", AcquisitionConfig.WELCOME_SECONDS.get());
             data.putLong("welcomeUntil", data.getLong("protectedUntil"));
         }
+        data.putBoolean("catalog41", true);
         persistent.put(KEY, data);
         return data;
+    }
+
+    static void migrateCatalog(CompoundTag data) {
+        if (data.getBoolean("catalog41")) return;
+        for (String group : java.util.List.of("cases", "immunity", "history", "relapses")) {
+            var entries = data.getCompound(group);
+            for (String id : java.util.Set.copyOf(entries.getAllKeys())) {
+                Condition condition = Condition.fromId(id);
+                if (condition == null || (group.equals("cases") || group.equals("relapses")) && !condition.primary()) {
+                    entries.remove(id);
+                } else if (group.equals("cases")) {
+                    var state = entries.getCompound(id);
+                    var target = Condition.fromId(state.getString("complication"));
+                    if (state.contains("complication") && (target == null || target.reserved())) {
+                        state.remove("complication");
+                        state.remove("complicationSounds");
+                        state.remove("forcedComplication");
+                        state.putBoolean("rolledComplication", true);
+                    }
+                }
+            }
+        }
+        data.putBoolean("catalog41", true);
     }
 
     static void clonePlayer(PlayerEvent.Clone event) {
@@ -82,7 +110,7 @@ final class NaturalCases {
             if (!direct && !secondary) continue;
             cases.remove(owner.id);
             var rule = rules.disease(owner);
-            if (rule.chronic()) data.getCompound("relapses").putLong(owner.id, data.getLong("age") + rule.relapseSeconds());
+            if (owner.primary() && rule.chronic()) data.getCompound("relapses").putLong(owner.id, data.getLong("age") + rule.relapseSeconds());
             return;
         }
     }
@@ -126,7 +154,7 @@ final class NaturalCases {
 
     static boolean eligible(CompoundTag data, Condition condition, boolean food) {
         long age = data.getLong("age");
-        return age >= data.getLong("protectedUntil") && hasSpace(data, food)
+        return condition.primary() && age >= data.getLong("protectedUntil") && hasSpace(data, food)
                 && !hasCurrentCase(data, condition)
                 && (AcquisitionConfig.REINFECTION.get() || !data.getCompound("history").contains(condition.id))
                 && (!AcquisitionConfig.IMMUNITY.get() || age >= data.getCompound("immunity").getLong(condition.id));
@@ -192,7 +220,7 @@ final class NaturalCases {
         state.putLong("end", age + duration);
         state.putInt("severity", grade == 0 ? severity(rule.severity(), random.nextDouble()) : grade - 1);
         cases.put(condition.id, state);
-        if (rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
+        if (condition.primary() && rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
         data.getCompound("history").putBoolean(condition.id, true);
         return state;
     }
@@ -297,6 +325,7 @@ final class NaturalCases {
         };
         double[] weights = new double[CONDITIONS.length];
         for (Condition candidate : CONDITIONS) {
+            if (candidate.reserved()) continue;
             if (candidate == primary ? state.getInt("severity") < maxSeverity(rule) : !hasCurrentCase(data, candidate)) {
                 weights[candidate.ordinal()] = Math.min(1, rule.complications().getOrDefault(candidate.id, 0.0) * factor * multiplier);
             }

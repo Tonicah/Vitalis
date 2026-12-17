@@ -39,6 +39,7 @@ final class Exposure {
     private final AcquisitionRules rules;
     private final OptionalExposureMods mods;
     private final boolean hasFarmerRules;
+    private final List<FoodRules.Match> foods;
     private final Map<String, Selector> selectors = new HashMap<>();
 
     Exposure(AcquisitionRules rules, OptionalExposureMods mods) {
@@ -47,7 +48,8 @@ final class Exposure {
         hasFarmerRules = rules.food().stream().anyMatch(AcquisitionRules.Food::farmersDelight);
         for (var entry : rules.mobs()) prepare(entry.entities());
         for (var entry : rules.environment()) prepare(entry.locations());
-        for (var entry : rules.food()) prepare(entry.items());
+        foods = FoodRules.ordered(rules);
+        for (var entry : foods) prepare(List.of(entry.selector()));
         for (var entry : rules.gear()) prepare(entry.items());
         prepare(rules.miningBlocks());
     }
@@ -102,7 +104,7 @@ final class Exposure {
             if (entity instanceof ServerPlayer other) {
                 var infection = NaturalCases.read(other);
                 var options = new ArrayList<Candidate>();
-                for (Condition condition : CONDITIONS) {
+                for (Condition condition : Condition.CATALOG) {
                     var disease = rules.disease(condition);
                     if (NaturalCases.contagious(infection, condition, disease)) {
                         options.add(new Candidate(condition, disease.player(), null));
@@ -152,7 +154,7 @@ final class Exposure {
     private Source mobSource(net.minecraft.world.entity.EntityType<?> type) {
         var holder = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(type);
         var options = new ArrayList<Candidate>();
-        for (Condition condition : CONDITIONS) {
+        for (Condition condition : Condition.CATALOG) {
             double chance = 0;
             for (var rule : rules.mobs()) {
                 String rarity = rule.conditions().get(condition.id);
@@ -211,7 +213,7 @@ final class Exposure {
                         && !matches(rule.locations(), Registries.BIOME, biome)) continue;
                 scale = 1;
             }
-            for (Condition condition : CONDITIONS) {
+            for (Condition condition : Condition.CATALOG) {
                 if (condition == Condition.ASTHMA && rule.trigger() == Trigger.MINING
                         && !data.getCompound("relapses").contains(condition.id)) continue;
                 double chance = rule.chances().getOrDefault(condition.id, 0.0) * scale;
@@ -229,7 +231,7 @@ final class Exposure {
         long age = data.getLong("age");
         var candidates = new ArrayList<Candidate>();
         var relapses = data.getCompound("relapses");
-        for (Condition condition : CONDITIONS) {
+        for (Condition condition : Condition.CATALOG) {
             double chance = rules.disease(condition).spontaneous();
             if (relapses.contains(condition.id) && age < relapses.getLong(condition.id)) continue;
             if (condition == Condition.MIGRAINE && age < data.getLong("restedUntil")) {
@@ -246,25 +248,15 @@ final class Exposure {
             if (debug != null) debug.skip(label("disabled"));
             return;
         }
-        for (boolean tags : new boolean[]{false, true}) {
-            for (var rule : rules.food()) {
-                if (rule.farmersDelight() && (!mods.farmersDelight || !AcquisitionConfig.FARMERS_DELIGHT.get())) continue;
-                for (String value : rule.items()) {
-                    var selector = selectors.get(value);
-                    if (selector.tag != tags || !selector.matches(Registries.ITEM, stack.getItemHolder())) continue;
-                    if (debug != null) debug.context(label("item") + ": " + DebugMonitor.item(stack) + "\n" + label("rule") + ": " + value
-                            + (rule.farmersDelight() ? " Farmer's Delight" : ""));
-                    if (rule.chance() == 0) {
-                        if (debug != null) debug.skip(label("zero"));
-                        return;
-                    }
-                    evaluate(player, data, Route.FOOD,
-                            List.of(new Candidate(Condition.GASTROENTERITIS, rule.chance(), null)), 1, debug);
-                    return;
-                }
-            }
+        var match = FoodRules.resolve(foods, mods.farmersDelight && AcquisitionConfig.FARMERS_DELIGHT.get(),
+                value -> selectors.get(value).matches(Registries.ITEM, stack.getItemHolder()));
+        if (debug != null) debug.foodRule(DebugMonitor.item(stack), match);
+        if (match == null || match.chance() == 0) {
+            if (debug != null) debug.skip(label(match == null ? "no_rule" : "zero"));
+            return;
         }
-        if (debug != null) debug.skip(label("no_rule"));
+        evaluate(player, data, Route.FOOD,
+                List.of(new Candidate(Condition.GASTROENTERITIS, match.chance(), null)), 1, debug);
     }
 
     private String excluded(CompoundTag data, Condition condition) {

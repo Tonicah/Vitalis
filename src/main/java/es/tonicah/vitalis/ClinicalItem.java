@@ -120,16 +120,17 @@ final class ClinicalItem extends Item {
             int t=state.getInt("ticks"),roll=state.getInt("roll");
             Condition selected=scenario;
             if(catalog) {
-                Condition[] options=Condition.values();
-                int index=Math.floorMod(data.getInt(INDEX),options.length);
-                if(p.isShiftKeyDown()) {
-                    index=(index+1)%options.length;
-                    data.putInt(INDEX,index);
-                    msg(p,Component.translatable("clinical.vitalis.catalog", index+1, options.length, Condition.display(options[index].id)),false);
+                var options = Condition.CATALOG;
+                var saved = Condition.fromId(data.getString(INDEX));
+                int index = saved != null ? options.indexOf(saved) : data.contains(INDEX) ? -1 : 0;
+                if(p.isShiftKeyDown() || index < 0) {
+                    index=(index+1)%options.size();
+                    data.putString(INDEX,options.get(index).id);
+                    msg(p,Component.translatable("clinical.vitalis.catalog", index+1, options.size(), Condition.display(options.get(index).id)),false);
                     p.getCooldowns().addCooldown(this,6);
                     return InteractionResultHolder.success(stack);
                 }
-                selected=options[index];
+                selected=options.get(index);
             }
             if(selected==null) {
                 if(p.isShiftKeyDown()) {
@@ -314,6 +315,6 @@ final class ClinicalItem extends Item {
         if(t==1200 && c.complication(roll)) msg(p,Component.translatable("clinical.vitalis.complication", Condition.display(Condition.PNEUMONIA.id)),true);
         if(t==1800 || t==600 || (c.critical(t,roll) && t%40==20)) report(p,c,t,roll);
         if(c.damagePulse(t,roll,LETHAL.get()) && !p.isCreative() && !p.isSpectator())
-            p.hurt(p.damageSources().magic(),6f);
+            NaturalDiseaseEvents.testDamage(p, c.complication(roll) ? Condition.PNEUMONIA : c);
     }
 }

@@ -64,7 +64,7 @@ final class CaseSounds {
         for (var candidate : cases) {
             if (!audible && candidate != dominant) continue;
             var condition = candidate.condition();
-            for (var cue : Symptom.active(condition, candidate.phaseTicks(), condition == Condition.COVID ? 65 : 0)) {
+            for (var cue : Symptom.active(condition, candidate.phaseTicks(), 0)) {
                 owners.putIfAbsent(cue, candidate);
             }
         }

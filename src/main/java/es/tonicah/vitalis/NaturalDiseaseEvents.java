@@ -67,6 +67,19 @@ final class NaturalDiseaseEvents {
             victim = player;
             this.condition = condition;
         }
+
+        @Override
+        public Component getLocalizedDeathMessage(net.minecraft.world.entity.LivingEntity entity) {
+            return entity == victim ? deathMessage(entity.getDisplayName(), condition) : super.getLocalizedDeathMessage(entity);
+        }
+    }
+
+    static Component deathMessage(Component name, Condition condition) {
+        return Component.translatable("death.attack.vitalis.disease", name, Condition.display(condition.id));
+    }
+
+    static void testDamage(ServerPlayer player, Condition condition) {
+        player.hurt(new DiseaseDamage(player, condition), 6f);
     }
 
     private static void death(LivingDeathEvent event) {
@@ -86,12 +99,16 @@ final class NaturalDiseaseEvents {
         }
     }
 
+    static boolean fatalPulse(boolean attributed, boolean canceled, boolean dead) {
+        return attributed && !canceled && dead;
+    }
+
     static void damage(ServerPlayer player, CompoundTag data, NaturalCases.Symptoms pulse) {
         float amount = damageLimit(pulse.condition(), player.getHealth(), 6f);
         if (amount <= 0f) return;
         var source = new DiseaseDamage(player, pulse.condition());
         player.hurt(source, amount);
-        if (source.fatal != null && !source.fatal.isCanceled() && player.isDeadOrDying()) {
+        if (fatalPulse(source.fatal != null, source.fatal != null && source.fatal.isCanceled(), player.isDeadOrDying())) {
             NaturalCases.finishFatal(data, pulse, rules);
         }
     }
@@ -318,7 +335,7 @@ final class NaturalDiseaseEvents {
 
     private static int complicate(CommandSourceStack source, ServerPlayer player, Condition target) {
         if (exposure == null) return failure(source, "invalid");
-        if (target == null) return failure(source, "unknown_complication");
+        if (target == null || target.reserved()) return failure(source, "unknown_complication");
         var data = NaturalCases.read(player);
         var cases = data.getCompound("cases");
         long age = data.getLong("age");

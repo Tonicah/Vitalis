@@ -13,7 +13,11 @@ import java.util.Set;
 
 record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Environment> environment,
                         List<Food> food, List<Gear> gear, List<String> miningBlocks,
-                        Map<String, Double> rarity) {
+                        Map<String, Double> rarity, Map<String, String> foodCategories) {
+    AcquisitionRules {
+        if (foodCategories == null) foodCategories = Map.of();
+    }
+
     enum Route { PROXIMITY, ENVIRONMENT, MINING, FOOD, SPONTANEOUS }
     enum Trigger { BIOME, SWAMP, DIMENSION, COLD, TEMPERATE, HOT, RAIN, WATER, MINING }
 
@@ -37,7 +41,13 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
             "#?(?:[a-z0-9_.-]+:)?[a-z0-9/._-]+");
 
     static AcquisitionRules parse(java.io.Reader reader) {
-        return GSON.fromJson(reader, AcquisitionRules.class).validated();
+        var rules = GSON.fromJson(reader, AcquisitionRules.class);
+        var retired = Set.of("covid", "flu1918", "conjunctivitis");
+        rules.diseases.keySet().removeAll(retired);
+        rules.diseases.values().forEach(rule -> rule.complications.keySet().removeAll(retired));
+        rules.mobs.forEach(rule -> rule.conditions.keySet().removeAll(retired));
+        rules.environment.forEach(rule -> rule.chances.keySet().removeAll(retired));
+        return rules.validated();
     }
 
     static AcquisitionRules defaults() throws IOException {
@@ -57,7 +67,7 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
         for (var piece : defaults().gear) {
             if (piece.items.stream().anyMatch(item -> item.startsWith("vitalis:bio_"))) updated.add(piece);
         }
-        return new AcquisitionRules(diseases, mobs, environment, food, List.copyOf(updated), miningBlocks, rarity);
+        return new AcquisitionRules(diseases, mobs, environment, food, List.copyOf(updated), miningBlocks, rarity, foodCategories);
     }
 
     Disease disease(Condition condition) {
@@ -95,6 +105,10 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
             selectors(rule.locations);
             validateChances(rule.chances, ids, "environment");
         }
+        foodCategories.forEach((id, category) -> {
+            require(id.contains(":") && !id.startsWith("#") && SELECTOR.matcher(id).matches(), id);
+            require(category != null && FoodRules.RISKS.containsKey(category), id);
+        });
         for (Food rule : food) {
             selectors(rule.items);
             probability(rule.chance, "food");

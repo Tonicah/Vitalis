@@ -54,6 +54,11 @@ class LanguageTest {
             String id = disease.id;
             String key = "effect.vitalis." + id;
             assertSame(disease, Condition.fromId(id));
+            var message = NaturalDiseaseEvents.deathMessage(net.minecraft.network.chat.Component.literal("Tonicah"), disease);
+            var contents = assertInstanceOf(TranslatableContents.class, message.getContents());
+            assertEquals("death.attack.vitalis.disease", contents.getKey());
+            assertTrue(spanish.has(contents.getKey()));
+            assertEquals(Condition.display(id), contents.getArgs()[1]);
             assertTrue(spanish.has(key) && english.has(key));
             assertEquals(key, assertInstanceOf(TranslatableContents.class, Condition.display(id).getContents()).getKey());
             var row = DebugLine.styled("minecraft:cold " + DebugText.disease(id) + " 42%");

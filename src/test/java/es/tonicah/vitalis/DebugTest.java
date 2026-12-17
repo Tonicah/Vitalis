@@ -56,6 +56,12 @@ class DebugTest {
         String records = session.records();
         NaturalCases.cancel(data);
         session.begin(label("food"));
+        session.foodRule("example:food", new FoodRules.Match("example:food", 0, "food_custom", false, 0));
+        session.skip(label("zero"));
+        session.begin(label("food"));
+        session.foodRule("example:other", null);
+        session.skip(label("no_rule"));
+        session.begin(label("food"));
         session.skip(label("no_candidates"));
         String roll = "# " + label("roll");
         assertEquals(records.substring(records.indexOf(roll)), session.records().substring(session.records().indexOf(roll)));

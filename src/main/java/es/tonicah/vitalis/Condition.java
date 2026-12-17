@@ -13,7 +13,6 @@ enum Condition {
     ASTHMA("asthma", 3, 25, 10, 0, 0, Signal.BREATH, 0x6abbd3),
     SINUSITIS("sinusitis", 1, 0, 10, 0, 0, Signal.SNEEZE, 0xa1d3ac),
     OTITIS("otitis", 2, 0, 10, 10, 0, Signal.EAR, 0xeaad61),
-    CONJUNCTIVITIS("conjunctivitis", 1, 0, 8, 5, 0, Signal.EYE, 0xfc878c),
     MIGRAINE("migraine", 3, 0, 25, 15, 0, Signal.EYE, 0xcc8ae0),
     MENIERE("meniere", 3, 25, 10, 0, 0, Signal.EAR, 0x92a6ea),
     GASTROENTERITIS("gastroenteritis", 2, 10, 0, 0, 20, Signal.GUT, 0xa8ca55),
@@ -26,9 +25,20 @@ enum Condition {
     CHICKENPOX("chickenpox", 2, 10, 15, 0, 0, Signal.SKIN, 0xed847a),
     SHINGLES("shingles", 3, 15, 15, 10, 0, Signal.SKIN, 0xcc5975),
     MALARIA("malaria", 4, 30, 20, 20, 60, Signal.CHILL, 0xd5a54f),
-    FLU1918("flu1918", 4, 40, 50, 35, 80, Signal.COUGH, 0xec5650),
-    PLAGUE("plague", 4, 45, 30, 40, 100, Signal.SKIN, 0x9ab049),
-    COVID("covid", 4, 30, 25, 10, 30, Signal.BREATH, 0xe78163);
+    PLAGUE("plague", 4, 45, 30, 40, 100, Signal.SKIN, 0x9ab049);
+
+    boolean reserved() {
+        return switch (this) {
+            case ANEMIA, GOUT, APPENDICITIS, STONES, HYPOTHYROIDISM, ARTHRITIS, SHINGLES, MENIERE -> true;
+            default -> false;
+        };
+    }
+
+    boolean primary() {
+        return !reserved() && this != SINUSITIS && this != OTITIS;
+    }
+
+    static final java.util.List<Condition> CATALOG = java.util.Arrays.stream(values()).filter(Condition::primary).toList();
 
     enum Signal { FEVER, EAR, JOINT, SNEEZE, COUGH, BREATH, EYE, GUT, PAIN, FATIGUE, CHILL, SKIN;
 
@@ -69,26 +79,22 @@ enum Condition {
         return Phase.RECOVERY;
     }
     int factor(int ticks, int roll) {
-        if (this==COVID && roll<20) return 0;
         if (phase(ticks)==null) return 0;
-        if (phase(ticks)==Phase.RECOVERY) return this==COVID ? 3 : 1;
+        if (phase(ticks)==Phase.RECOVERY) return 1;
         if (phase(ticks)==Phase.EARLY) return 2;
         return switch(this) {
             case GOUT, ASTHMA, STONES, MENIERE, MALARIA, MIGRAINE -> ticks/200%2==0 ? 6 : 2;
-            case COVID -> roll<65 ? 3 : 6;
             default -> 6;
         };
     }
     boolean complication(int roll) {
         return switch (this) {
             case FLU -> roll>=90;
-            case FLU1918 -> roll>=50;
-            case COVID -> roll>=75;
             default -> false;
         };
     }
     boolean critical(int ticks,int roll) {
-        return ticks<=900 && ticks>600 && (complication(roll) || grade==4 && (this!=COVID || roll>=65));
+        return ticks<=900 && ticks>600 && (complication(roll) || grade==4);
     }
     boolean damagePulse(int ticks,int roll,boolean lethal) {
         return lethal && critical(ticks,roll) && ticks<=800 && ticks%40==0;

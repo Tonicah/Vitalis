@@ -22,7 +22,6 @@ enum Symptom {
             case ASTHMA -> List.of(WHEEZE, BREATH);
             case SINUSITIS -> List.of(SNIFF, SNEEZE);
             case OTITIS -> List.of(MUFFLE, RING);
-            case CONJUNCTIVITIS -> List.of(SNIFF);
             case MIGRAINE -> List.of(PULSE, SIGH);
             case MENIERE -> List.of(RING, MUFFLE, SIGH);
             case GASTROENTERITIS -> List.of(STOMACH, GASP, RETCH);
@@ -35,9 +34,7 @@ enum Symptom {
             case CHICKENPOX -> List.of(SCRATCH, RUB);
             case SHINGLES -> List.of(RUB, GASP, SCRATCH);
             case MALARIA -> List.of(SHIVER, PULSE, GASP);
-            case FLU1918 -> List.of(DEEP_COUGH, SHIVER, BREATH);
             case PLAGUE -> List.of(GASP, SHIVER, PULSE);
-            case COVID -> List.of(COUGH, BREATH, SIGH);
         };
     }
 

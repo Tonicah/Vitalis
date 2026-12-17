@@ -78,6 +78,14 @@ final class DebugMonitor extends Item {
             context = "";
         }
 
+        private String lastFood = "";
+
+        void foodRule(String item, FoodRules.Match match) {
+            lastFood = label("item") + ": " + item + "\n" + label("rule") + ": "
+                    + (match == null ? label("no_rule") : label(match.origin()) + " · " + match.selector());
+            context(lastFood);
+        }
+
         void context(String detail) {
             context = detail;
         }
@@ -186,7 +194,10 @@ final class DebugMonitor extends Item {
                     .append("\n" + label("spontaneous") + ": ").append(scanning && spontaneous ? next(age, offset, period, period) + " s" : label("na"))
                     .append("\n# " + label("foods") + "\n" + label("slots") + ": ").append(NaturalCases.count(data, true)).append("/")
                     .append(NaturalCases.limit(true)).append("\n" + label("status") + ": ").append(food);
-            if (food.equals(label("enabled"))) out.append(" " + label("on_eat"));
+            if (food.equals(label("enabled"))) {
+                out.append(" " + label("on_eat"));
+                if (!lastFood.isEmpty()) out.append("\n").append(lastFood);
+            }
             out.append("\n# " + label("integrations") + "\n").append(exposure == null
                     ? "Serene Seasons: " + label("na") + " · " + label("invalid") + "\nFarmer's Delight: " + label("na") + " · " + label("invalid")
                     : exposure.integrations(player));
