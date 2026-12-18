@@ -1,5 +1,7 @@
 package es.tonicah.vitalis;
 
+import static es.tonicah.vitalis.DebugText.label;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleSupplier;
@@ -36,7 +38,11 @@ final class NaturalCases {
 
     static CompoundTag initialize(ServerPlayer player) {
         var persistent = player.getPersistentData();
-        if (persistent.contains(KEY)) return persistent.getCompound(KEY);
+        if (persistent.contains(KEY)) {
+            var saved = persistent.getCompound(KEY);
+            migrateCatalog(saved);
+            return saved;
+        }
         var data = new CompoundTag();
         data.put("cases", new CompoundTag());
         data.put("immunity", new CompoundTag());
@@ -46,8 +52,32 @@ final class NaturalCases {
             data.putLong("protectedUntil", AcquisitionConfig.WELCOME_SECONDS.get());
             data.putLong("welcomeUntil", data.getLong("protectedUntil"));
         }
+        data.putBoolean("catalog41", true);
         persistent.put(KEY, data);
         return data;
+    }
+
+    static void migrateCatalog(CompoundTag data) {
+        if (data.getBoolean("catalog41")) return;
+        for (String group : java.util.List.of("cases", "immunity", "history", "relapses")) {
+            var entries = data.getCompound(group);
+            for (String id : java.util.Set.copyOf(entries.getAllKeys())) {
+                Condition condition = Condition.fromId(id);
+                if (condition == null || (group.equals("cases") || group.equals("relapses")) && !condition.primary()) {
+                    entries.remove(id);
+                } else if (group.equals("cases")) {
+                    var state = entries.getCompound(id);
+                    var target = Condition.fromId(state.getString("complication"));
+                    if (state.contains("complication") && (target == null || target.reserved())) {
+                        state.remove("complication");
+                        state.remove("complicationSounds");
+                        state.remove("forcedComplication");
+                        state.putBoolean("rolledComplication", true);
+                    }
+                }
+            }
+        }
+        data.putBoolean("catalog41", true);
     }
 
     static void clonePlayer(PlayerEvent.Clone event) {
@@ -63,6 +93,12 @@ final class NaturalCases {
         data.putLong("damageAfter", data.getLong("age") + AcquisitionConfig.RESPAWN_SECONDS.get());
     }
 
+    static Symptoms selectPulse(Symptoms current, Symptoms candidate) {
+        if (candidate.severity() != 4 || Condition.phase(candidate.phaseTicks()) != Condition.Phase.PEAK) return current;
+        if (current == null || current.condition() == Condition.ASTHMA && candidate.condition() != Condition.ASTHMA) return candidate;
+        return current;
+    }
+
     static void finishFatal(CompoundTag data, Symptoms pulse, AcquisitionRules rules) {
         var cases = data.getCompound("cases");
         for (Condition owner : CONDITIONS) {
@@ -74,7 +110,7 @@ final class NaturalCases {
             if (!direct && !secondary) continue;
             cases.remove(owner.id);
             var rule = rules.disease(owner);
-            if (rule.chronic()) data.getCompound("relapses").putLong(owner.id, data.getLong("age") + rule.relapseSeconds());
+            if (owner.primary() && rule.chronic()) data.getCompound("relapses").putLong(owner.id, data.getLong("age") + rule.relapseSeconds());
             return;
         }
     }
@@ -118,7 +154,7 @@ final class NaturalCases {
 
     static boolean eligible(CompoundTag data, Condition condition, boolean food) {
         long age = data.getLong("age");
-        return age >= data.getLong("protectedUntil") && hasSpace(data, food)
+        return condition.primary() && age >= data.getLong("protectedUntil") && hasSpace(data, food)
                 && !hasCurrentCase(data, condition)
                 && (AcquisitionConfig.REINFECTION.get() || !data.getCompound("history").contains(condition.id))
                 && (!AcquisitionConfig.IMMUNITY.get() || age >= data.getCompound("immunity").getLong(condition.id));
@@ -138,19 +174,19 @@ final class NaturalCases {
 
     static void start(ServerPlayer player, CompoundTag data, Condition condition, AcquisitionRules.Disease rule,
                       boolean food) {
-        start(player.getRandom(), data, condition, rule, food, 0, 0, StartPhase.INCUBACION);
+        start(player.getRandom(), data, condition, rule, food, 0, 0, StartPhase.INCUBATION);
     }
 
-    enum StartPhase { INCUBACION, INICIAL, AGUDO }
+    enum StartPhase { INCUBATION, INITIAL, ACUTE }
 
     static CompoundTag start(RandomSource random, CompoundTag data, Condition condition, AcquisitionRules.Disease rule,
                              boolean food, int seconds, int grade, StartPhase phase) {
         var cases = data.getCompound("cases");
         if (!hasSpace(data, food) || hasCurrentCase(data, condition)) return null;
         if (grade < 0 || grade > 5 || grade > 0 && rule.severity()[grade - 1] == 0) return null;
-        boolean acute = phase == StartPhase.AGUDO;
+        boolean acute = phase == StartPhase.ACUTE;
         int incubation = 0;
-        if (phase == StartPhase.INCUBACION) {
+        if (phase == StartPhase.INCUBATION) {
             int min = rule.incubation()[0];
             int max = rule.incubation()[1];
             if (seconds != 0) {
@@ -184,7 +220,7 @@ final class NaturalCases {
         state.putLong("end", age + duration);
         state.putInt("severity", grade == 0 ? severity(rule.severity(), random.nextDouble()) : grade - 1);
         cases.put(condition.id, state);
-        if (rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
+        if (condition.primary() && rule.chronic()) data.getCompound("relapses").putLong(condition.id, age + duration + rule.relapseSeconds());
         data.getCompound("history").putBoolean(condition.id, true);
         return state;
     }
@@ -206,7 +242,7 @@ final class NaturalCases {
                            DebugMonitor.Session debug, AcquisitionRules rules) {
         if (state.getBoolean("rolledComplication")) return;
         state.putBoolean("rolledComplication", true);
-        if (debug != null) debug.begin("Complicación " + condition.id);
+        if (debug != null) debug.begin(label("complication") + " " + DebugText.disease(condition.id));
         rollComplication(random, data, state, condition, rules.disease(condition), debug, rules);
     }
 
@@ -277,7 +313,7 @@ final class NaturalCases {
         if (!AcquisitionConfig.COMPLICATIONS.get() || multiplier == 0 || state.getInt("severity") == 0
                 || rule.complications().isEmpty()) {
             if (debug != null) debug.skip(!AcquisitionConfig.COMPLICATIONS.get() || multiplier == 0
-                    ? "desactivada" : state.getInt("severity") == 0 ? "asintomática" : "sin complicaciones posibles");
+                    ? label("disabled") : state.getInt("severity") == 0 ? label("asymptomatic") : label("no_complications"));
             return;
         }
         double factor = switch (state.getInt("severity")) {
@@ -289,25 +325,26 @@ final class NaturalCases {
         };
         double[] weights = new double[CONDITIONS.length];
         for (Condition candidate : CONDITIONS) {
+            if (candidate.reserved()) continue;
             if (candidate == primary ? state.getInt("severity") < maxSeverity(rule) : !hasCurrentCase(data, candidate)) {
                 weights[candidate.ordinal()] = Math.min(1, rule.complications().getOrDefault(candidate.id, 0.0) * factor * multiplier);
             }
         }
         double total = java.util.Arrays.stream(weights).sum();
         if (total == 0) {
-            if (debug != null) debug.skip("sin candidatos compatibles");
+            if (debug != null) debug.skip(label("no_compatible"));
             return;
         }
         double draw = random.getAsDouble();
         int selected = AcquisitionRoll.choose(draw, weights);
         if (selected >= 0) applyComplication(state, primary, CONDITIONS[selected], false);
         if (debug != null) {
-            var detail = new StringBuilder("Multiplicador ×").append(DebugText.number(multiplier))
-                    .append(" · grado ×").append(DebugText.number(factor));
+            var detail = new StringBuilder(label("multiplier") + " ×").append(DebugText.number(multiplier))
+                    .append(" · " + label("grade_factor") + " ×").append(DebugText.number(factor));
             for (var entry : rule.complications().entrySet()) {
                 var target = Condition.fromId(entry.getKey());
-                detail.append("\n# Candidato: ").append(target.id).append("\nBase: ").append(DebugText.percent(entry.getValue()))
-                        .append("\nFinal: ").append(DebugText.percent(weights[target.ordinal()] / Math.max(1, total)));
+                detail.append("\n# " + label("candidate") + ": ").append(DebugText.disease(target.id)).append("\n" + label("base") + ": ").append(DebugText.percent(entry.getValue()))
+                        .append("\n" + label("final") + ": ").append(DebugText.percent(weights[target.ordinal()] / Math.max(1, total)));
             }
             debug.result(Math.min(1, rule.complications().values().stream().mapToDouble(Double::doubleValue).sum()),
                     Math.min(1, total), draw, selected < 0 ? null : CONDITIONS[selected], false, detail.toString(), rules, null);
@@ -336,7 +373,7 @@ final class NaturalCases {
                 severity = Math.max(severity, state.getInt("severity"));
             }
         }
-        player.displayClientMessage(Component.literal(visible == 0 ? "Vitalis · Sin síntomas activos"
-                : "Vitalis · Casos con síntomas: " + visible + " · Nivel máximo: " + severity), true);
+        player.displayClientMessage(visible == 0 ? Component.translatable("clinical.vitalis.clear")
+                : Component.translatable("clinical.vitalis.summary", visible, severity), true);
     }
 }

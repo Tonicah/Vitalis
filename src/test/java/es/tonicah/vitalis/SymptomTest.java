@@ -13,14 +13,12 @@ class SymptomTest {
         var used=EnumSet.noneOf(Symptom.class);
         for (Condition c:Condition.values()) {
             var profile=Symptom.profile(c);
-            if (c == Condition.CONJUNCTIVITIS) assertEquals(List.of(Symptom.SNIFF), profile);
-            else assertTrue(profile.size()>=2);
+            assertTrue(profile.size()>=2);
             assertEquals(profile.size(),new HashSet<>(profile).size());
             used.addAll(profile);
             assertTrue(Symptom.active(c,0,50).isEmpty());
         }
         assertEquals(EnumSet.allOf(Symptom.class),used);
-        assertTrue(Symptom.active(Condition.COVID,900,10).isEmpty());
         assertEquals(Symptom.profile(Condition.PNEUMONIA),Symptom.active(Condition.FLU,1200,95));
         assertEquals(Symptom.profile(Condition.FLU),Symptom.active(Condition.FLU,1220,95));
         assertTrue(Symptom.RING.privateSound());
@@ -94,13 +92,16 @@ class SymptomTest {
 
     @Test void identicalProfilesAndSurvivorRespectTheSameClock() {
         var data = new CompoundTag();
-        var a = symptoms(Condition.CONJUNCTIVITIS, new CompoundTag(), null);
-        var b = symptoms(Condition.CONJUNCTIVITIS, new CompoundTag(), null);
+        var a = symptoms(Condition.SINUSITIS, new CompoundTag(), null);
+        var b = symptoms(Condition.SINUSITIS, new CompoundTag(), null);
         assertNull(at(data, 0, a, b));
-        assertEquals(Symptom.SNIFF, at(data, 3, a, b).cue());
+        assertEquals(Symptom.SNEEZE, at(data, 3, a, b).cue());
         assertNull(at(data, 6, a, b));
+        var clock = data.getCompound("cueClock");
+        assertEquals(33L, clock.getLong(Symptom.SNEEZE.name()));
+        clock.putLong(Symptom.SNIFF.name(), 34L);
         assertNull(at(data, 32, b));
-        assertEquals(Symptom.SNIFF, at(data, 33, b).cue());
+        assertEquals(Symptom.SNEEZE, at(data, 33, b).cue());
     }
 
     @Test void disjointComplicationAlternatesAndOtherCasesKeepTheirTurn() {

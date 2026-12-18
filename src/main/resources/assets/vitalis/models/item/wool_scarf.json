@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "vitalis:item/case_covid"
+    "layer0": "vitalis:item/wool_scarf"
   }
 }

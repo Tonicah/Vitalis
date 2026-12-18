@@ -23,7 +23,7 @@ class ConditionTest {
         assertNull(Condition.fromId("unknown"));
     }
     @Test void criticalWindowAndSafetySwitch() {
-        assertEquals(26,Condition.values().length);
+        assertEquals(23,Condition.values().length);
         for(Condition c:Condition.values()) for(int roll:new int[]{0,19,20,49,50,64,65,74,75,89,90,99}) {
             int pulses=0;
             for(int t=2700;t>0;t--) {
@@ -39,8 +39,7 @@ class ConditionTest {
         }
         assertFalse(Condition.COLD.critical(800,99));
         assertTrue(Condition.PLAGUE.critical(800,0));
-        assertFalse(Condition.COVID.critical(800,0));
-        assertTrue(Condition.COVID.complication(75));
-        assertTrue(Condition.FLU1918.complication(50));
+        assertFalse(Condition.FLU.complication(89));
+        assertTrue(Condition.FLU.complication(90));
     }
 }

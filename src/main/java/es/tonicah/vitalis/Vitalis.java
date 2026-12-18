@@ -30,10 +30,13 @@ public class Vitalis {
         container.registerConfig(ModConfig.Type.SERVER, AcquisitionConfig.SPEC, "vitalis-acquisition.toml");
         container.registerConfig(ModConfig.Type.CLIENT, VisionSettings.SPEC, "vitalis-vision-client.toml");
         CaseEffect.register(bus);
+        ColdParticles.register(bus);
         CaseSounds.register(bus);
         bus.addListener(GesturePayload::register);
         bus.addListener(VisionPayload::register);
         bus.addListener(DebugPayload::register);
+        bus.addListener(ClothingPayload::register);
+        NeoForge.EVENT_BUS.addListener(ClothingPayload::login);
         NeoForge.EVENT_BUS.addListener(VisionPayload::changeDimension);
         FaceState.register(bus);
         var blocks = DeferredRegister.createBlocks("vitalis");
@@ -46,21 +49,23 @@ public class Vitalis {
         for (Condition condition : Condition.values()) {
             items.register("case_" + condition.id, () -> new ClinicalItem(condition));
         }
-        items.register("basic_mask", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.HELMET,
-                new Item.Properties().durability(64)));
-        items.register("advanced_mask", () -> new ArmorItem(ArmorMaterials.IRON, ArmorItem.Type.HELMET,
-                new Item.Properties().durability(128)));
-        items.register("bio_suit", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.CHESTPLATE,
+        for (var garment : Garment.values()) {
+            if (!garment.id.startsWith("bio_")) items.register(garment.id, garment::create);
+        }
+        items.register("bio_suit", () -> new BioArmor(ArmorItem.Type.CHESTPLATE,
                 new Item.Properties().durability(256)));
-        items.register("bio_leggings", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.LEGGINGS,
+        items.register("bio_leggings", () -> new BioArmor(ArmorItem.Type.LEGGINGS,
                 new Item.Properties().durability(256)));
-        items.register("bio_boots", () -> new ArmorItem(ArmorMaterials.LEATHER, ArmorItem.Type.BOOTS,
+        items.register("bio_boots", () -> new BioArmor(ArmorItem.Type.BOOTS,
                 new Item.Properties().durability(256)));
         DeferredRegister<CreativeModeTab> tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "vitalis");
         tabs.register("equipment", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.vitalis"))
                 .icon(() -> scope.get().getDefaultInstance())
-                .displayItems((params, output) -> items.getEntries().forEach(item -> output.accept(item.get())))
+                .displayItems((params, output) -> items.getEntries().forEach(item -> {
+                    String path = item.getId().getPath();
+                    if (!path.startsWith("case_") || Condition.fromId(path.substring(5)).primary()) output.accept(item.get());
+                }))
                 .build());
         tabs.register(bus);
         NeoForge.EVENT_BUS.addListener(ClinicalItem::tick);
@@ -68,6 +73,18 @@ public class Vitalis {
         NaturalDiseaseEvents.register();
         blocks.register(bus);
         items.register(bus);
+    }
+
+    private static final class BioArmor extends ArmorItem {
+        BioArmor(ArmorItem.Type type, Item.Properties properties) {
+            super(ArmorMaterials.LEATHER, type, properties);
+        }
+
+        @Override public net.minecraft.resources.ResourceLocation getArmorTexture(net.minecraft.world.item.ItemStack stack,
+                net.minecraft.world.entity.Entity entity, net.minecraft.world.entity.EquipmentSlot slot,
+                net.minecraft.world.item.ArmorMaterial.Layer layer, boolean innerModel) {
+            return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("vitalis", "textures/entity/blank.png");
+        }
     }
 
     static final class Microscope extends Block {

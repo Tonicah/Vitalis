@@ -30,7 +30,28 @@ final class VisionOverlay {
     private static int interval, episode;
     private static LocalPlayer overridden;
     private static float original, previous;
-    private static float fever, irritation, darkness;
+    private static float fever, irritation, darkness, glare, previousGlare;
+    private static ResourceLocation veil;
+    private static boolean missingVeil;
+
+    private static ResourceLocation whiteVeil(Minecraft client) {
+        if (veil == null) {
+            try (var stream = client.getResourceManager().open(IRRITATION)) {
+                var image = com.mojang.blaze3d.platform.NativeImage.read(stream);
+                for (int y = 0; y < image.getHeight(); y++) {
+                    for (int x = 0; x < image.getWidth(); x++) {
+                        image.setPixelRGBA(x, y, image.getPixelRGBA(x, y) | 0x00ffffff);
+                    }
+                }
+                veil = client.getTextureManager().register("vitalis_migraine",
+                        new net.minecraft.client.renderer.texture.DynamicTexture(image));
+            } catch (java.io.IOException error) {
+                com.mojang.logging.LogUtils.getLogger().warn("Vitalis: {}", IRRITATION, error);
+                missingVeil = true;
+            }
+        }
+        return veil;
+    }
     private static float previousFever, previousIrritation, previousDarkness;
 
     @EventBusSubscriber(modid = "vitalis", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
@@ -50,7 +71,7 @@ final class VisionOverlay {
         var current = Minecraft.getInstance().player;
         if (current != player) {
             player = current;
-            fever = irritation = darkness = 0;
+            fever = irritation = darkness = glare = previousGlare = 0;
             interval = episode = 0;
         }
         var target = current == null || !current.isAlive() ? VisionProfile.CLEAR : VisionPayload.received(current);
@@ -63,6 +84,10 @@ final class VisionOverlay {
             episode = 80;
             interval = 0;
         }
+        previousGlare = glare;
+        int light = target.photosensitivity() == 0 ? 0
+                : current.level().getMaxLocalRawBrightness(net.minecraft.core.BlockPos.containing(current.getEyePosition()));
+        glare = approach(glare, target.glare(light));
         previousFever = fever;
         previousIrritation = irritation;
         previousDarkness = darkness;
@@ -119,7 +144,8 @@ final class VisionOverlay {
         float preference = VisionSettings.INTENSITY.get().floatValue();
         float sweat = Mth.lerp(partial, previousFever, fever) * preference;
         float eyes = Mth.lerp(partial, previousIrritation, irritation) * preference;
-        if (sweat <= 0 && eyes <= 0) return;
+        float white = Mth.lerp(partial, previousGlare, glare) * preference;
+        if (sweat <= 0 && eyes <= 0 && white <= 0) return;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         RenderSystem.enableBlend();
@@ -128,6 +154,10 @@ final class VisionOverlay {
             float opacity = eyes * (.72f + .12f * eyes);
             graphics.setColor(1f, 1f, 1f, opacity);
             graphics.blit(IRRITATION, 0, 0, width, height, 0f, 0f, 128, 128, 128, 128);
+        }
+        if (white > 0 && !missingVeil && whiteVeil(client) != null) {
+            graphics.setColor(1f, 1f, 1f, white * (.72f + .12f * white));
+            graphics.blit(veil, 0, 0, width, height, 0f, 0f, 128, 128, 128, 128);
         }
         if (sweat > 0) {
             int tick = player.tickCount % 100;

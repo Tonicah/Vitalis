@@ -1,0 +1,11 @@
+{
+  "categories": {
+    "safe": 0.0,
+    "raw_fish": 0.02,
+    "raw_meat": 0.04,
+    "raw_poultry": 0.08,
+    "contaminated_food": 0.5,
+    "rotten_food": 0.8
+  },
+  "customFoods": {}
+}

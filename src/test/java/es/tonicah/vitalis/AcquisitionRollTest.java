@@ -53,14 +53,16 @@ class AcquisitionRollTest {
     @Test
     void bundledRulesCoverAllConditionsAndRejectInvalidProbabilities() throws IOException {
         var rules = AcquisitionRules.defaults();
-        assertEquals(26, rules.diseases().size());
-        assertEquals(.0003, rules.diseases().values().stream()
+        assertEquals(23, rules.diseases().size());
+        assertEquals(.00027, rules.diseases().values().stream()
+                .mapToDouble(AcquisitionRules.Disease::spontaneous).sum(), 1e-10);
+        assertEquals(.000222, Condition.CATALOG.stream().map(rules::disease)
                 .mapToDouble(AcquisitionRules.Disease::spontaneous).sum(), 1e-10);
         assertEquals(21600, rules.disease(Condition.CHICKENPOX).immunity());
         var invalidFood = new ArrayList<>(rules.food());
         invalidFood.add(new AcquisitionRules.Food(List.of("minecraft:carrot"), 1.01, false));
         var invalid = new AcquisitionRules(rules.diseases(), rules.mobs(), rules.environment(), invalidFood,
-                rules.gear(), rules.miningBlocks(), rules.rarity());
+                rules.gear(), rules.miningBlocks(), rules.rarity(), rules.foodCategories());
         assertThrows(IllegalArgumentException.class, invalid::validated);
     }
     @Test void exactCutsAndZeroWeightsPreserveBothVectors() {

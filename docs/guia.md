@@ -2,7 +2,7 @@
 
 [Volver al índice](../README.md) · [Hoja de ruta](../ROADMAP.md)
 
-**¿Cuánto tardas en romper un bloque cuando tienes corrupción de Sculk?** Prueba uno de los 26 casos de Vitalis, consulta tu ficha y observa cómo cambian tus habilidades. Si juegas en compañía, otros jugadores pueden ver las gotas de sudor y escuchar los síntomas de tu personaje.
+**¿Cuánto tardas en romper un bloque cuando tienes corrupción de Sculk?** Prueba una de las 13 enfermedades principales de Vitalis, consulta tu ficha y observa cómo cambian tus habilidades. Si juegas en compañía, otros jugadores pueden ver las gotas de sudor y escuchar los síntomas de tu personaje.
 
 > [!WARNING]
 > **Algunos casos pueden matar a tu personaje en supervivencia.** Antes de empezar, prepara una ficha clínica. Para cancelar la prueba, agáchate y haz clic derecho al aire con la ficha en la mano.
@@ -22,53 +22,42 @@ Abre la pestaña **Vitalis** en creativo o combina los ingredientes en cualquier
 
 También puedes combinar papel con tierra para la fiebre del pantano o con pedernal para la cristalización del End. Los objetos de prueba son reutilizables.
 
-## Los 26 frascos
+## Catálogo de enfermedades
 
 Cada frasco **activa una enfermedad**. El vidrio, la tapa y el dibujo de la etiqueta ayudan a distinguir las muestras. En esta versión, la gravedad se consulta en la ficha clínica. El símbolo de una cruz tampoco indica que el frasco sea un remedio.
 
-<p align="center">
-  <a href="Vitalis-frascos.png"><img src="Vitalis-frascos.png" width="600" alt="Guía numerada de las 26 muestras de Vitalis. Los nombres y efectos se detallan en la tabla siguiente."></a>
-</p>
+**13 enfermedades principales y 2 complicaciones exclusivas.** El resfriado puede causar sinusitis u otitis media. La neumonía también puede aparecer por sí sola o como complicación de gripe o bronquitis. Las complicaciones comparten la plaza del caso principal.
+
+Con migraña, la luz intensa acentúa un velo blanco en primera persona. Busca un lugar oscuro para aliviarlo mientras sigue el curso del caso. Puedes graduarlo con `firstPersonSymptomIntensity`.
 
 <details>
-<summary><strong>Consultar los 26 casos y sus penalizaciones en el orden de la imagen</strong></summary>
+<summary><strong>Ver los 13 frascos y sus penalizaciones</strong></summary>
 
 Los porcentajes indican la reducción máxima de cada atributo durante el caso principal. Un guion indica que ese atributo no se reduce directamente. La columna de curación incluye todas las fuentes que pasan por el evento de curación del juego.
 
-| N.º | Caso | Movimiento | Minado | Vel. de ataque | Curación |
+| Frasco | Caso | Movimiento | Minado | Vel. de ataque | Curación |
 | ---: | :--- | ---: | ---: | ---: | ---: |
-| 01 | Anemia ferropénica | 15 % | — | 15 % | 15 % |
-| 02 | Apendicitis | 40 % | 20 % | 20 % | 55 % |
-| 03 | Artritis reumatoide | 15 % | 30 % | 25 % | — |
-| 04 | Asma | 25 % | 10 % | — | — |
-| 05 | Bronquitis aguda | 10 % | 20 % | — | — |
-| 06 | Varicela | 10 % | 15 % | — | — |
-| 07 | Resfriado común | 5 % | — | — | — |
-| 08 | Conjuntivitis | — | 8 % | 5 % | — |
-| 09 | COVID-19 | 30 % | 25 % | 10 % | 30 % |
-| 10 | Cristalización del End | — | — | 30 % | — |
-| 11 | Gripe | 20 % | 20 % | 15 % | — |
-| 12 | Gripe española de 1918 | 40 % | 50 % | 35 % | 80 % |
-| 13 | Gastroenteritis | 10 % | — | — | 20 % |
-| 14 | Gota | 35 % | — | — | — |
-| 15 | Hipotiroidismo | 10 % | 15 % | — | — |
-| 16 | Malaria | 30 % | 20 % | 20 % | 60 % |
-| 17 | Enfermedad de Ménière | 25 % | 10 % | — | — |
-| 18 | Migraña | — | 25 % | 15 % | — |
-| 19 | Otitis media | — | 10 % | 10 % | — |
-| 20 | Peste bubónica | 45 % | 30 % | 40 % | 100 % |
-| 21 | Neumonía | 35 % | 30 % | 20 % | 65 % |
-| 22 | Corrupción de Sculk | — | 30 % | — | — |
-| 23 | Herpes zóster | 15 % | 15 % | 10 % | — |
-| 24 | Sinusitis | — | 10 % | — | — |
-| 25 | Cálculos renales | 35 % | 25 % | 10 % | — |
-| 26 | Fiebre del pantano | 30 % | — | — | — |
+| ![asthma](../src/main/resources/assets/vitalis/textures/item/case_asthma.png) | Asma | 25 % | 10 % | — | — |
+| ![bronchitis](../src/main/resources/assets/vitalis/textures/item/case_bronchitis.png) | Bronquitis aguda | 10 % | 20 % | — | — |
+| ![chickenpox](../src/main/resources/assets/vitalis/textures/item/case_chickenpox.png) | Varicela | 10 % | 15 % | — | — |
+| ![cold](../src/main/resources/assets/vitalis/textures/item/case_cold.png) | Resfriado común | 5 % | — | — | — |
+| ![end](../src/main/resources/assets/vitalis/textures/item/case_end.png) | Cristalización del End | — | — | 30 % | — |
+| ![flu](../src/main/resources/assets/vitalis/textures/item/case_flu.png) | Gripe | 20 % | 20 % | 15 % | — |
+| ![gastroenteritis](../src/main/resources/assets/vitalis/textures/item/case_gastroenteritis.png) | Gastroenteritis | 10 % | — | — | 20 % |
+| ![malaria](../src/main/resources/assets/vitalis/textures/item/case_malaria.png) | Malaria | 30 % | 20 % | 20 % | 60 % |
+| ![migraine](../src/main/resources/assets/vitalis/textures/item/case_migraine.png) | Migraña | — | 25 % | 15 % | — |
+| ![plague](../src/main/resources/assets/vitalis/textures/item/case_plague.png) | Peste bubónica | 45 % | 30 % | 40 % | 100 % |
+| ![pneumonia](../src/main/resources/assets/vitalis/textures/item/case_pneumonia.png) | Neumonía | 35 % | 30 % | 20 % | 65 % |
+| ![sculk](../src/main/resources/assets/vitalis/textures/item/case_sculk.png) | Corrupción de Sculk | — | 30 % | — | — |
+| ![swamp](../src/main/resources/assets/vitalis/textures/item/case_swamp.png) | Fiebre del pantano | 30 % | — | — | — |
 
 - **Peste bubónica** puede reducir hasta seis corazones de vida máxima. Al recuperar la capacidad, los corazones quedan por rellenar.
-- **Gripe, gripe de 1918 y COVID-19** pueden añadir una neumonía secundaria. Algunos casos de COVID-19 son asintomáticos.
+- **Gripe** puede añadir una neumonía secundaria durante la prueba.
 - **Gastroenteritis** acelera el agotamiento. Algunos síntomas respiratorios interrumpen el sprint.
 
 </details>
+
+**Desarrollo y partidas antiguas.** Los operadores conservan los frascos de las dos complicaciones y las [ocho reservas](design/fase-01-catalogo.md#reservar-para-próximas-fases) mediante `/give`, por ejemplo `/give @s vitalis:case_otitis`. Para probar la complicación real, usa `/vitalis complication @s otitis` durante un resfriado agudo compatible. Antes de actualizar, [prueba una copia](design/contagios.md#actualizar-una-instalación-anterior).
 
 ## Evolución de una prueba
 
@@ -83,7 +72,7 @@ La ficha indica **0** si no hay síntomas y **I–V** según la gravedad. Con el
 <details>
 <summary><strong>Qué casos pueden alcanzar el nivel V</strong></summary>
 
-Neumonía, apendicitis, peste bubónica, malaria, gripe de 1918 y algunos casos de COVID-19 o gripe complicada. El periodo crítico comienza cuando quedan 45 segundos. En supervivencia, el juego puede aplicar cinco pulsos de seis puntos de daño mágico, separados por dos segundos. Creativo y espectador quedan exentos de esos pulsos.
+Neumonía, peste bubónica, malaria y gripe complicada entre los frascos del catálogo. El periodo crítico comienza cuando quedan 45 segundos. En supervivencia, el juego puede aplicar cinco pulsos de seis puntos de daño mágico, separados por dos segundos. Creativo y espectador quedan exentos de esos pulsos.
 
 </details>
 

@@ -1,0 +1,111 @@
+{
+  "maxProtection": 95,
+  "items": {
+    "vitalis:straw_hat": {
+      "protection": {
+        "heat": 35
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:wool_hat": {
+      "protection": {
+        "cold": 35
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:basic_mask": {
+      "protection": {
+        "respiratory": 50,
+        "mining": 50
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:advanced_mask": {
+      "protection": {
+        "respiratory": 85,
+        "mining": 85
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:mosquito_veil": {
+      "protection": {
+        "insects": 50
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:wool_scarf": {
+      "protection": {
+        "cold": 20
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:breathable_jacket": {
+      "protection": {
+        "heat": 60
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:winter_coat": {
+      "protection": {
+        "cold": 60
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:raincoat": {
+      "protection": {
+        "rain": 75
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:mosquito_jacket": {
+      "protection": {
+        "insects": 65
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:thermal_pants": {
+      "protection": {
+        "cold": 25
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:rain_boots": {
+      "protection": {
+        "rain": 35
+      },
+      "wearOnPrevention": true
+    },
+    "vitalis:waders": {
+      "protection": {
+        "water": 60,
+        "swamp": 60
+      },
+      "wearOnPrevention": true
+    },
+    "minecraft:leather_helmet": {
+      "protection": {
+        "cold": 10
+      },
+      "wearOnPrevention": false
+    },
+    "minecraft:leather_chestplate": {
+      "protection": {
+        "cold": 20
+      },
+      "wearOnPrevention": false
+    },
+    "minecraft:leather_leggings": {
+      "protection": {
+        "cold": 10
+      },
+      "wearOnPrevention": false
+    },
+    "minecraft:leather_boots": {
+      "protection": {
+        "cold": 10
+      },
+      "wearOnPrevention": false
+    }
+  },
+  "tags": {}
+}

@@ -1,0 +1,62 @@
+{
+  "maxProtection": 95,
+  "clothing": {
+    "straw_hat": {
+      "heat": 35
+    },
+    "wool_hat": {
+      "cold": 35
+    },
+    "basic_mask": {
+      "respiratory": 50,
+      "mining": 50
+    },
+    "advanced_mask": {
+      "respiratory": 85,
+      "mining": 85
+    },
+    "mosquito_veil": {
+      "insects": 50
+    },
+    "wool_scarf": {
+      "cold": 20
+    },
+    "breathable_jacket": {
+      "heat": 60
+    },
+    "winter_coat": {
+      "cold": 60
+    },
+    "raincoat": {
+      "rain": 75
+    },
+    "mosquito_jacket": {
+      "insects": 65
+    },
+    "thermal_pants": {
+      "cold": 25
+    },
+    "rain_boots": {
+      "rain": 35
+    },
+    "waders": {
+      "water": 60,
+      "swamp": 60
+    }
+  },
+  "customEquipment": {
+    "minecraft:leather_helmet": {
+      "cold": 10
+    },
+    "minecraft:leather_chestplate": {
+      "cold": 20
+    },
+    "minecraft:leather_leggings": {
+      "cold": 10
+    },
+    "minecraft:leather_boots": {
+      "cold": 10
+    }
+  },
+  "customTags": {}
+}

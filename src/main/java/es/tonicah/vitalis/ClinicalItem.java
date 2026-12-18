@@ -95,20 +95,20 @@ final class ClinicalItem extends Item {
         }
     }
 
-    private static void msg(ServerPlayer p,String text,boolean red) {
-        p.displayClientMessage(Component.literal(text).withStyle(red?ChatFormatting.RED:ChatFormatting.AQUA),true);
+    private static void msg(ServerPlayer p,net.minecraft.network.chat.MutableComponent text,boolean red) {
+        p.displayClientMessage(text.withStyle(red?ChatFormatting.RED:ChatFormatting.AQUA),true);
     }
     private static void report(ServerPlayer p,Condition c,int t,int roll) {
-        if(c==null || Condition.phase(t)==null) { msg(p,"Vitalis · Sin enfermedad activa",false); return; }
+        if(c==null || Condition.phase(t)==null) { msg(p,Component.translatable("clinical.vitalis.empty"),false); return; }
         boolean risk=c.critical(t,roll);
-        String stage=risk ? (LETHAL.get()?"¡Riesgo vital!":"Crítico sin daño") :
-                c.factor(t,roll)==0?"Sin síntomas":Condition.phase(t).label;
-        msg(p,c.title+" · "+stage+" · "+(t+19)/20+" s",risk);
+        String stage = risk ? (LETHAL.get() ? "clinical.vitalis.danger" : "clinical.vitalis.safe") :
+                c.factor(t,roll)==0 ? "clinical.vitalis.asymptomatic" : Condition.phase(t).key();
+        msg(p,Component.translatable("clinical.vitalis.report", Condition.display(c.id), Component.translatable(stage), (t+19)/20),risk);
     }
-    private static String value(ServerPlayer p,Holder<Attribute> key,String name) {
+    private static Component value(ServerPlayer p,Holder<Attribute> key,String name) {
         var a=p.getAttribute(key);
         var m=a==null?null:a.getModifier(ID);
-        return m==null?"":" · "+name+" −"+Math.round(-m.amount()*100)+"%";
+        return m == null ? Component.empty() : Component.translatable("clinical.vitalis." + name, Math.round(-m.amount()*100));
     }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
@@ -120,33 +120,35 @@ final class ClinicalItem extends Item {
             int t=state.getInt("ticks"),roll=state.getInt("roll");
             Condition selected=scenario;
             if(catalog) {
-                Condition[] options=Condition.values();
-                int index=Math.floorMod(data.getInt(INDEX),options.length);
-                if(p.isShiftKeyDown()) {
-                    index=(index+1)%options.length;
-                    data.putInt(INDEX,index);
-                    msg(p,(index+1)+"/"+options.length+" · "+options[index].title+" · Clic para iniciar",false);
+                var options = Condition.CATALOG;
+                var saved = Condition.fromId(data.getString(INDEX));
+                int index = saved != null ? options.indexOf(saved) : data.contains(INDEX) ? -1 : 0;
+                if(p.isShiftKeyDown() || index < 0) {
+                    index=(index+1)%options.size();
+                    data.putString(INDEX,options.get(index).id);
+                    msg(p,Component.translatable("clinical.vitalis.catalog", index+1, options.size(), Condition.display(options.get(index).id)),false);
                     p.getCooldowns().addCooldown(this,6);
                     return InteractionResultHolder.success(stack);
                 }
-                selected=options[index];
+                selected=options.get(index);
             }
             if(selected==null) {
                 if(p.isShiftKeyDown()) {
                     if (p.hasPermissions(2)) {
                         data.remove(KEY);
                         cancelNatural(p);
-                        msg(p,"Vitalis · Casos y pruebas cancelados",false);
+                        msg(p,Component.translatable("clinical.vitalis.cancelled"),false);
                     } else if (testing(p)) {
                         clear(p);
-                        msg(p,"Vitalis · Frasco cancelado",false);
+                        msg(p,Component.translatable("clinical.vitalis.vial"),false);
                     } else {
-                        msg(p,"Vitalis · La cancelación natural requiere permiso de operador",true);
+                        msg(p,Component.translatable("clinical.vitalis.permission"),true);
                     }
                 } else if(active!=null && Condition.phase(t)!=null) {
-                    msg(p,"Nivel "+active.severity(t,roll)+" · "+(t+19)/20+" s"
-                        +value(p,Attributes.MOVEMENT_SPEED,"Paso")+value(p,Attributes.BLOCK_BREAK_SPEED,"Pico")
-                        +value(p,Attributes.ATTACK_SPEED,"Ataque"),active.critical(t,roll));
+                    msg(p,Component.translatable("clinical.vitalis.level",active.severity(t,roll),(t+19)/20)
+                        .append(value(p,Attributes.MOVEMENT_SPEED,"walk"))
+                        .append(value(p,Attributes.BLOCK_BREAK_SPEED,"mine"))
+                        .append(value(p,Attributes.ATTACK_SPEED,"attack")),active.critical(t,roll));
                 } else NaturalCases.chart(p);
             } else {
                 clear(p);
@@ -159,7 +161,7 @@ final class ClinicalItem extends Item {
                 apply(p,selected,Condition.DURATION,roll);
                 report(p,selected,Condition.DURATION,roll);
                 if(LETHAL.get() && (selected.grade==4 || selected==Condition.FLU))
-                    p.sendSystemMessage(Component.literal("Vitalis · Esta prueba puede ser mortal. Para detenerla, usa la ficha clínica agachado.").withStyle(ChatFormatting.GOLD));
+                    p.sendSystemMessage(Component.translatable("clinical.vitalis.warning").withStyle(ChatFormatting.GOLD));
                 p.getCooldowns().addCooldown(this,15);
             }
         }
@@ -188,7 +190,7 @@ final class ClinicalItem extends Item {
         if (t % 160 == 0) {
             var signal = lungs ? Condition.Signal.BREATH : c.signal;
             penalize(p, signal);
-            emitParticle(p, signal, null);
+            emitParticle(p, signal, c == Condition.COLD, null);
         }
     }
 
@@ -211,7 +213,7 @@ final class ClinicalItem extends Item {
         }
     }
 
-    private static void emitParticle(ServerPlayer p, Condition.Signal signal,
+    private static void emitParticle(ServerPlayer p, Condition.Signal signal, boolean smallSneeze,
                                      java.util.Set<net.minecraft.core.particles.SimpleParticleType> emitted) {
         if(VISUAL.get() && signal != Condition.Signal.SKIN
                 && signal != Condition.Signal.EAR) {
@@ -225,7 +227,8 @@ final class ClinicalItem extends Item {
                 default -> ParticleTypes.SPLASH;
             };
             if (emitted != null && !emitted.add(particle)) return;
-            p.serverLevel().sendParticles(particle,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
+            var visual = signal.sneezeScale(smallSneeze) < 1f ? ColdParticles.SNEEZE.get() : particle;
+            p.serverLevel().sendParticles(visual,p.getX(),p.getEyeY()-.15,p.getZ(),3,.22,.07,.22,.018);
         }
     }
 
@@ -242,6 +245,7 @@ final class ClinicalItem extends Item {
         var effects = new EnumMap<Condition, Integer>(Condition.class);
         long age = data.getLong("age");
         NaturalCases.Symptoms pulse = null;
+        boolean smallSneeze = false;
         var vision = VisionProfile.CLEAR;
         for (var symptom : symptoms) {
             var condition = symptom.condition();
@@ -252,9 +256,8 @@ final class ClinicalItem extends Item {
             healing = Math.max(healing, condition.heal * intensity / 100);
             if (condition == Condition.PLAGUE) maxHealth = -12 * intensity;
             effects.merge(condition, symptom.seconds() * 20, Math::max);
-            boolean acuteCritical = symptom.severity() == 4
-                    && Condition.phase(symptom.phaseTicks()) == Condition.Phase.PEAK;
-            if (acuteCritical && pulse == null) pulse = symptom;
+            smallSneeze |= condition == Condition.COLD;
+            pulse = NaturalCases.selectPulse(pulse, symptom);
             int grade = switch (Condition.phase(symptom.phaseTicks())) {
                 case EARLY -> Math.min(2, symptom.severity() + 1);
                 case PEAK -> symptom.severity() + 1;
@@ -272,7 +275,7 @@ final class ClinicalItem extends Item {
                 }
                 if (age % 8 == 0) {
                     var emitted = new java.util.HashSet<net.minecraft.core.particles.SimpleParticleType>();
-                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, emitted);
+                    for (var symptom : symptoms) emitParticle(player, symptom.condition().signal, smallSneeze, emitted);
                 }
             }
             if (age % 8 == 0) penalize(player, dominant.get().condition().signal);
@@ -309,9 +312,9 @@ final class ClinicalItem extends Item {
         apply(p,c,t,roll);
         symptoms(p,c,t,roll);
         CaseSounds.tick(p,state,c,t,roll,AUDIO.get() ? VOLUME.get().floatValue() : 0f, GESTURES.get());
-        if(t==1200 && c.complication(roll)) msg(p,"Complicación · Neumonía",true);
+        if(t==1200 && c.complication(roll)) msg(p,Component.translatable("clinical.vitalis.complication", Condition.display(Condition.PNEUMONIA.id)),true);
         if(t==1800 || t==600 || (c.critical(t,roll) && t%40==20)) report(p,c,t,roll);
         if(c.damagePulse(t,roll,LETHAL.get()) && !p.isCreative() && !p.isSpectator())
-            p.hurt(p.damageSources().magic(),6f);
+            NaturalDiseaseEvents.testDamage(p, c.complication(roll) ? Condition.PNEUMONIA : c);
     }
 }

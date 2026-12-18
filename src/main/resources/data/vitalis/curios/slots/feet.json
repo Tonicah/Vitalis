@@ -1,0 +1,9 @@
+{
+  "order": 202,
+  "size": 1,
+  "operation": "SET",
+  "render_toggle": true,
+  "validators": [
+    "curios:tag"
+  ]
+}
