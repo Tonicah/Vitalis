@@ -1,8 +1,20 @@
 # Vitalis · Fase 01-B — Equipamiento de prevención
 
-**Estado: diseño acordado con Tonicah el 18/12/2026; pendiente de implementación y validación.**
+**Estado: implementada la fase 01-B en el PR #2. Validación en Minecraft pendiente.**
 
 Rama de trabajo: `vitalis/fase-01-idiomas`, PR #2. Mantener la versión y la adquisición natural deshabilitada de fábrica. No fusionar con main ni iniciar la fase 02. Leer [AGENTS.md](../../AGENTS.md) y consultar solo los archivos de código y pruebas relacionados con este bloque. [Hoja de ruta](../../ROADMAP.md) · [Catálogo vigente](fase-01-catalogo.md) · [Motor de adquisición](contagios.md) · [Protocolo de regresión](regresion.md).
+
+## Uso de esta revisión
+
+En el primer arranque, el servidor crea `config/vitalis-clothing.json`. Reiniciar después de editarlo. Se envían los perfiles al cliente al entrar. No hay escaneos adicionales. La quinta sección del monitor muestra equipo, reducciones por factor, última comparación de riesgos de entorno o proximidad y desgaste observado en la última prevención de la sesión. Inicio/Fin cambian de sección y Re Pág/Av Pág desplazan el contenido.
+
+- Curios utiliza `head`, `face`, `necklace`, `body`, `legs` y `feet`. Las máscaras antiguas permanecen en `head` con su daño y cantidad. Se lee primero la ranura específica, después la heredada y por último la vanilla. El ojo controla el dibujo incluso cuando hay una segunda máscara. La pieza suplente no suma protección. El traje biológico conserva sus ranuras de armadura y reglas propias.
+- Los perfiles exactos prevalecen. Si hay varias etiquetas, gana la primera por ID en orden lexicográfico. Escribirlas sin `#`. Un perfil que cubra más de un factor activo usa su porcentaje mayor una sola vez. Las reducciones de distintas piezas se multiplican y se aplica el límite global al intento. Por eso el desglose por factor y la reducción neta del intento pueden diferir.
+- La malaria ambiental usa insectos. La fiebre del pantano mantiene sus zonas y añade el factor agua al estar en ella. La exposición general por inmersión sigue su propia tabla. Las vías respiratorias ambientales pueden coincidir con lluvia o frío. Minería usa su factor propio.
+- La configuración de adquisición anterior queda intacta. Al crear el archivo, las reglas originales de mascarillas y cuero se trasladan a perfiles de ropa. Si se habían modificado o eliminado, se omite su plantilla para mantener la personalización. Las reglas heredadas restantes se consultan solo si no existe un perfil en el archivo nuevo. Para pasar una de ellas a ropa, crear su perfil explícito. Los objetos externos solo pierden usos por prevención con `wearOnPrevention: true` y si admiten daño.
+- Los porcentajes de cada factor admiten 0–100 y el límite admite 0 hasta menos de 100. Un límite inválido vuelve a 95. Un perfil inválido se omite con aviso. Un archivo ilegible no se sobrescribe. Los identificadores ausentes se conservan para futuras instalaciones.
+
+[Pruebas, resultados y pendientes](regresion.md#equipamiento-01-b)
 
 ## 1. Objetivo y alcance
 

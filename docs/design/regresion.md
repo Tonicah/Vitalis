@@ -4,6 +4,37 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Equipamiento 01-B
+
+18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions · `bash gradlew build`
+
+| Revisión | Resultado automático |
+| --- | --- |
+| [#117 · 64245d1](https://github.com/Tonicah/Vitalis/actions/runs/50228722272) | Referencia 65/65. |
+| [#119 · b884f5b](https://github.com/Tonicah/Vitalis/actions/runs/50230409240) | Falló la compilación de RegressionTest por la nueva firma de Exposure. No se ejecutaron pruebas. |
+| [#121 · d479273](https://github.com/Tonicah/Vitalis/actions/runs/50230532756) | Adaptada la construcción en la prueba sin cambiar sus aserciones. Build correcto y 71/71. |
+| [#123 · 421313b](https://github.com/Tonicah/Vitalis/actions/runs/50230851798) | Build correcto. `:test` ejecutada, 73/73, cero omisiones. Avisos de API obsoleta en DebugOverlay y VisionOverlay. |
+
+La batería comprueba los cuatro porcentajes de conjuntos, límites, clasificaciones, selección de contribuyentes, prioridad de máscaras, convivencia con el traje, perfiles externos y heredados, recursos de inventario y paridad de 335 claves. La revisión de datos contrastó las cantidades de las once recetas nuevas con el diseño. Ninguna de estas comprobaciones ejecuta una partida ni certifica que Curios cargue los datos o dibuje los modelos.
+
+### Pruebas 79–89 · todas pendientes en Minecraft
+
+Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias de mundo separadas, primero sin Curios y después con él. Anotar versión de Curios, resto de mods, idioma, configuración y captura de cada resultado. Usar supervivencia, permiso 2 y monitor DEBUG. Comprobar primero que una instalación limpia tiene la adquisición natural deshabilitada. Para los sorteos activarla solo en la copia, sin inmunidad de prueba ni protección temporal. Aislar una vía y una condición por vez, aumentar solo su probabilidad en la copia si hace falta y restaurar después. Un frasco o un comando de infección no sustituye al sorteo.
+
+| N.º | Pasos y resultado esperado |
+| --- | --- |
+| 79 | Fabricar las 13 prendas con los materiales de [la tabla](fase-01-equipamiento.md#3-catálogo-básico-aprobado). Verificar iconos, durabilidad inicial, dos recetas antiguas y ausencia de bonificación de combate nueva. |
+| 80 | Sin Curios, probar casco, rostro, torso, piernas y botas en armadura. La bufanda informa de que requiere Curios. Comparar mano, mochila y pieza equipada en DEBUG. |
+| 81 | Con Curios, equipar las seis zonas y armadura normal a la vez. Comprobar que se mantienen otros accesorios y sus capacidades. Alternar cada ojo por separado y comprobar que la protección no cambia. Probar también el espacio cosmético sin prenda funcional. |
+| 82 | Abrir una copia con mascarilla usada en head. Comparar ID, daño y cantidad antes y después de guardar y reconectar. Añadir otra en face y otra en casco. Solo cuenta face. Retirarla y comprobar que vuelve a contar head. |
+| 83 | En tercera persona probar ambos tipos de brazos, giro de cabeza, caminar, agacharse y nadar. Revisar malla, pompón, bufanda, cañas, capucha, guantes, visor y unión entre pantalones y botas. Repetir con armadura y revisar primera persona. |
+| 84 | Aislar calor, frío, lluvia e insectos. Comprobar respectivamente 74 %, 84,4 %, 83,75 % y 82,5 % por factor. Contrastar riesgos y corte con el mismo sorteo. Probar límite 70 % y restaurar 95 %. |
+| 85 | En pantano, manglar y jungla distinguir malaria de fiebre del pantano. Repetir en agua fuera de pantano. Velo y chaqueta reducen insectos, vadeo reduce agua y pantano una sola vez. Mascarilla solo en respiratorio o minería. |
+| 86 | Registrar durabilidad antes y después de fallo natural, adquisición y prevención. Solo la prevención descuenta un punto de cada participante. Combinar frío y lluvia, comprobar última prevención, rotura, guardado y reconexión. Caminar y recibir daño con ropa cotidiana no deben consumir usos. |
+| 87 | Probar ID y dos etiquetas de un mod, objeto no dañable, desgaste externo apagado y encendido, ID ausente, perfil erróneo y archivo anterior personalizado. Reiniciar y comprobar prioridad, avisos, porcentajes y conservación de originales. |
+| 88 | Alternar es_es y en_us. Revisar tooltips, cinco secciones de DEBUG, último riesgo y desgaste, Serene Seasons y Farmer’s Delight con y sin los mods. Repetir alimentación segura, inmunidad, minería y traje biológico. |
+| 89 | En servidor dedicado con dos clientes, usar porcentajes distintos de la configuración local. Verificar que manda el servidor, cada observador ve los cambios de visibilidad y equipo, rotura y reconexión sin duplicaciones. Repetir sin Curios. No sustituye a 46–48. |
+
 ## Mejoras 39–41
 
 18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions · `bash gradlew build`
