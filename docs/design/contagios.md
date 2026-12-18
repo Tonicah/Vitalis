@@ -46,7 +46,7 @@ GlitchCore es dependencia de Serene Seasons, no imponerlos para ejecutar Vitalis
 | Gripe | 1 | 0,5 | 2 | 3 |
 | Bronquitis | 1 | 0,5 | 1,5 | 2,5 |
 | Neumonía | 1 | 0,5 | 1,5 | 2 |
-| Gastroenteritis | 1 | 2 | 1 | 0,5 |
+| Gastroenteritis (excepto consumo) | 1 | 2 | 1 | 0,5 |
 | Malaria | 1,5 | 3 | 1 | 0,25 |
 | Fiebre del pantano | 1,5 | 3 | 1 | 0,25 |
 
@@ -54,7 +54,7 @@ GlitchCore es dependencia de Serene Seasons, no imponerlos para ejecutar Vitalis
 Una tirada ponderada cada 5 s, con opción de no enfermar. Los cinco pesos activos son migraña 0,009 %, resfriado 0,006 %, gripe 0,005 %, bronquitis 0,002 % y asma 0,0002 %. Suman 0,0222 % sin redistribuir pesos. En 720 oportunidades elegibles sin modificadores, 1 − (1 − 0,000222)⁷²⁰ ≈ 14,77 %. Es una estimación teórica. Cambiar el intervalo no reescala los pesos. Se conservan descanso, estaciones y plazos de recaída.
 
 ## Alimentos · compatibilidad opcional con Farmer's Delight
-Al terminar de comer se evalúa el riesgo base de gastroenteritis. Los cocinados, las frutas y las verduras tienen riesgo cero y omiten el sorteo. Para el pescado crudo es del 2 %, para la carne cruda del 4 %, para el pollo crudo del 8 %, para el ojo de araña del 50 % y para la carne podrida del 80 %. Reglas específicas prevalecen sobre genéricas. Multiplicador estacional de gastroenteritis. Compatibilidad explícita con Farmer's Delight y sus complementos mediante etiquetas y excepciones JSON para ingredientes crudos, cocinados y platos preparados (incluido sushi cuando corresponda). Verificar identificadores y etiquetas reales en las versiones instaladas; sin Farmer's Delight, conservar las reglas vanilla. No requerir el mod ni una API específica si bastan las etiquetas. Reutilizar estas clasificaciones en la futura fase de nutrición, con perfiles configurables de nutrientes por alimento. Sin caducidad, lavado ni datos por objeto. Anemia, gota, hipotiroidismo y cálculos por hábitos se reservan para sistemas futuros.
+Al terminar de comer se evalúa el riesgo base de gastroenteritis. Los cocinados, las frutas y las verduras tienen riesgo cero y omiten el sorteo. Para el pescado crudo es del 2 %, para la carne cruda del 4 %, para el pollo crudo del 8 %, para el ojo de araña del 50 % y para la carne podrida del 80 %. Reglas específicas prevalecen sobre genéricas. Desde 43-C la comida conserva el mismo riesgo en las cuatro estaciones. La gastroenteritis por otras vías mantiene su perfil estacional. Compatibilidad explícita con Farmer's Delight y sus complementos mediante etiquetas y excepciones JSON para ingredientes crudos, cocinados y platos preparados (incluido sushi cuando corresponda). Verificar identificadores y etiquetas reales en las versiones instaladas; sin Farmer's Delight, conservar las reglas vanilla. No requerir el mod ni una API específica si bastan las etiquetas. Reutilizar estas clasificaciones en la futura fase de nutrición, con perfiles configurables de nutrientes por alimento. Sin caducidad, lavado ni datos por objeto. Anemia, gota, hipotiroidismo y cálculos por hábitos se reservan para sistemas futuros.
 
 ### Configuración de alimentos
 
@@ -74,7 +74,7 @@ Con el mundo o servidor cerrado, edita [vitalis-food.json](../../src/main/resour
 }
 ```
 
-Por ejemplo, cambiar `"raw_meat": 0.04` a `"raw_meat": 0.06` sube del 4 % al 6 % el riesgo base de la ternera, el conejo, el beicon de Farmer's Delight y los alimentos asignados a esa categoría. Usa números de 0 a 1. `safe` debe valer 0. Se conservan los multiplicadores del TOML y el ajuste estacional de gastroenteritis del JSON general.
+Por ejemplo, cambiar `"raw_meat": 0.04` a `"raw_meat": 0.06` sube del 4 % al 6 % el riesgo base de la ternera, el conejo, el beicon de Farmer's Delight y los alimentos asignados a esa categoría. Usa números de 0 a 1. `safe` debe valer 0. El multiplicador global del TOML sigue activo. Con valor 1, el pollo crudo tiene un riesgo del 8 % tanto en verano como en invierno.
 
 **Excepciones avanzadas.** Para fijar una probabilidad individual, añade el siguiente campo junto a `customFoods`, separándolo con una coma. Si ya existe, añade la entrada a su lista. El ejemplo aplica el 13 % a un ID y una etiqueta solo cuando la integración está activa. Usa `false` para quitar esa condición.
 
@@ -115,7 +115,7 @@ Se elige una sola coincidencia en este orden.
 4. Etiqueta `#vitalis:cooked_food` y etiquetas de categoría de Vitalis, en orden `safe`, `rotten_food`, `contaminated_food`, `raw_poultry`, `raw_fish`, `raw_meat`. Ejemplo de datapack en `data/vitalis/tags/item/raw_meat.json`.
 5. Etiquetas comunes `#c:foods/…`. En igualdad de prioridad gana la primera regla del archivo.
 
-DEBUG indica el último alimento y el origen de la regla. Un alimento sin clasificar o al 0 % no sustituye el último sorteo. Los riesgos positivos pasan por los mismos modificadores estacionales y de prevención.
+DEBUG indica el último alimento y el origen de la regla. Un alimento sin clasificar o al 0 % no sustituye el último sorteo. En la vía alimentaria, la estación no interviene en el cálculo ni figura como multiplicador del intento. Las reglas de elegibilidad, inmunidad y plazas siguen vigentes.
 
 ## Incubación, duración y simultaneidad
 - Incubación silenciosa: resfriado 1–3 min; gripe 2–5; gastroenteritis 30–120 s; varicela 3–5; malaria 4–8; peste 2–4; Sculk 1–4; End 2–5; no infecciosas 0–2 min de latencia. Sortear una vez. No revelar nombre/icono diagnóstico durante incubación; síntomas progresivos después. Diagnóstico instrumental futuro.

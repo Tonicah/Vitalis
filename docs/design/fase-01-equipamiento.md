@@ -71,29 +71,34 @@ Trece prendas, incluidas las dos mascarillas ya existentes. Los porcentajes expr
 
 Crear `config/vitalis-clothing.json`, independiente de la configuración de adquisición y alimentación. Debe contener perfiles por identificador de objeto y por etiqueta, incluidos objetos de Minecraft y de otros mods. Los usuarios podrán modificar perfiles originales de Vitalis, añadir prendas y armaduras manualmente y decidir frente a qué factores protegen y si sufren desgaste. No exigir integración individual con cada mod.
 
-Ejemplo orientativo del formato (porcentajes de 0 a 100 y desgaste explícito para equipamiento externo):
+### Formato simplificado de 43-D
+
+El [archivo de fábrica](../../src/main/resources/vitalis-clothing.json) conserva las 13 prendas de Vitalis, las cuatro piezas de cuero y el límite del 95 %. En `clothing` se admite el nombre corto o el ID completo de Vitalis. En `customEquipment` y `customTags` usa IDs completos. Introduce cada porcentaje directamente en el perfil.
+
+Este ejemplo parcial muestra las dos excepciones posibles de desgaste. Conserva las demás entradas al editar tu archivo.
 
 ```json
 {
   "maxProtection": 95,
-  "items": {
-    "minecraft:leather_chestplate": {
-      "protection": { "cold": 30 },
-      "wearOnPrevention": false
-    },
-    "examplemod:explorer_jacket": {
-      "protection": { "cold": 40, "rain": 65, "insects": 20 },
-      "wearOnPrevention": true
-    }
+  "clothing": {
+    "wool_hat": { "cold": 35 },
+    "wool_scarf": { "cold": 20, "wearOnPrevention": false }
   },
-  "tags": {
-    "examplemod:rainwear": {
-      "protection": { "rain": 35 },
-      "wearOnPrevention": false
-    }
+  "customEquipment": {
+    "minecraft:leather_chestplate": { "cold": 20 },
+    "examplemod:explorer_jacket": { "cold": 40, "rain": 65, "wearOnPrevention": true }
+  },
+  "customTags": {
+    "examplemod:rainwear": { "rain": 35 }
   }
 }
 ```
+
+El gorro y la chaqueta del ejemplo pueden perder un uso al evitar una adquisición. La bufanda, el peto de cuero y la etiqueta de lluvia protegen sin desgaste preventivo. El valor implícito de `wearOnPrevention` es `true` en `clothing` y `false` en las otras dos secciones. El desgaste normal del juego permanece intacto. Para evitar ambigüedades, asigna cada ID a una sola sección.
+
+**Migración y recuperación.** Al iniciar, el servidor lee `items` y `tags` antiguos, extrae los factores de `protection` y conserva los valores de desgaste que difieran del nuevo valor predeterminado. Compara los perfiles efectivos, guarda el original en `vitalis-clothing.json.<número>.bak`, verifica el archivo temporal y sustituye el anterior de forma atómica. No repone entradas eliminadas. El archivo simplificado se lee sin reescribirlo.
+
+Si el original contiene errores o formatos mezclados, comprueba los avisos del registro. Se conserva el archivo sin convertir. Para recuperar la versión previa, detén el servidor, aparta el archivo actual, restaura la copia con el nombre `vitalis-clothing.json` y vuelve a arrancar. Comprueba los perfiles antes de eliminar las copias.
 
 El ejemplo ilustra la edición por usuarios, no establece nuevos valores por defecto para objetos vanilla o de terceros. Identificadores de factores acordados para los perfiles:
 

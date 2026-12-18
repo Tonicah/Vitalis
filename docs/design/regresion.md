@@ -4,6 +4,35 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Mejoras 43-C y 43-D
+
+18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21. GitHub Actions ejecutó `bash gradlew build` con `:test` sin omisiones.
+
+| Revisión | Ejecución | Resultado |
+| --- | --- | --- |
+| 863ab90 · Referencia | [#142](https://github.com/Tonicah/Vitalis/actions/runs/50242983717) | 89/89 |
+| 49b092b · Riesgos y perfiles | [Rama #144](https://github.com/Tonicah/Vitalis/actions/runs/50244978007) y [PR #145](https://github.com/Tonicah/Vitalis/actions/runs/50244984337) | 95/95 en cada ejecución |
+
+Se compararon los nombres con la referencia. Las 89 pruebas previas siguen presentes. La comprobación de conservación del archivo antiguo verifica ahora los bytes de la copia y la estabilidad del archivo convertido. Se añaden seis casos en `PreventionConfigTest`.
+
+- Dos de cálculo cubren cuatro estaciones y ausencia de estación, reglas alimentarias, multiplicador global y conservación de los factores de las demás vías.
+- Cuatro de configuración cubren equivalencia de los 17 perfiles de fábrica, desgaste por sección y excepciones tras codificar y decodificar, migración personalizada con dos reinicios y rechazo de la conversión de archivos inválidos o mixtos. No se ha ejecutado un cliente de Minecraft ni una conexión de red real.
+
+### Últimas comprobaciones manuales
+
+Usar una copia de la partida. Guardar los JSON originales. Anotar Build, versiones de los mods, configuración y capturas. Activar la adquisición únicamente en la copia, con multiplicador global 1, sin inmunidad de prueba y con plaza libre. Para las comprobaciones de desgaste usar objetos sin encantamientos. Registrar cada resultado por separado.
+
+| Prueba pendiente | Acción | Resultado esperado |
+| --- | --- | --- |
+| 90 · Estaciones | Con Serene Seasons, comer pollo crudo en primavera, verano, otoño e invierno. Verificar la estación activa antes de cada intento y recuperar la elegibilidad si se produce un caso. | Con las reglas de fábrica, 8 % en cada intento. Comparar la probabilidad en DEBUG, no el número de casos. No aparece un factor de estación en ese sorteo. |
+| 91 · Otras vías | Comparar una misma exposición ambiental con factor estacional distinto en verano e invierno, igualando equipo, bioma y demás factores. Repetir el consumo sin Serene Seasons. | La vía ambiental conserva su factor y el pollo sigue al 8 %. |
+| 92 · Alimentos | En la copia, probar una asignación personalizada, beicon de Farmer's Delight con la integración activa, una manzana y un comestible sin clasificación. | Se respetan los valores personalizados y el 4 % del beicon de fábrica. Los dos últimos conservan el sorteo previo. |
+| 93 · Migración | Partir de un archivo antiguo con límite personalizado, una prenda, un ID externo y una etiqueta. Guardar un original para comparar, arrancar y reiniciar dos veces. | Copia idéntica al original, una sola conversión, cuatro secciones, porcentajes y excepciones intactos. Verificar también el arranque limpio en otra copia. |
+| 94 · Desgaste predeterminado | Con gorro de lana y peto de cuero, observar una prevención por frío en DEBUG. Comparar durabilidad antes y después. | Solo el gorro pierde un uso cuando contribuye. Caminar o recibir una evaluación sin prevención no causa este desgaste. |
+| 95 · Excepciones | Poner `wearOnPrevention` en falso para el gorro y verdadero para el peto. Reiniciar y repetir. Probar una etiqueta con un objeto sin perfil exacto y después con uno que sí lo tenga. | Solo se desgasta el peto al contribuir. El ID prevalece sobre la etiqueta. El perfil del cliente coincide con el servidor. |
+
+Restaurar las opciones de la copia al terminar. Mantener el resto de supuestos anteriores pendientes donde falte evidencia, incluidas las comprobaciones 46–48 y 89 de servidor dedicado y multijugador.
+
 ## Mejora 43-B
 
 18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21. GitHub Actions ejecutó `bash gradlew build` y la tarea `:test` en cada revisión, sin omisiones.

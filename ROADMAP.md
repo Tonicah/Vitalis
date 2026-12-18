@@ -34,7 +34,8 @@
   - [x] [Correcciones 42–43](docs/design/fase-01-cierre.md) · Ajuste de perneras, botas, torso, cuello y mangas. Migración a [vitalis-food.json](docs/design/contagios.md#configuración-de-alimentos) con copia de seguridad. [83/83 pruebas automáticas](docs/design/regresion.md#correcciones-4243).
   - [x] Tonicah comunicó que el vestuario está arreglado y que se generó el archivo independiente. [Alcance de la comprobación](docs/design/regresion.md#correcciones-4243).
   - [x] [43-B · Configuración alimentaria simplificada](docs/design/contagios.md#configuración-de-alimentos). Seis riesgos, asignaciones por ID y excepciones opcionales. [Regresión automática](docs/design/regresion.md#mejora-43-b).
-  - [ ] Comprobar la conversión de reglas personalizadas y dos reinicios en una copia de la partida.
+  - [x] [43-C · Riesgo alimentario sin factor estacional](docs/design/contagios.md#configuración-de-alimentos) y [43-D · Perfiles de equipamiento simplificados](docs/design/fase-01-equipamiento.md#formato-simplificado-de-43-d). Migración con copia y desgaste por sección. Regresión automática de 95/95.
+  - [ ] [Comprobaciones 90–95 en Minecraft](docs/design/regresion.md#últimas-comprobaciones-manuales) · Estaciones, alimentación personalizada, migración, reinicios y desgaste.
   - [ ] Completar los supuestos visuales de Classic/Slim y la migración detallada en partida que no quedaron registrados. Mantener abiertos los supuestos sin comprobar de 72–88.
   - [ ] Aplazadas las pruebas 46–48 y 89 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
