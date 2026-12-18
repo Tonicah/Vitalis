@@ -54,7 +54,14 @@ class ClothingTest {
         String file = "{\"maxProtection\":70,\"items\":{},\"tags\":{}}";
         Files.writeString(path, file);
         assertEquals(.30, Clothing.load(path, custom, base).remaining(.02), 1e-10);
-        assertEquals(file, Files.readString(path));
+        try (var files = Files.list(temp)) {
+            var backups = files.filter(p -> p.toString().endsWith(".bak")).toList();
+            assertEquals(1, backups.size());
+            assertEquals(file, Files.readString(backups.getFirst()));
+        }
+        var converted = Files.readString(path);
+        assertTrue(Clothing.load(path, custom, base).items().isEmpty());
+        assertEquals(converted, Files.readString(path));
     }
 
     @Test void fourOutfitsAndCap() throws Exception {

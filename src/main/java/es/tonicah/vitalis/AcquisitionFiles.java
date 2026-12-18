@@ -54,7 +54,7 @@ final class AcquisitionFiles {
         return rules;
     }
 
-    private static Path backup(Path path) throws IOException {
+    static Path backup(Path path) throws IOException {
         var backup = Files.createTempFile(path.getParent(), path.getFileName() + ".", ".bak");
         Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
         if (Files.mismatch(path, backup) != -1) throw new IOException("Copia incompleta: " + backup);
@@ -97,7 +97,7 @@ final class AcquisitionFiles {
         }
     }
 
-    private static JsonObject read(Path path) throws IOException {
+    static JsonObject read(Path path) throws IOException {
         try (var reader = new JsonReader(Files.newBufferedReader(path))) {
             var json = JSON.getAdapter(JsonElement.class).read(reader).getAsJsonObject();
             if (reader.peek() != JsonToken.END_DOCUMENT) throw new IOException("Contenido adicional");
@@ -111,7 +111,7 @@ final class AcquisitionFiles {
         if (!read(path).equals(expected)) throw new IOException("Escritura incompleta: " + path);
     }
 
-    private static void publish(Path path, JsonObject data, boolean replace) throws IOException {
+    static void publish(Path path, JsonObject data, boolean replace) throws IOException {
         var temp = Files.createTempFile(path.getParent(), path.getFileName().toString(), ".tmp");
         try {
             Files.writeString(temp, JSON.toJson(data) + "\n");

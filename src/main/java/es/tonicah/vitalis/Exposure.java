@@ -299,6 +299,11 @@ final class Exposure {
         return lines.isEmpty() ? label("no_match") : String.join("\n", lines);
     }
 
+    static double exposureRisk(Route route, double chance, double multiplier, int season, double[] seasons) {
+        double base = chance * multiplier;
+        return route == Route.FOOD || season < 0 ? base : base * seasons[season];
+    }
+
     private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
                           DebugMonitor.Session debug) {
         boolean food = route == Route.FOOD;
@@ -332,7 +337,7 @@ final class Exposure {
             }
             int index = condition.ordinal();
             var disease = rules.disease(condition);
-            double raw = candidate.chance * multiplier * (season < 0 ? 1 : disease.seasons()[season]);
+            double raw = exposureRisk(route, candidate.chance, multiplier, season, disease.seasons());
             if (raw <= 0) {
                 if (debug != null) trace.append("\n").append(DebugText.disease(condition.id)).append(" " + label("weight_zero"));
                 continue;
@@ -385,7 +390,7 @@ final class Exposure {
                     trace.append("\n" + label("maximum") + ": ");
                     describe(trace, source);
                 }
-                if (season >= 0) trace.append("\n" + label("season") + " ×").append(DebugText.number(rules.disease(source.condition).seasons()[season]));
+                if (!food && season >= 0) trace.append("\n" + label("season") + " ×").append(DebugText.number(rules.disease(source.condition).seasons()[season]));
                 trace.append("\n" + label("without") + ": ").append(DebugText.percent(baseline[i] / divisor))
                         .append("\n" + label("with") + ": ").append(DebugText.percent(reduced[i] / divisor))
                         .append(DebugText.interval(cursor / divisor, (cursor + baseline[i]) / divisor,

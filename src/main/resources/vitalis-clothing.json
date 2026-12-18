@@ -1,111 +1,62 @@
 {
   "maxProtection": 95,
-  "items": {
-    "vitalis:straw_hat": {
-      "protection": {
-        "heat": 35
-      },
-      "wearOnPrevention": true
+  "clothing": {
+    "straw_hat": {
+      "heat": 35
     },
-    "vitalis:wool_hat": {
-      "protection": {
-        "cold": 35
-      },
-      "wearOnPrevention": true
+    "wool_hat": {
+      "cold": 35
     },
-    "vitalis:basic_mask": {
-      "protection": {
-        "respiratory": 50,
-        "mining": 50
-      },
-      "wearOnPrevention": true
+    "basic_mask": {
+      "respiratory": 50,
+      "mining": 50
     },
-    "vitalis:advanced_mask": {
-      "protection": {
-        "respiratory": 85,
-        "mining": 85
-      },
-      "wearOnPrevention": true
+    "advanced_mask": {
+      "respiratory": 85,
+      "mining": 85
     },
-    "vitalis:mosquito_veil": {
-      "protection": {
-        "insects": 50
-      },
-      "wearOnPrevention": true
+    "mosquito_veil": {
+      "insects": 50
     },
-    "vitalis:wool_scarf": {
-      "protection": {
-        "cold": 20
-      },
-      "wearOnPrevention": true
+    "wool_scarf": {
+      "cold": 20
     },
-    "vitalis:breathable_jacket": {
-      "protection": {
-        "heat": 60
-      },
-      "wearOnPrevention": true
+    "breathable_jacket": {
+      "heat": 60
     },
-    "vitalis:winter_coat": {
-      "protection": {
-        "cold": 60
-      },
-      "wearOnPrevention": true
+    "winter_coat": {
+      "cold": 60
     },
-    "vitalis:raincoat": {
-      "protection": {
-        "rain": 75
-      },
-      "wearOnPrevention": true
+    "raincoat": {
+      "rain": 75
     },
-    "vitalis:mosquito_jacket": {
-      "protection": {
-        "insects": 65
-      },
-      "wearOnPrevention": true
+    "mosquito_jacket": {
+      "insects": 65
     },
-    "vitalis:thermal_pants": {
-      "protection": {
-        "cold": 25
-      },
-      "wearOnPrevention": true
+    "thermal_pants": {
+      "cold": 25
     },
-    "vitalis:rain_boots": {
-      "protection": {
-        "rain": 35
-      },
-      "wearOnPrevention": true
+    "rain_boots": {
+      "rain": 35
     },
-    "vitalis:waders": {
-      "protection": {
-        "water": 60,
-        "swamp": 60
-      },
-      "wearOnPrevention": true
-    },
-    "minecraft:leather_helmet": {
-      "protection": {
-        "cold": 10
-      },
-      "wearOnPrevention": false
-    },
-    "minecraft:leather_chestplate": {
-      "protection": {
-        "cold": 20
-      },
-      "wearOnPrevention": false
-    },
-    "minecraft:leather_leggings": {
-      "protection": {
-        "cold": 10
-      },
-      "wearOnPrevention": false
-    },
-    "minecraft:leather_boots": {
-      "protection": {
-        "cold": 10
-      },
-      "wearOnPrevention": false
+    "waders": {
+      "water": 60,
+      "swamp": 60
     }
   },
-  "tags": {}
+  "customEquipment": {
+    "minecraft:leather_helmet": {
+      "cold": 10
+    },
+    "minecraft:leather_chestplate": {
+      "cold": 20
+    },
+    "minecraft:leather_leggings": {
+      "cold": 10
+    },
+    "minecraft:leather_boots": {
+      "cold": 10
+    }
+  },
+  "customTags": {}
 }

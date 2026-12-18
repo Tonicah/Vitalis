@@ -2,11 +2,8 @@ package es.tonicah.vitalis;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -86,26 +83,79 @@ record Clothing(double maxProtection, Map<String, Profile> items, Map<String, Pr
 
     static Clothing load(Path path, List<AcquisitionRules.Gear> gear, List<AcquisitionRules.Gear> defaults)
             throws IOException {
-        var root = JsonParser.parseReader(new InputStreamReader(java.util.Objects.requireNonNull(
-                Clothing.class.getResourceAsStream("/" + FILE)), StandardCharsets.UTF_8)).getAsJsonObject();
-        var presets = root.getAsJsonObject("items");
+        var root = BalanceMigration.resource(FILE);
         var legacy = new ArrayList<>(gear);
-        for (String id : List.copyOf(presets.keySet())) {
-            var original = defaults.stream().filter(g -> g.items().contains(id)).toList();
-            var installed = gear.stream().filter(g -> g.items().contains(id)).toList();
-            if (!installed.equals(original)) presets.remove(id);
-            else legacy.removeAll(original);
+        for (String section : List.of("clothing", "customEquipment")) {
+            var presets = root.getAsJsonObject(section);
+            for (String key : List.copyOf(presets.keySet())) {
+                String id = equipmentId(section, key);
+                var original = defaults.stream().filter(g -> g.items().contains(id)).toList();
+                var installed = gear.stream().filter(g -> g.items().contains(id)).toList();
+                if (!installed.equals(original)) presets.remove(key);
+                else legacy.removeAll(original);
+            }
         }
         if (Files.notExists(path)) {
-            Files.writeString(path, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root),
-                    java.nio.file.StandardOpenOption.CREATE_NEW);
+            var data = parse(root, legacy);
+            AcquisitionFiles.publish(path, root, false);
+            return data;
         }
         try {
-            root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        } catch (RuntimeException error) {
+            root = AcquisitionFiles.read(path);
+        } catch (IOException error) {
             LogUtils.getLogger().warn("Vitalis: {}: {}", FILE, error.getMessage());
+            return parse(root, legacy);
         }
-        return parse(root, legacy);
+        var data = parse(root, legacy);
+        if (root.has("items") || root.has("tags")) {
+            try {
+                var converted = simplify(root, data);
+                if (!parse(converted, legacy).equals(data)) throw new IOException("Perfiles diferentes");
+                AcquisitionFiles.backup(path);
+                AcquisitionFiles.publish(path, converted, true);
+            } catch (IOException | RuntimeException error) {
+                LogUtils.getLogger().warn("Vitalis: se mantiene {} sin convertir: {}", path, error.getMessage());
+            }
+        }
+        return data;
+    }
+
+    private static JsonObject simplify(JsonObject root, Clothing data) throws IOException {
+        if (!Set.of("maxProtection", "items", "tags").containsAll(root.keySet())
+                || root.has("maxProtection") && percentage(root, "maxProtection") != data.maxProtection) {
+            throw new IOException("Formato mixto o límite inválido");
+        }
+        var result = new JsonObject();
+        result.addProperty("maxProtection", data.maxProtection);
+        var clothing = new JsonObject();
+        var equipment = new JsonObject();
+        var tags = new JsonObject();
+        for (String section : List.of("items", "tags")) {
+            if (!root.has(section)) continue;
+            var profiles = section.equals("items") ? data.items : data.tags;
+            for (var entry : root.getAsJsonObject(section).entrySet()) {
+                String id = entry.getKey();
+                var profile = profiles.get(id);
+                var value = entry.getValue().getAsJsonObject();
+                if (profile == null || !Set.of("protection", "wearOnPrevention").containsAll(value.keySet())) {
+                    throw new IOException("Perfil no convertible: " + id);
+                }
+                var factors = value.getAsJsonObject("protection").deepCopy();
+                boolean garment = section.equals("items") && Garment.find(id) != null;
+                if (profile.wearOnPrevention != garment) factors.addProperty("wearOnPrevention", profile.wearOnPrevention);
+                if (garment) clothing.add(Garment.find(id).id, factors);
+                else if (section.equals("items")) equipment.add(id, factors);
+                else tags.add(id, factors);
+            }
+        }
+        result.add("clothing", clothing);
+        result.add("customEquipment", equipment);
+        result.add("customTags", tags);
+        return result;
+    }
+
+    private static String equipmentId(String section, String key) {
+        return section.equals("clothing") && !key.contains(":") ? "vitalis:" + key : key;
     }
 
     static Clothing parse(JsonObject root, List<AcquisitionRules.Gear> legacy) {
@@ -119,7 +169,12 @@ record Clothing(double maxProtection, Map<String, Profile> items, Map<String, Pr
                 LogUtils.getLogger().warn("Vitalis: {} maxProtection [0,100), 95", FILE);
             }
         }
-        return new Clothing(cap, profiles(root, "items"), profiles(root, "tags"), legacy);
+        var items = profiles(root, "items");
+        items.putAll(profiles(root, "clothing"));
+        items.putAll(profiles(root, "customEquipment"));
+        var tags = profiles(root, "tags");
+        tags.putAll(profiles(root, "customTags"));
+        return new Clothing(cap, items, tags, legacy);
     }
 
     private static double percentage(JsonObject json, String key) {
@@ -138,17 +193,20 @@ record Clothing(double maxProtection, Map<String, Profile> items, Map<String, Pr
             return result;
         }
         var entries = root.getAsJsonObject(field);
-        for (String id : entries.keySet()) {
+        boolean nested = field.equals("items") || field.equals("tags");
+        for (String keyId : entries.keySet()) {
+            String id = equipmentId(field, keyId);
             try {
                 if (!id.contains(":") || ResourceLocation.tryParse(id) == null) throw new IllegalArgumentException(id);
-                var value = entries.getAsJsonObject(id);
-                var protection = value.getAsJsonObject("protection");
+                var value = entries.getAsJsonObject(keyId);
+                var protection = nested ? value.getAsJsonObject("protection") : value;
                 var factors = new LinkedHashMap<String, Double>();
                 for (String key : protection.keySet()) {
+                    if (!nested && key.equals("wearOnPrevention")) continue;
                     if (!FACTORS.contains(key)) throw new IllegalArgumentException(key);
                     factors.put(key, percentage(protection, key));
                 }
-                boolean wear = Garment.find(id) != null && field.equals("items");
+                boolean wear = field.equals("clothing") || field.equals("items") && Garment.find(id) != null;
                 if (value.has("wearOnPrevention")) {
                     var toggle = value.getAsJsonPrimitive("wearOnPrevention");
                     if (!toggle.isBoolean()) throw new IllegalArgumentException("wearOnPrevention");
