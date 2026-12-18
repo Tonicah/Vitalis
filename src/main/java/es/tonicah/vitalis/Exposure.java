@@ -401,7 +401,7 @@ final class Exposure {
             debug.result(total / divisor, effective, draw, chosen, outcome.prevented(), trace.toString(), rules,
                     started ? data.getCompound("cases").getCompound(chosen.id) : null, testBlocked);
         }
-        if (debug != null && !outfit.isEmpty()) {
+        if (debug != null && (route == Route.PROXIMITY || route == Route.ENVIRONMENT)) {
             double divisor = Math.max(1, total);
             debug.lastRisk = label("without") + " " + DebugText.percent(total / divisor) + "\n"
                     + label("with") + " " + DebugText.percent(java.util.Arrays.stream(reduced).sum() / divisor);

@@ -144,7 +144,7 @@ class RegressionTest {
     }
 
     @Test void disabledRoutesSkipBeforeWorldAccess() {
-        var exposure = new Exposure(rules, null);
+        var exposure = new Exposure(rules, null, new Clothing(95, java.util.Map.of(), java.util.Map.of(), rules.gear()));
         var session = new DebugMonitor.Session();
         VitalisTestConfig.load(AcquisitionConfig.SPEC, "spontaneous", false);
         session.begin(label("spontaneous"));
