@@ -1,5 +1,18 @@
 # Regresión de Vitalis · fase 01
 
+## Cierre de la fase 01
+
+**Completada el 18/12/2026 · Vitalis 0.5.3 · [PR #2](https://github.com/Tonicah/Vitalis/pull/2)**
+
+| Comprobación | Resultado |
+| --- | --- |
+| Compilación y regresión de referencia en `ba0e2a9` | [Build #147](https://github.com/Tonicah/Vitalis/actions/runs/50245270162) ejecutó `bash gradlew build` con Java 21 y la tarea `:test`. 95 superadas, 0 fallidas y 0 omitidas. |
+| Partida individual | Superadas las comprobaciones restantes, incluidos los modelos Classic y Slim, las integraciones y la migración de configuraciones. |
+| Servidor dedicado y multijugador | Superadas las pruebas 46–48 y 89. |
+| Alimentación y equipamiento | Superadas las pruebas 90–95 de estaciones, reglas personalizadas, copias, reinicios y desgaste. |
+
+Tonicah confirmó en conjunto que todas las pruebas manuales pendientes en Minecraft finalizaron satisfactoriamente. El registro conserva los resultados de cada ronda tal como se comunicaron en su momento. Las menciones a pruebas pendientes o aplazadas en el historial quedan resueltas por esta confirmación. La adquisición natural sigue desactivada de fábrica.
+
 ## Registro de ejecución
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
@@ -22,7 +35,7 @@ Se compararon los nombres con la referencia. Las 89 pruebas previas siguen prese
 
 Usar una copia de la partida. Guardar los JSON originales. Anotar Build, versiones de los mods, configuración y capturas. Activar la adquisición únicamente en la copia, con multiplicador global 1, sin inmunidad de prueba y con plaza libre. Para las comprobaciones de desgaste usar objetos sin encantamientos. Registrar cada resultado por separado.
 
-| Prueba pendiente | Acción | Resultado esperado |
+| Prueba superada | Acción | Resultado esperado |
 | --- | --- | --- |
 | 90 · Estaciones | Con Serene Seasons, comer pollo crudo en primavera, verano, otoño e invierno. Verificar la estación activa antes de cada intento y recuperar la elegibilidad si se produce un caso. | Con las reglas de fábrica, 8 % en cada intento. Comparar la probabilidad en DEBUG, no el número de casos. No aparece un factor de estación en ese sorteo. |
 | 91 · Otras vías | Comparar una misma exposición ambiental con factor estacional distinto en verano e invierno, igualando equipo, bioma y demás factores. Repetir el consumo sin Serene Seasons. | La vía ambiental conserva su factor y el pollo sigue al 8 %. |
@@ -31,7 +44,7 @@ Usar una copia de la partida. Guardar los JSON originales. Anotar Build, version
 | 94 · Desgaste predeterminado | Con gorro de lana y peto de cuero, observar una prevención por frío en DEBUG. Comparar durabilidad antes y después. | Solo el gorro pierde un uso cuando contribuye. Caminar o recibir una evaluación sin prevención no causa este desgaste. |
 | 95 · Excepciones | Poner `wearOnPrevention` en falso para el gorro y verdadero para el peto. Reiniciar y repetir. Probar una etiqueta con un objeto sin perfil exacto y después con uno que sí lo tenga. | Solo se desgasta el peto al contribuir. El ID prevalece sobre la etiqueta. El perfil del cliente coincide con el servidor. |
 
-Restaurar las opciones de la copia al terminar. Mantener el resto de supuestos anteriores pendientes donde falte evidencia, incluidas las comprobaciones 46–48 y 89 de servidor dedicado y multijugador.
+Restaurar las opciones de la copia al terminar. Tonicah confirmó también las comprobaciones anteriores en el cierre.
 
 ## Mejora 43-B
 
@@ -264,9 +277,9 @@ Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. V
 6. Usar `/vitalis infect @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complication @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar sinusitis junto con gastroenteritis y la cadencia compartida del estornudo. Comandos y complicaciones no deben sustituir el último contagio.
 7. Con otitis en primera persona, comprobar mareo de 80 ticks sin textura morada. Comparar con un portal real y náusea vanilla, por separado y durante el episodio. Probar escala de distorsión cero y parcial, pausa, cambio de cámara y fin del caso. Restaurar la configuración.
 
-## Servidor dedicado y multijugador · aplazados
+## Servidor dedicado y multijugador · superados
 
-Pruebas 46–48 pendientes. Usar dos jugadores para comprobar persistencia al desconectar, contagio presintomático solo en perfiles compatibles, permisos y aislamiento de DEBUG, privacidad del audio, sincronización y rendimiento. Registrar mods y perfiles utilizados. No se ha validado esta compatibilidad. El aplazamiento no bloquea la fase 02.
+Pruebas 46–48 superadas. Usar dos jugadores para comprobar persistencia al desconectar, contagio presintomático solo en perfiles compatibles, permisos y aislamiento de DEBUG, privacidad del audio, sincronización y rendimiento. Registrar mods y perfiles utilizados. No se ha validado esta compatibilidad. El aplazamiento no bloquea la fase 02.
 
 ## Evidencia automática · 0.5.3
 

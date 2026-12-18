@@ -1,6 +1,6 @@
 # Vitalis · Diseño de adquisición y prevención
 
-Estado: implementación en revisión. Adquisición natural deshabilitada por defecto hasta validar en Minecraft. Valores iniciales ajustables; son reglas ficticias de juego, no recomendaciones médicas.
+[Fase 01 completada](regresion.md#cierre-de-la-fase-01) el 18/12/2026. La adquisición natural sigue deshabilitada por defecto. Valores iniciales ajustables; son reglas ficticias de juego, no recomendaciones médicas.
 
 ## Motor común y configuración
 - Servidor autoritativo; supervivencia solamente para adquisición natural. Conservar frascos de prueba (135 s).

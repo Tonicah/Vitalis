@@ -1,8 +1,8 @@
 # Vitalis · Fase 01-B — Equipamiento de prevención
 
-**Estado: implementada la fase 01-B en el PR #2. Validación en Minecraft pendiente.**
+**Fase 01-B completada.** Tonicah confirmó la [validación en Minecraft](regresion.md#cierre-de-la-fase-01) el 18/12/2026.
 
-Rama de trabajo: `vitalis/fase-01-idiomas`, PR #2. Mantener la versión y la adquisición natural deshabilitada de fábrica. No fusionar con main ni iniciar la fase 02. Leer [AGENTS.md](../../AGENTS.md) y consultar solo los archivos de código y pruebas relacionados con este bloque. [Hoja de ruta](../../ROADMAP.md) · [Catálogo vigente](fase-01-catalogo.md) · [Motor de adquisición](contagios.md) · [Protocolo de regresión](regresion.md).
+[Hoja de ruta](../../ROADMAP.md) · [Catálogo vigente](fase-01-catalogo.md) · [Motor de adquisición](contagios.md) · [Protocolo de regresión](regresion.md).
 
 ## Uso de esta revisión
 
@@ -14,7 +14,7 @@ En el primer arranque, el servidor crea `config/vitalis-clothing.json`. Reinicia
 - La configuración de adquisición anterior queda intacta. Al crear el archivo, las reglas originales de mascarillas y cuero se trasladan a perfiles de ropa. Si se habían modificado o eliminado, se omite su plantilla para mantener la personalización. Las reglas heredadas restantes se consultan solo si no existe un perfil en el archivo nuevo. Para pasar una de ellas a ropa, crear su perfil explícito. Los objetos externos solo pierden usos por prevención con `wearOnPrevention: true` y si admiten daño.
 - Los porcentajes de cada factor admiten 0–100 y el límite admite 0 hasta menos de 100. Un límite inválido vuelve a 95. Un perfil inválido se omite con aviso. Un archivo ilegible no se sobrescribe. Los identificadores ausentes se conservan para futuras instalaciones.
 
-[Pruebas, resultados y pendientes](regresion.md#equipamiento-01-b)
+[Pruebas y resultados](regresion.md#equipamiento-01-b)
 
 ## 1. Objetivo y alcance
 

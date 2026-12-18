@@ -1,10 +1,10 @@
 # Vitalis · Cierre de la fase 01 — Correcciones 42–43
 
-**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Tonicah comunicó la corrección visual y la creación del archivo independiente; 43-B implementada y pendiente de comprobación en partida.**
+**Fase 01 completada el 18/12/2026.** Tonicah confirmó la validación en Minecraft de las correcciones 42–43 y las mejoras 43-B a 43-D. [Registro de cierre](regresion.md#cierre-de-la-fase-01).
 
 [Resultados y protocolo](regresion.md#correcciones-4243) · [Configuración y recuperación](contagios.md#configuración-de-alimentos).
 
-Rama: `vitalis/fase-01-idiomas`, [PR #2](https://github.com/Tonicah/Vitalis/pull/2). Mantener Vitalis 0.5.3, Minecraft 1.21.1, NeoForge 21.1.268 y Java 21. Leer [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), [equipamiento 01-B](fase-01-equipamiento.md) y [regresión](regresion.md#validación-individual-tras-01-b). No fusionar con main, iniciar la fase 02, modificar README sin petición ni implementar la propuesta de selector de sorteos del DEBUG, descartada por Tonicah.
+Rama: `vitalis/fase-01-idiomas`, [PR #2](https://github.com/Tonicah/Vitalis/pull/2). Mantener Vitalis 0.5.3, Minecraft 1.21.1, NeoForge 21.1.268 y Java 21. Leer [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), [equipamiento 01-B](fase-01-equipamiento.md) y [regresión](regresion.md#validación-individual-tras-01-b). La fase 02 sigue sin iniciar.
 
 ## 42 · Geometría del vestuario
 
@@ -75,5 +75,4 @@ El [formato simplificado](fase-01-equipamiento.md#formato-simplificado-de-43-d) 
 
 1. Auditar únicamente las pruebas y archivos relevantes; conservar la batería de regresión. Ejecutar `bash gradlew build` y comprobar que `:test` ejecuta la suite completa, sin omisiones; si se reutiliza indebidamente la caché, repetir con `--rerun-tasks`. Registrar recuento y referencias reales.
 2. Mantener adquisición natural desactivada de fábrica, internacionalización es_es/en_us y dependencias opcionales. No añadir comentarios en el código.
-3. Actualizar [regresión](regresion.md), [ROADMAP](../../ROADMAP.md) y PR #2 con lo implementado y lo pendiente. No cerrar los supuestos manuales aún sin verificar ni declarar la fase 01 completamente validada antes de repetir la prueba visual y la migración.
-4. Devolver resumen y build para que Tonicah compruebe en Minecraft. El JAR solo se entrega si se solicita. Multijugador (46–48 y 89) permanece aplazado.
+3. Tonicah confirmó las comprobaciones visuales, la migración y el resto de pruebas manuales, incluidas las de multijugador (46–48 y 89).
