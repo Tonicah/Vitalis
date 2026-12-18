@@ -13,3 +13,11 @@
 - Redacta los mensajes de commit en español, con un formato uniforme `tipo(ámbito): descripción breve` (tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `chore`; ámbitos como `debug`, `comandos`, `contagios` o `roadmap`). Usa una primera línea concreta, preferiblemente de hasta 72 caracteres, que identifique el cambio real; evita títulos vagos, listas largas y detalles de otros cambios. Agrupa archivos por cambios coherentes cuando sea razonable, sin crear commits artificiales por archivo. Aplica la misma claridad a títulos de PR. No reescribas el historial para corregir mensajes anteriores.
 - Actualiza el repositorio y resume lo cambiado y lo pendiente de probar. Mantén el estado de ROADMAP.md al cerrar hitos. Las propuestas requieren confirmación.
 - Actualiza README.md solo por petición expresa. Entrega el JAR solo si Tonicah lo solicita. Los cambios de documentación no requieren subir la versión del mod.
+
+## Eficiencia del desarrollo
+
+- Prepara y valida las especificaciones de cada bloque con Tonicah antes de implementarlo, preferiblemente en Instantánea.
+- Agrupa las modificaciones relacionadas y sus pruebas en bloques coherentes. Para cada bloque importante, utiliza una conversación de desarrollo nueva con la especificación acordada como referencia.
+- Evita las auditorías completas del repositorio salvo que la tarea o un fallo detectado las justifiquen. No releas documentación irrelevante ni repitas lecturas de archivos que no hayan cambiado y cuyo contenido ya esté disponible.
+- Limita la salida de compilación y pruebas a errores, advertencias relevantes, resultados y recuentos. Consulta registros detallados solo cuando sean necesarios para diagnosticar un problema.
+- Mantén las pruebas automáticas de regresión y los criterios de aceptación anteriores. Reduce el trabajo redundante, no las comprobaciones necesarias ni la calidad del código.
