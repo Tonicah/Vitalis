@@ -13,7 +13,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
@@ -130,18 +129,12 @@ final class NaturalDiseaseEvents {
     }
 
     private static AcquisitionRules loadRules() {
-        var path = FMLPaths.CONFIGDIR.get().resolve(AcquisitionRules.FILE);
+        var directory = FMLPaths.CONFIGDIR.get();
         try {
-            if (Files.notExists(path)) {
-                try (var defaults = AcquisitionRules.class.getResourceAsStream("/" + AcquisitionRules.FILE)) {
-                    Files.copy(java.util.Objects.requireNonNull(defaults), path);
-                }
-            }
-            try (var reader = Files.newBufferedReader(path)) {
-                return BalanceMigration.read(reader, AcquisitionConfig.MIGRATE.get()).upgradeSuit();
-            }
+            return AcquisitionFiles.load(directory, AcquisitionConfig.MIGRATE.get());
         } catch (IOException | RuntimeException error) {
-            LogUtils.getLogger().error("Vitalis: reglas inválidas en {}. Adquisición natural desactivada.", path, error);
+            LogUtils.getLogger().error("Vitalis: revisa {} y {} en {}. Adquisición natural desactivada.",
+                    AcquisitionRules.FILE, AcquisitionFiles.FOOD, directory, error);
             return null;
         }
     }

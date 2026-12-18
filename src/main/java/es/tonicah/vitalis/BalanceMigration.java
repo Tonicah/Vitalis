@@ -13,14 +13,25 @@ import java.util.Objects;
 final class BalanceMigration {
     static AcquisitionRules read(Reader reader, boolean migrate) throws IOException {
         var local = JsonParser.parseReader(reader).getAsJsonObject();
+        var food = local.deepCopy();
+        if (!food.has("balanceProfile")) food.addProperty("balanceProfile", "legacy");
+        return read(local, food, migrate);
+    }
+
+    static AcquisitionRules read(JsonObject acquisition, JsonObject food, boolean migrate) throws IOException {
+        var local = acquisition.deepCopy();
+        local.add("food", food.getAsJsonArray("food").deepCopy());
+        local.add("foodCategories", food.has("foodCategories") ? food.get("foodCategories") : new JsonObject());
         var original = parse(local);
         if (!migrate) return original;
-        if (local.has("balanceProfile")) {
-            var profile = local.get("balanceProfile");
-            if (!profile.isJsonPrimitive() || !"1".equals(profile.getAsString())) return original;
-            mergeFood(local, resource("migration/pre-food-balance.json"), resource(AcquisitionRules.FILE));
-            return parse(local);
+        if (food.has("balanceProfile") && food.get("balanceProfile").isJsonPrimitive()) {
+            String profile = food.get("balanceProfile").getAsString();
+            if ("1".equals(profile) || "legacy".equals(profile)) {
+                String prior = "1".equals(profile) ? "migration/pre-food-balance.json" : "migration/pre-balance.json";
+                mergeFood(local, resource(prior), resource(AcquisitionFiles.FOOD));
+            }
         }
+        if (local.has("balanceProfile")) return parse(local);
         var old = resource("migration/pre-balance.json");
         var current = resource(AcquisitionRules.FILE);
         merge(local.getAsJsonObject("rarity"), old.getAsJsonObject("rarity"), current.getAsJsonObject("rarity"));
@@ -34,7 +45,6 @@ final class BalanceMigration {
             }
             merge(disease, prior, next);
         }
-        mergeFood(local, old, current);
         for (var entry : local.getAsJsonArray("environment")) {
             var env = entry.getAsJsonObject();
             var prior = match(old, "environment", env, "trigger", "locations");
@@ -79,7 +89,7 @@ final class BalanceMigration {
         return AcquisitionRules.parse(new StringReader(rules.toString()));
     }
 
-    private static JsonObject resource(String name) throws IOException {
+    static JsonObject resource(String name) throws IOException {
         try (var reader = new InputStreamReader(Objects.requireNonNull(
                 BalanceMigration.class.getResourceAsStream("/" + name)), StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();

@@ -2,8 +2,6 @@ package es.tonicah.vitalis;
 
 import com.google.gson.Gson;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -51,10 +49,7 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
     }
 
     static AcquisitionRules defaults() throws IOException {
-        try (var reader = new InputStreamReader(Objects.requireNonNull(
-                AcquisitionRules.class.getResourceAsStream("/" + FILE)), StandardCharsets.UTF_8)) {
-            return parse(reader);
-        }
+        return BalanceMigration.read(BalanceMigration.resource(FILE), BalanceMigration.resource(AcquisitionFiles.FOOD), false);
     }
 
     AcquisitionRules upgradeSuit() throws IOException {
