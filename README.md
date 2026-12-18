@@ -2,66 +2,155 @@
 
 ![Vitalis · Medicina y exploración en Minecraft](docs/Vitalis.png)
 
-**Minecraft Java 1.21.1** ・ **NeoForge 21.1.268** ・ **Java 21** ・ **Vitalis 0.5.3**
+### La supervivencia va más allá de los corazones.
 
-[Instalación](docs/guia.md#instalación) · [Primeros pasos](docs/guia.md#primeros-pasos) · [Catálogo](docs/guia.md#catálogo-de-enfermedades) · [Hoja de ruta](#hoja-de-ruta)
+Un mod de enfermedades, prevención y medicina para Minecraft Java.
+
+![Vitalis](https://img.shields.io/badge/Vitalis-0.5.3-238b78?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-568b36?style=flat-square)
+![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-d97732?style=flat-square)
+![Java](https://img.shields.io/badge/Java-21-4778a8?style=flat-square)
+![Regresión](https://img.shields.io/badge/Regresi%C3%B3n-95%2F95-238b78?style=flat-square)
+
+**[Descargar compilación](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess)** · **[Guía de juego](docs/guia.md)** · **[Hoja de ruta](#hoja-de-ruta)**
 
 </div>
 
-¿Qué cambia si bajas a la mina con bronquitis? En Vitalis, los síntomas pueden afectar al ritmo de minado, al movimiento, al ataque y a la curación. Puedes reconocerlos por el sonido, las marcas en la cara y gestos como la tos o los temblores.
+---
+
+## Una nueva dimensión de la supervivencia
+
+El frío, la lluvia, los alimentos y las criaturas pueden convertirse en factores de riesgo. Una enfermedad puede alterar la velocidad de minado, el movimiento, el combate o la recuperación. Preparar una expedición también significa elegir la protección adecuada.
+
+| 🧬 Enfermedades | 🧥 Prevención | 🧪 Laboratorio |
+| :---: | :---: | :---: |
+| **13** enfermedades principales | **13** prendas protectoras | **3** aumentos de microscopio |
+| 2 complicaciones exclusivas | 6 zonas de equipamiento | 4× · 10× · 40× |
+
+## Exploración y síntomas
+
+| Fiebre | Migraña | Peste crítica |
+| :---: | :---: | :---: |
+| ![Sudor en primera persona](docs/efectos/fiebre.png) | <img src="src/main/resources/assets/vitalis/textures/item/case_migraine.png" width="64" alt="Frasco de migraña"> | ![Niebla en primera persona](docs/efectos/fase-critica.png) |
+| Gotas de sudor | Fotosensibilidad | Visibilidad reducida |
+
+- Adquisición por proximidad, ambiente, minería, alimentación y aparición espontánea.
+- Incubación, cinco grados de gravedad, complicaciones, recuperación e inmunidad.
+- Sonidos, partículas, marcas faciales y gestos de tos, temblores y dolor abdominal.
+- Persistencia de los casos y compatibilidad con multijugador.
+
+> [!NOTE]
+> La adquisición natural está implementada, pero permanece desactivada por defecto. Consulta la [configuración del servidor](docs/design/contagios.md) para habilitarla. Los efectos visuales se pueden graduar mediante `firstPersonSymptomIntensity`.
+
+## Equipamiento de prevención
+
+| Zona | Equipamiento |
+| :--- | :--- |
+| Cabeza | Sombrero de paja y gorro de lana |
+| Rostro | Mascarillas básica y avanzada, velo antimosquitos |
+| Cuello | Bufanda de lana |
+| Torso | Chaqueta transpirable, abrigo, impermeable y chaqueta antimosquitos |
+| Piernas | Pantalones térmicos |
+| Pies | Botas impermeables y botas de vadeo |
+
+Las prendas reducen riesgos específicos y pueden desgastarse al prevenir una adquisición. Curios permite utilizar ranuras independientes; sin él se conservan las alternativas vanilla compatibles.
+
+**[Catálogo de prendas, recetas y protecciones](docs/design/fase-01-equipamiento.md)**
 
 ## En la mesa de laboratorio
 
-| | Disponible en 0.5.3 | Para probarlo |
-| :---: | :--- | :--- |
-| <img src="src/main/resources/assets/vitalis/textures/item/catalog.png" width="32" alt=""> | **Catálogo** | Prueba 13 enfermedades principales. El resfriado puede complicarse con sinusitis u otitis. |
-| <img src="src/main/resources/assets/vitalis/textures/item/case_sculk.png" width="32" alt=""> | **Frascos reutilizables** | Observa cómo evolucionan los síntomas durante 2 min y 15 s. |
-| <img src="src/main/resources/assets/vitalis/textures/item/chart.png" width="32" alt=""> | **Ficha clínica** | Consulta el grado y las penalizaciones. Úsala agachado para terminar la prueba. |
-| <img src="src/main/resources/assets/vitalis/textures/item/microscope.png" width="32" alt=""> | **[Microscopio de Sculk](docs/guia.md#microscopio)** | Enfoca a 4×, 10× y 40× para encontrar anomalías. El puzle aún es independiente del diagnóstico. |
+| Objeto | Función |
+| :--- | :--- |
+| <img src="src/main/resources/assets/vitalis/textures/item/catalog.png" width="32" alt=""> **Catálogo** | Selección de enfermedades de prueba. |
+| <img src="src/main/resources/assets/vitalis/textures/item/case_sculk.png" width="32" alt=""> **Frascos reutilizables** | Activación manual de casos y observación de síntomas. |
+| <img src="src/main/resources/assets/vitalis/textures/item/chart.png" width="32" alt=""> **Ficha clínica** | Consulta de gravedad y penalizaciones; cancelación de pruebas. |
+| <img src="src/main/resources/assets/vitalis/textures/item/microscope.png" width="32" alt=""> **Microscopio** | Puzle de identificación de anomalías de Sculk, todavía independiente del diagnóstico. |
 
-## Fase 01 · En pruebas
+<details>
+<summary><strong>Ver catálogo de enfermedades</strong></summary>
 
-[60/60 pruebas automáticas](https://github.com/Tonicah/Vitalis/actions/runs/50169251820) · [16/16 en la revisión anterior y nueva validación pendiente](docs/design/regresion.md)
+| Enfermedades | Enfermedades |
+| :--- | :--- |
+| ![Asma](src/main/resources/assets/vitalis/textures/item/case_asthma.png) Asma | ![Bronquitis](src/main/resources/assets/vitalis/textures/item/case_bronchitis.png) Bronquitis aguda |
+| ![Varicela](src/main/resources/assets/vitalis/textures/item/case_chickenpox.png) Varicela | ![Resfriado](src/main/resources/assets/vitalis/textures/item/case_cold.png) Resfriado común |
+| ![Gripe](src/main/resources/assets/vitalis/textures/item/case_flu.png) Gripe | ![Neumonía](src/main/resources/assets/vitalis/textures/item/case_pneumonia.png) Neumonía |
+| ![Gastroenteritis](src/main/resources/assets/vitalis/textures/item/case_gastroenteritis.png) Gastroenteritis | ![Migraña](src/main/resources/assets/vitalis/textures/item/case_migraine.png) Migraña |
+| ![Malaria](src/main/resources/assets/vitalis/textures/item/case_malaria.png) Malaria | ![Peste](src/main/resources/assets/vitalis/textures/item/case_plague.png) Peste bubónica |
+| ![Pantano](src/main/resources/assets/vitalis/textures/item/case_swamp.png) Fiebre del pantano | ![Sculk](src/main/resources/assets/vitalis/textures/item/case_sculk.png) Corrupción de Sculk |
+| ![End](src/main/resources/assets/vitalis/textures/item/case_end.png) Cristalización del End | |
 
-> [!IMPORTANT]
-> Los últimos ajustes están en el [PR #2](https://github.com/Tonicah/Vitalis/pull/2). La adquisición natural viene **desactivada por defecto** hasta completar la validación en Minecraft. [Actualizar una partida anterior](docs/design/contagios.md#actualizar-una-instalación-anterior).
+Complicaciones exclusivas: sinusitis y otitis media. La neumonía también puede aparecer como complicación.
 
-| Sudor · fiebre | Fotosensibilidad · migraña | Niebla · peste crítica |
-| :---: | :---: | :---: |
-| ![Gotas en los laterales](docs/efectos/fiebre.png) | <img src="src/main/resources/assets/vitalis/textures/item/case_migraine.png" alt="Frasco de migraña" width="48"><br>La luz acentúa el velo blanco. Busca sombra para aliviarlo. | ![Visibilidad reducida](docs/efectos/fase-critica.png) |
+[Penalizaciones y detalles](docs/guia.md#catálogo-de-enfermedades)
 
-Vistas ilustrativas en primera persona. Ajusta `firstPersonSymptomIntensity` entre 0 y 1 en `config/vitalis-vision-client.toml`.
+</details>
 
-- **Exposición y prevención.** Mobs, jugadores, clima, minería, comida y aparición espontánea. Puedes reducir riesgos con mascarillas, traje biológico, cuero, descanso y refugio.
-- **Evolución.** Incubación silenciosa, cinco grados, complicaciones, recaídas e inmunidad. Los casos se pausan al desconectarte.
-- **Idiomas y DEBUG.** Los comandos usan inglés. El monitor traduce los nombres de las enfermedades y las complicaciones al español o al inglés sin perder el historial.
-- **Alimentación.** Cocinados, frutas y verduras sin sorteo. Riesgo base del 2 % para pescado crudo, 4 % para carne cruda, 8 % para pollo crudo, 50 % para ojo de araña y 80 % para carne podrida. [Configura alimentos de cualquier mod](docs/design/contagios.md#clasificación-por-id) y consulta en DEBUG qué regla se aplicó.
-- **Pruebas.** Con permiso 2, `/vitalis testimmunity @s true` permite observar positivos sin adquirir casos naturales. El ajuste persiste al salir y al morir. Usa `/vitalis testimmunity @s false` para volver a jugar con normalidad.
-- **Síntomas.** El asma crítica deja al menos un punto de vida si lo tienes. Otras enfermedades críticas pueden seguir siendo mortales. El estornudo del resfriado se reduce al 40 % y DEBUG distingue las complicaciones activas de las resueltas.
-- **Novedades.** El mensaje de muerte identifica la enfermedad o complicación que dio el golpe mortal. Solo termina el caso responsable. El [monitor DEBUG](docs/design/contagios.md#monitor-de-desarrollo) muestra progreso e integraciones. Prueba el comando de operador `/vitalis infect @s cold 300 3 acute`.
+## Compatibilidad y personalización
 
-### Integraciones opcionales
+| Integración opcional | Función |
+| :--- | :--- |
+| **Serene Seasons** | Riesgos ambientales según la estación; sin multiplicadores estacionales en alimentación. |
+| **Farmer's Delight** | Clasificación de ingredientes y platos mediante reglas alimentarias. |
+| **Curios** | Seis zonas de vestimenta independientes de la armadura. |
 
-| Serene Seasons | Farmer’s Delight | Curios |
-| :--- | :--- | :--- |
-| Modifica el riesgo según la estación aplicable. | Distingue ingredientes crudos y platos preparados mediante reglas y etiquetas. | Admite mascarillas en ranuras compatibles. |
+Configuración de alimentos y equipamiento mediante `vitalis-food.json` y `vitalis-clothing.json`. Se admiten perfiles personalizados y objetos de otros mods, con migración de formatos anteriores y copia de seguridad.
+
+[Configuración de alimentos](docs/design/contagios.md#configuración-de-alimentos) · [Configuración de equipamiento](docs/design/fase-01-equipamiento.md#formato-simplificado-de-43-d)
+
+## Instalación
+
+1. Descargar el artefacto **Vitalis** de una [compilación correcta de main](https://github.com/Tonicah/Vitalis/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess) y descomprimirlo.
+2. Colocar el JAR en la carpeta `mods` de Minecraft 1.21.1 con NeoForge. En multijugador, utilizar la misma versión en clientes y servidor.
+3. Iniciar el juego y abrir la pestaña Vitalis en creativo.
+
+[Instrucciones completas](docs/guia.md#instalación)
 
 ## Hoja de ruta
 
 ```mermaid
 flowchart TD
-    A["✓ 0.5.3 · Frascos y laboratorio"] --> B["01 · Contagios y prevención<br/>En validación"]
-    B --> C["02 · Tratamientos y vacunas"]
-    C --> D["03 · Diagnóstico"]
-    D --> E["04 · Cirugías"]
-    E --> F["05 · Maquinaria de Create"]
-    F --> G["06 · Nutrición y variedad"]
+    A["✓ 01 · Adquisición, contagios y prevención"] --> B["02 · Medicamentos, tratamientos y vacunas"]
+    B --> C["03 · Diagnóstico"]
+    C --> D["04 · Cirugías interactivas"]
+    D --> E["05 · Integración con Create"]
+    E --> F["06 · Alimentación variada y nutrición"]
     classDef done fill:#164c45,stroke:#74ddae,color:#ffffff
-    classDef review fill:#634226,stroke:#ffc776,color:#fff3d3
+    classDef next fill:#354d64,stroke:#8ab9e5,color:#ffffff
     classDef future fill:#293745,stroke:#8098aa,color:#e7edf4
     class A done
-    class B review
-    class C,D,E,F,G future
+    class B next
+    class C,D,E,F future
 ```
 
-Las fases 02–06 están planificadas. [Roadmap completo](ROADMAP.md) · [Reglas del servidor](docs/design/contagios.md) · [Regresión](docs/design/regresion.md) · [Desarrollo](AGENTS.md)
+**Fase 01 completada · 18/12/2026.** Fase 02 planificada, sin iniciar.
+
+[Hoja de ruta detallada](ROADMAP.md)
+
+## Desarrollo y calidad
+
+| Validación de cierre | Resultado |
+| :--- | :--- |
+| Regresión automática | 95/95 superadas |
+| Compilación Java 21 | Correcta |
+| Validación manual en Minecraft | Superada |
+| Servidor dedicado y multijugador | Superados |
+
+```bash
+./gradlew build
+```
+
+En Windows: `gradlew.bat build`. El JAR se genera en `build/libs`.
+
+[Regresión](docs/design/regresion.md#cierre-de-la-fase-01) · [Build de cierre](https://github.com/Tonicah/Vitalis/actions/runs/50247073335) · [Normas de desarrollo](AGENTS.md) · [Motor de adquisición y DEBUG](docs/design/contagios.md)
+
+---
+
+<div align="center">
+
+**VITALIS · Medicina y exploración**
+
+Español · English
+
+Las enfermedades, protecciones y tratamientos representan mecánicas ficticias de juego.
+
+</div>
