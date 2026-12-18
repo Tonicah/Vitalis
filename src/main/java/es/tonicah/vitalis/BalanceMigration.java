@@ -28,7 +28,7 @@ final class BalanceMigration {
             String profile = food.get("balanceProfile").getAsString();
             if ("1".equals(profile) || "legacy".equals(profile)) {
                 String prior = "1".equals(profile) ? "migration/pre-food-balance.json" : "migration/pre-balance.json";
-                mergeFood(local, resource(prior), resource(AcquisitionFiles.FOOD));
+                mergeFood(local, resource(prior), resource(FoodConfig.CATALOG));
             }
         }
         if (local.has("balanceProfile")) return parse(local);

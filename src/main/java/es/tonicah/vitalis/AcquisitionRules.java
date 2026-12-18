@@ -11,8 +11,17 @@ import java.util.Set;
 
 record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Environment> environment,
                         List<Food> food, List<Gear> gear, List<String> miningBlocks,
-                        Map<String, Double> rarity, Map<String, String> foodCategories) {
+                        Map<String, Double> rarity, Map<String, String> foodCategories,
+                        Map<String, Double> foodRisks, Set<Integer> explicitFood) {
+    AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Environment> environment,
+                     List<Food> food, List<Gear> gear, List<String> miningBlocks,
+                     Map<String, Double> rarity, Map<String, String> foodCategories) {
+        this(diseases, mobs, environment, food, gear, miningBlocks, rarity, foodCategories, FoodRules.RISKS, Set.of());
+    }
+
     AcquisitionRules {
+        if (foodRisks == null) foodRisks = FoodRules.RISKS;
+        if (explicitFood == null) explicitFood = Set.of();
         if (foodCategories == null) foodCategories = Map.of();
     }
 
@@ -49,7 +58,7 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
     }
 
     static AcquisitionRules defaults() throws IOException {
-        return BalanceMigration.read(BalanceMigration.resource(FILE), BalanceMigration.resource(AcquisitionFiles.FOOD), false);
+        return BalanceMigration.read(BalanceMigration.resource(FILE), BalanceMigration.resource(FoodConfig.CATALOG), false);
     }
 
     AcquisitionRules upgradeSuit() throws IOException {
@@ -62,7 +71,7 @@ record AcquisitionRules(Map<String, Disease> diseases, List<Mob> mobs, List<Envi
         for (var piece : defaults().gear) {
             if (piece.items.stream().anyMatch(item -> item.startsWith("vitalis:bio_"))) updated.add(piece);
         }
-        return new AcquisitionRules(diseases, mobs, environment, food, List.copyOf(updated), miningBlocks, rarity, foodCategories);
+        return new AcquisitionRules(diseases, mobs, environment, food, List.copyOf(updated), miningBlocks, rarity, foodCategories, foodRisks, explicitFood);
     }
 
     Disease disease(Condition condition) {

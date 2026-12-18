@@ -20,7 +20,7 @@ class AcquisitionFilesTest {
 
     private JsonObject combined() throws IOException {
         var general = BalanceMigration.resource(AcquisitionRules.FILE);
-        BalanceMigration.resource(AcquisitionFiles.FOOD).entrySet().forEach(e -> general.add(e.getKey(), e.getValue()));
+        BalanceMigration.resource(FoodConfig.CATALOG).entrySet().forEach(e -> general.add(e.getKey(), e.getValue()));
         return general;
     }
 
@@ -111,8 +111,14 @@ class AcquisitionFilesTest {
         assertEquals(1, next.food().size());
         assertEquals(.25, next.food().getFirst().chance());
         assertTrue(next.foodCategories().isEmpty());
-        assertEquals(custom, Files.readString(food()));
-        assertEquals(old.toString(), Files.readString(backups().getFirst()));
+        assertEquals(2, backups().size());
+        var originals = new java.util.HashSet<String>();
+        for (var backup : backups()) originals.add(Files.readString(backup));
+        assertEquals(java.util.Set.of(custom, old.toString()), originals);
+        var simplified = Files.readString(food());
+        assertEquals(next.food(), AcquisitionFiles.load(directory, true).food());
+        assertEquals(simplified, Files.readString(food()));
+        assertEquals(2, backups().size());
     }
 
     @Test void invalidFoodCannotTriggerCleanupOrFallback() throws Exception {
