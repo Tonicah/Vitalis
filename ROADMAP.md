@@ -29,7 +29,7 @@
   - [x] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma. Regresión automática de 60/60 pruebas superada.
   - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Alcance comprobado y pendientes](docs/design/regresion.md).
   - [x] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas. Migraña fotosensible. [Regresión y validación pendiente](docs/design/regresion.md#mejoras-3941).
-  - [ ] **01-B · Equipamiento de prevención.** Diseñar y ampliar el equipamiento después de cerrar el catálogo. Validar desgaste, protección por vía de contagio, compatibilidad y equilibrio de los equipos.
+  - [ ] **01-B · Equipamiento de prevención.** [Diseño acordado](docs/design/fase-01-equipamiento.md); pendiente de implementación y validación. Seis ranuras de vestimenta, catálogo básico, Curios opcional, compatibilidad configurable, protecciones, desgaste y referencia visual.
   - [ ] Completar los supuestos manuales aún no comprobados y realizar las pruebas en Minecraft 72–78. Mantener la adquisición natural desactivada de fábrica.
   - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
