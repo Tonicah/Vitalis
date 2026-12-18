@@ -92,20 +92,32 @@ Configuración de alimentos y equipamiento mediante `vitalis-food.json` y `vital
 
 ## Hoja de ruta
 
+<div align="center">
+
+**PROGRESO DEL PROYECTO · 1 DE 6 FASES**
+
+![Progreso](https://img.shields.io/badge/Progreso-17%25-238b78?style=for-the-badge)
+
+</div>
+
 ```mermaid
-flowchart TD
-    A["✓ 01 · Adquisición, contagios y prevención"] --> B["02 · Medicamentos, tratamientos y vacunas"]
-    B --> C["03 · Diagnóstico"]
-    C --> D["04 · Cirugías interactivas"]
-    D --> E["05 · Integración con Create"]
-    E --> F["06 · Alimentación variada y nutrición"]
-    classDef done fill:#164c45,stroke:#74ddae,color:#ffffff
-    classDef next fill:#354d64,stroke:#8ab9e5,color:#ffffff
-    classDef future fill:#293745,stroke:#8098aa,color:#e7edf4
+flowchart LR
+    A("✓ 01<br/>Contagios y<br/>prevención") --> B("02<br/>Tratamientos<br/>y vacunas")
+    B --> C("03<br/>Diagnóstico")
+    C --> D("04<br/>Cirugías")
+    D --> E("05<br/>Integración<br/>Create")
+    E --> F("06<br/>Nutrición")
+    classDef done fill:#164c45,stroke:#74ddae,stroke-width:3px,color:#ffffff
+    classDef next fill:#243d59,stroke:#79b8ff,stroke-width:2px,color:#ffffff
+    classDef future fill:#212a36,stroke:#64748b,color:#e7edf4
     class A done
     class B next
     class C,D,E,F future
 ```
+
+| 🟢 Completada | 🔵 Próxima fase | ⚪ Planificadas |
+| :---: | :---: | :---: |
+| 01 · Adquisición y prevención | 02 · Medicamentos y vacunas | 03–06 · Diagnóstico, cirugía, Create y nutrición |
 
 **Fase 01 completada · 18/12/2026.** Fase 02 planificada, sin iniciar.
 
