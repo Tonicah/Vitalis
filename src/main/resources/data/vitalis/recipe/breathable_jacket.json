@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "w w",
+    "sss",
+    "w w"
+  ],
+  "key": {
+    "w": {
+      "tag": "minecraft:wool"
+    },
+    "s": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "vitalis:breathable_jacket",
+    "count": 1
+  }
+}

@@ -5,20 +5,14 @@ import static es.tonicah.vitalis.DebugText.label;
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.neoforged.fml.ModList;
@@ -33,9 +27,6 @@ final class OptionalExposureMods {
     private Method getSeason;
     private Method allowsDimension;
     private Field seasonConfig;
-    private Method curiosInventory;
-    private Method findCurios;
-    private Method curioStack;
     final boolean sereneSeasons = ModList.get().isLoaded("sereneseasons");
     final boolean farmersDelight = ModList.get().isLoaded("farmersdelight");
 
@@ -49,17 +40,6 @@ final class OptionalExposureMods {
                 allowsDimension = seasonConfig.getType().getMethod("isDimensionWhitelisted", ResourceKey.class);
             } catch (ReflectiveOperationException | LinkageError error) {
                 disableSeasons(error);
-            }
-        }
-        if (ModList.get().isLoaded("curios")) {
-            try {
-                curiosInventory = Class.forName("top.theillusivec4.curios.api.CuriosApi")
-                        .getMethod("getCuriosInventory", LivingEntity.class);
-                findCurios = Class.forName("top.theillusivec4.curios.api.type.capability.ICuriosItemHandler")
-                        .getMethod("findCurios", Predicate.class);
-                curioStack = Class.forName("top.theillusivec4.curios.api.SlotResult").getMethod("stack");
-            } catch (ReflectiveOperationException | LinkageError error) {
-                disableCurios(error);
             }
         }
     }
@@ -101,28 +81,8 @@ final class OptionalExposureMods {
                 excluded ? label("excluded") : Exposure.seasonName(effective));
     }
 
-    List<ItemStack> curios(ServerPlayer player, Predicate<ItemStack> matches) {
-        if (curiosInventory == null || !AcquisitionConfig.CURIOS.get()) return List.of();
-        try {
-            var inventory = (java.util.Optional<?>) curiosInventory.invoke(null, player);
-            if (inventory.isEmpty()) return List.of();
-            var results = (List<?>) findCurios.invoke(inventory.get(), matches);
-            var stacks = new ArrayList<ItemStack>(results.size());
-            for (Object result : results) stacks.add((ItemStack) curioStack.invoke(result));
-            return stacks;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-            disableCurios(error);
-            return List.of();
-        }
-    }
-
     private void disableSeasons(Throwable error) {
         getSeasonState = null;
         LogUtils.getLogger().warn("Vitalis: Serene Seasons no disponible para adquisición.", error);
-    }
-
-    private void disableCurios(Throwable error) {
-        curiosInventory = null;
-        LogUtils.getLogger().warn("Vitalis: Curios no disponible para prevención.", error);
     }
 }

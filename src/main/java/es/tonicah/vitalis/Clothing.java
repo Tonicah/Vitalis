@@ -1,0 +1,163 @@
+package es.tonicah.vitalis;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Predicate;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.loading.FMLPaths;
+
+record Clothing(double maxProtection, Map<String, Profile> items, Map<String, Profile> tags,
+                List<AcquisitionRules.Gear> legacy) {
+    static final String FILE = "vitalis-clothing.json";
+    static final List<String> FACTORS = List.of("heat", "cold", "rain", "water", "insects", "swamp",
+            "respiratory", "mining", "sculk", "end");
+    private static final Gson JSON = new Gson();
+    record Profile(Map<String, Double> protection, boolean wearOnPrevention) {
+        double reduction(Set<String> factors) {
+            double best = 0;
+            for (String factor : factors) best = Math.max(best, protection.getOrDefault(factor, 0.0));
+            return best / 100;
+        }
+    }
+
+    Profile resolve(String id, Predicate<String> matches) {
+        var exact = items.get(id);
+        if (exact != null) return exact;
+        for (var entry : tags.entrySet()) if (matches.test(entry.getKey())) return entry.getValue();
+        return null;
+    }
+
+    static Set<String> factors(String id, AcquisitionRules.Route route, AcquisitionRules.Trigger trigger,
+                               boolean respiratory, boolean inWater) {
+        if (route == AcquisitionRules.Route.MINING) return Set.of("mining");
+        if (route == AcquisitionRules.Route.PROXIMITY) {
+            return respiratory && !id.equals("malaria") ? Set.of("respiratory") : Set.of();
+        }
+        if (route != AcquisitionRules.Route.ENVIRONMENT || trigger == null) return Set.of();
+        if (id.equals("malaria")) return Set.of("insects");
+        if (id.equals("swamp")) return inWater ? Set.of("swamp", "water") : Set.of("swamp");
+        if (id.equals("sculk") || id.equals("end")) return Set.of(id);
+        var factors = new java.util.LinkedHashSet<String>();
+        switch (trigger) {
+            case HOT -> factors.add("heat");
+            case COLD -> factors.add("cold");
+            case RAIN -> factors.add("rain");
+            case WATER -> factors.add("water");
+            default -> {}
+        }
+        if (respiratory) factors.add("respiratory");
+        return factors;
+    }
+
+    double remaining(double product) {
+        return Math.max(1 - maxProtection / 100, product);
+    }
+
+    static Clothing load(AcquisitionRules rules) {
+        try {
+            return load(FMLPaths.CONFIGDIR.get().resolve(FILE), rules.gear(), AcquisitionRules.defaults().gear());
+        } catch (IOException | RuntimeException error) {
+            LogUtils.getLogger().warn("Vitalis: {}: {}", FILE, error.getMessage());
+            return new Clothing(95, Map.of(), Map.of(), rules.gear());
+        }
+    }
+
+    static Clothing load(Path path, List<AcquisitionRules.Gear> gear, List<AcquisitionRules.Gear> defaults)
+            throws IOException {
+        var root = JsonParser.parseReader(new InputStreamReader(java.util.Objects.requireNonNull(
+                Clothing.class.getResourceAsStream("/" + FILE)), StandardCharsets.UTF_8)).getAsJsonObject();
+        var presets = root.getAsJsonObject("items");
+        var legacy = new ArrayList<>(gear);
+        for (String id : List.copyOf(presets.keySet())) {
+            var original = defaults.stream().filter(g -> g.items().contains(id)).toList();
+            var installed = gear.stream().filter(g -> g.items().contains(id)).toList();
+            if (!installed.equals(original)) presets.remove(id);
+            else legacy.removeAll(original);
+        }
+        if (Files.notExists(path)) {
+            Files.writeString(path, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root),
+                    java.nio.file.StandardOpenOption.CREATE_NEW);
+        }
+        try {
+            root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+        } catch (RuntimeException error) {
+            LogUtils.getLogger().warn("Vitalis: {}: {}", FILE, error.getMessage());
+        }
+        return parse(root, legacy);
+    }
+
+    static Clothing parse(JsonObject root, List<AcquisitionRules.Gear> legacy) {
+        double cap = 95;
+        if (root.has("maxProtection")) {
+            try {
+                double value = percentage(root, "maxProtection");
+                if (value >= 100) throw new IllegalArgumentException();
+                cap = value;
+            } catch (RuntimeException error) {
+                LogUtils.getLogger().warn("Vitalis: {} maxProtection [0,100), 95", FILE);
+            }
+        }
+        return new Clothing(cap, profiles(root, "items"), profiles(root, "tags"), legacy);
+    }
+
+    private static double percentage(JsonObject json, String key) {
+        var number = json.getAsJsonPrimitive(key);
+        if (!number.isNumber()) throw new IllegalArgumentException(key);
+        double value = number.getAsDouble();
+        if (!(value >= 0 && value <= 100)) throw new IllegalArgumentException(key);
+        return value;
+    }
+
+    private static Map<String, Profile> profiles(JsonObject root, String field) {
+        var result = new TreeMap<String, Profile>();
+        if (!root.has(field)) return result;
+        if (!root.get(field).isJsonObject()) {
+            LogUtils.getLogger().warn("Vitalis: {} {}", FILE, field);
+            return result;
+        }
+        var entries = root.getAsJsonObject(field);
+        for (String id : entries.keySet()) {
+            try {
+                if (!id.contains(":") || ResourceLocation.tryParse(id) == null) throw new IllegalArgumentException(id);
+                var value = entries.getAsJsonObject(id);
+                var protection = value.getAsJsonObject("protection");
+                var factors = new LinkedHashMap<String, Double>();
+                for (String key : protection.keySet()) {
+                    if (!FACTORS.contains(key)) throw new IllegalArgumentException(key);
+                    factors.put(key, percentage(protection, key));
+                }
+                boolean wear = Garment.find(id) != null && field.equals("items");
+                if (value.has("wearOnPrevention")) {
+                    var toggle = value.getAsJsonPrimitive("wearOnPrevention");
+                    if (!toggle.isBoolean()) throw new IllegalArgumentException("wearOnPrevention");
+                    wear = toggle.getAsBoolean();
+                }
+                result.put(id, new Profile(factors, wear));
+            } catch (RuntimeException error) {
+                LogUtils.getLogger().warn("Vitalis: {} {} {}: {}", FILE, field, id, error.getMessage());
+            }
+        }
+        return result;
+    }
+
+    String encode() {
+        return JSON.toJson(this);
+    }
+
+    static Clothing decode(String data) {
+        return JSON.fromJson(data, Clothing.class);
+    }
+}

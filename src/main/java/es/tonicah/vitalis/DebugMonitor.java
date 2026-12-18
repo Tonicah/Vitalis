@@ -68,6 +68,8 @@ final class DebugMonitor extends Item {
         private String rollDetail = "", infectionDetail = "";
         private final Map<String, String> latest = new LinkedHashMap<>();
         String block = label("na");
+        String lastRisk = label("na");
+        String lastWear = label("na");
         String miningSample;
         private long start;
         private String route, context;
@@ -201,7 +203,7 @@ final class DebugMonitor extends Item {
             out.append("\n# " + label("integrations") + "\n").append(exposure == null
                     ? "Serene Seasons: " + label("na") + " · " + label("invalid") + "\nFarmer's Delight: " + label("na") + " · " + label("invalid")
                     : exposure.integrations(player));
-            out.append("\f# " + label("gear") + "\n").append(exposure == null ? label("na") : exposure.gear(player));
+            out.append("\f");
             if (AcquisitionConfig.MINING.get()) {
                 int activity = AcquisitionRoll.activity(broken);
                 String intensity = switch (activity) {
@@ -277,6 +279,9 @@ final class DebugMonitor extends Item {
             countdown(out, label("respawn"), data.getLong("damageAfter") - age);
             countdown(out, label("rest") + " ×" + DebugText.number(AcquisitionConfig.RESTED_MIGRAINE.get()), data.getLong("restedUntil") - age);
             out.append("\f").append(records());
+            out.append("\f# " + label("gear") + "\n").append(exposure == null ? label("na") : exposure.gear(player))
+                    .append("\n# " + label("last_risk") + "\n").append(lastRisk)
+                    .append("\n# " + label("last_wear") + "\n").append(lastWear);
             DebugPayload.send(player, DebugText.bounded(out));
         }
 

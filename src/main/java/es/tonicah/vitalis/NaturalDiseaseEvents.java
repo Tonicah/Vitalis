@@ -42,6 +42,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 final class NaturalDiseaseEvents {
     private static AcquisitionRules rules;
     private static Exposure exposure;
+    static Clothing clothing;
 
     static void register() {
         var bus = NeoForge.EVENT_BUS;
@@ -117,7 +118,8 @@ final class NaturalDiseaseEvents {
         rules = loadRules();
         LogUtils.getLogger().info("Vitalis: exposición {} s, espontánea {} s, migración en memoria {}",
                 AcquisitionConfig.exposureSeconds(), AcquisitionConfig.spontaneousSeconds(), AcquisitionConfig.MIGRATE.get());
-        exposure = rules == null ? null : new Exposure(rules, new OptionalExposureMods());
+        clothing = rules == null ? null : Clothing.load(rules);
+        exposure = rules == null ? null : new Exposure(rules, new OptionalExposureMods(), clothing);
         if (rules == null) {
             try {
                 rules = AcquisitionRules.defaults();
@@ -147,6 +149,7 @@ final class NaturalDiseaseEvents {
     private static void stopServer(ServerStoppedEvent event) {
         DebugMonitor.clear();
         exposure = null;
+        clothing = null;
         rules = null;
     }
 

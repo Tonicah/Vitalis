@@ -28,7 +28,14 @@ final class Exposure {
             this(condition, chance, trigger, chance);
         }
     }
-    record Protection(ItemStack stack, EquipmentSlot slot, double reduction) {}
+    record Protection(ItemStack stack, EquipmentSlot slot, double reduction, boolean wear) {
+        Protection(ItemStack stack, EquipmentSlot slot, double reduction) {
+            this(stack, slot, reduction, true);
+        }
+    }
+
+    record Contribution(Condition condition, double raw, List<Protection> pieces) {}
+    private final Clothing clothing;
     private record Source(List<Candidate> options) {}
     private record Selector(ResourceLocation id, boolean tag) {
         <T> boolean matches(ResourceKey<? extends net.minecraft.core.Registry<T>> registry, Holder<T> value) {
@@ -42,7 +49,8 @@ final class Exposure {
     private final List<FoodRules.Match> foods;
     private final Map<String, Selector> selectors = new HashMap<>();
 
-    Exposure(AcquisitionRules rules, OptionalExposureMods mods) {
+    Exposure(AcquisitionRules rules, OptionalExposureMods mods, Clothing clothing) {
+        this.clothing = clothing;
         this.rules = rules;
         this.mods = mods;
         hasFarmerRules = rules.food().stream().anyMatch(AcquisitionRules.Food::farmersDelight);
@@ -265,27 +273,30 @@ final class Exposure {
                 ? " " + label("reinfection_off") : " " + label("immunity"));
     }
 
-    private String coverage(ItemStack stack, AcquisitionRules.Gear rule) {
-        return label("piece") + ": " + DebugMonitor.item(stack) + "\n" + label("slot") + ": " + rule.slot()
-                + "\n" + label("reduction") + ": " + DebugText.percent(rule.reduction())
-                + "\n" + label("routes") + ": " + rule.routes() + (rule.respiratory() ? "\n" + label("respiratory") : "")
-                + (rule.triggers().isEmpty() ? "" : "\n" + label("triggers") + ": " + rule.triggers());
+    private Clothing.Profile profile(ItemStack stack) {
+        return clothing.resolve(DebugMonitor.item(stack), tag -> Outfit.tagged(stack, tag));
     }
 
     String gear(ServerPlayer player) {
-        var items = new java.util.LinkedHashSet<String>();
-        for (var rule : rules.gear()) {
-            if (rule.slot().equals("curios")) continue;
-            var stack = player.getItemBySlot(EquipmentSlot.byName(rule.slot()));
-            if (matchesItem(rule.items(), stack)) items.add(coverage(stack, rule));
-        }
-        for (var stack : mods.curios(player, item -> rules.gear().stream().anyMatch(
-                rule -> rule.slot().equals("curios") && matchesItem(rule.items(), item)))) {
-            for (var rule : rules.gear()) {
-                if (rule.slot().equals("curios") && matchesItem(rule.items(), stack)) items.add(coverage(stack, rule));
+        var lines = new ArrayList<String>();
+        var totals = new java.util.TreeMap<String, Double>();
+        for (var piece : Outfit.equipped(player, AcquisitionConfig.CURIOS.get())) {
+            var stack = piece.stack();
+            var profile = profile(stack);
+            String name = DebugMonitor.item(stack) + " · " + piece.slot();
+            if (profile != null) {
+                lines.add(name);
+                profile.protection().forEach((key, value) -> totals.merge(key, 1 - value / 100, (a, b) -> a * b));
+            } else {
+                for (var rule : clothing.legacy()) {
+                    if (matchesLegacy(piece, rule)) lines.add(name + " " + rule.routes() + " " + rule.triggers()
+                            + " " + DebugText.percent(rule.reduction()));
+                }
             }
         }
-        return items.isEmpty() ? label("no_match") : String.join("\n", items);
+        totals.forEach((key, product) -> lines.add(label("factor_" + key) + " "
+                + DebugText.percent(1 - clothing.remaining(product))));
+        return lines.isEmpty() ? label("no_match") : String.join("\n", lines);
     }
 
     private void evaluate(ServerPlayer player, CompoundTag data, Route route, List<Candidate> candidates, double scale,
@@ -309,9 +320,9 @@ final class Exposure {
         var baseline = new double[CONDITIONS.length];
         var reduced = new double[CONDITIONS.length];
         var protections = new HashMap<Condition, List<Protection>>();
-        var curios = route == Route.PROXIMITY || route == Route.ENVIRONMENT
-                ? mods.curios(player, stack -> rules.gear().stream().anyMatch(
-                    gear -> gear.slot().equals("curios") && matchesItem(gear.items(), stack))) : List.<ItemStack>of();
+        var contributions = new ArrayList<Contribution>();
+        var outfit = route == Route.PROXIMITY || route == Route.ENVIRONMENT
+                ? Outfit.equipped(player, AcquisitionConfig.CURIOS.get()) : List.<Outfit>of();
         for (var candidate : candidates) {
             Condition condition = candidate.condition;
             if (!NaturalCases.eligible(data, condition, food)) {
@@ -326,8 +337,15 @@ final class Exposure {
                 continue;
             }
             Route actualRoute = candidate.trigger == Trigger.MINING ? Route.MINING : route;
-            var worn = equipment(player, actualRoute, candidate.trigger, disease.respiratory(), curios);
-            double risk = protectedRisk(raw, worn);
+            var factors = Clothing.factors(condition.id, actualRoute, candidate.trigger, disease.respiratory(), player.isInWater());
+            var worn = equipment(outfit, actualRoute, candidate.trigger, disease.respiratory(), factors);
+            double risk = raw * clothing.remaining(protectedRisk(1, worn));
+            if (!worn.isEmpty()) contributions.add(new Contribution(condition, raw, worn));
+            if (debug != null && !factors.isEmpty()) {
+                trace.append("\n").append(DebugText.disease(condition.id));
+                for (String factor : factors) trace.append(" ").append(label("factor_" + factor));
+                trace.append(" −").append(DebugText.percent(1 - risk / raw));
+            }
             if (debug != null && raw > baseline[index]) originals[index] = candidate;
             baseline[index] = Math.max(baseline[index], raw);
             if (risk >= reduced[index]) {
@@ -383,10 +401,38 @@ final class Exposure {
             debug.result(total / divisor, effective, draw, chosen, outcome.prevented(), trace.toString(), rules,
                     started ? data.getCompound("cases").getCompound(chosen.id) : null, testBlocked);
         }
-        for (var protection : wearTargets(outcome, protections)) {
-            if (protection.slot != null) protection.stack.hurtAndBreak(1, player, protection.slot);
-            else protection.stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
+        if (debug != null && !outfit.isEmpty()) {
+            double divisor = Math.max(1, total);
+            debug.lastRisk = label("without") + " " + DebugText.percent(total / divisor) + "\n"
+                    + label("with") + " " + DebugText.percent(java.util.Arrays.stream(reduced).sum() / divisor);
         }
+        if (outcome.prevented()) {
+            var damaged = new ArrayList<String>();
+            double point = draw * Math.max(1, total);
+            for (int i = 0; i < outcome.index(); i++) point -= baseline[i];
+            protections.put(chosen, contributors(contributions, chosen, point));
+            for (var protection : wearTargets(outcome, protections)) {
+                var stack = protection.stack;
+                if (!stack.isDamageableItem()) continue;
+                String name = DebugMonitor.item(stack);
+                int before = stack.getDamageValue();
+                if (protection.slot != null) stack.hurtAndBreak(1, player, protection.slot);
+                else stack.hurtAndBreak(1, player.serverLevel(), player, item -> {});
+                if (stack.isEmpty() || stack.getDamageValue() > before) damaged.add(name);
+            }
+            if (debug != null) debug.lastWear = damaged.isEmpty() ? label("none") : String.join("\n", damaged);
+        }
+    }
+
+    static List<Protection> contributors(List<Contribution> contributions, Condition chosen, double point) {
+        var result = new ArrayList<Protection>();
+        for (var source : contributions) {
+            if (source.condition != chosen || source.raw <= point) continue;
+            for (var piece : source.pieces) {
+                if (piece.wear && result.stream().noneMatch(p -> p.stack == piece.stack)) result.add(piece);
+            }
+        }
+        return result;
     }
 
     static boolean testImmunityBlocks(CompoundTag data, AcquisitionRoll.Outcome outcome) {
@@ -426,30 +472,29 @@ final class Exposure {
         };
     }
 
-    private List<Protection> equipment(ServerPlayer player, Route route, Trigger trigger, boolean respiratory,
-                                         List<ItemStack> curios) {
-        var worn = new ArrayList<Protection>();
-        for (var rule : rules.gear()) {
-            if (!rule.covers(route, trigger, respiratory)) continue;
-            if (rule.slot().equals("curios")) {
-                for (var stack : curios) addProtection(worn, rule, stack, null);
-                continue;
-            }
-            EquipmentSlot slot = EquipmentSlot.byName(rule.slot());
-            addProtection(worn, rule, player.getItemBySlot(slot), slot);
-        }
-        return worn;
+    private boolean matchesLegacy(Outfit piece, AcquisitionRules.Gear rule) {
+        return rule.slot().equals(piece.armor() == null ? "curios" : piece.armor().getName())
+                && matchesItem(rule.items(), piece.stack());
     }
 
-    private void addProtection(List<Protection> worn, AcquisitionRules.Gear rule, ItemStack stack, EquipmentSlot slot) {
-        if (rule.reduction() == 0 || !matchesItem(rule.items(), stack)) return;
-        for (int i = 0; i < worn.size(); i++) {
-            var previous = worn.get(i);
-            if (previous.stack == stack) {
-                if (rule.reduction() > previous.reduction) worn.set(i, new Protection(stack, slot, rule.reduction()));
-                return;
+    private List<Protection> equipment(List<Outfit> outfit, Route route, Trigger trigger, boolean respiratory,
+                                       java.util.Set<String> factors) {
+        var worn = new ArrayList<Protection>();
+        for (var piece : outfit) {
+            var profile = profile(piece.stack());
+            if (profile != null) {
+                double reduction = profile.reduction(factors);
+                if (reduction > 0) worn.add(new Protection(piece.stack(), piece.armor(), reduction, profile.wearOnPrevention()));
+                continue;
             }
+            double best = 0;
+            for (var rule : clothing.legacy()) {
+                if (rule.covers(route, trigger, respiratory) && matchesLegacy(piece, rule)) {
+                    best = Math.max(best, rule.reduction());
+                }
+            }
+            if (best > 0) worn.add(new Protection(piece.stack(), piece.armor(), best, piece.garment() != null));
         }
-        worn.add(new Protection(stack, slot, rule.reduction()));
+        return worn;
     }
 }

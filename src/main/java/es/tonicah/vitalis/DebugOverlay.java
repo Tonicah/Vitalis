@@ -28,7 +28,8 @@ final class DebugOverlay {
 
     private static final Component[] TITLES = {
             Component.translatable("debug.vitalis.general"), Component.translatable("debug.vitalis.risks"),
-            Component.translatable("debug.vitalis.diseases"), Component.translatable("debug.vitalis.rolls")
+            Component.translatable("debug.vitalis.diseases"), Component.translatable("debug.vitalis.rolls"),
+            Component.translatable("debug.vitalis.gear")
     };
     private static final KeyMapping PREV = key("previous_section", GLFW.GLFW_KEY_HOME);
     private static final KeyMapping NEXT = key("next_section", GLFW.GLFW_KEY_END);

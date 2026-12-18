@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " h ",
+    "shs",
+    "hhh"
+  ],
+  "key": {
+    "h": {
+      "item": "minecraft:wheat"
+    },
+    "s": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "vitalis:straw_hat",
+    "count": 1
+  }
+}
