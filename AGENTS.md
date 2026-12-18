@@ -11,3 +11,11 @@
 - Antes de aceptar cambios de código o recursos, comprueba el Build y que la tarea `test` ejecuta las pruebas. Si se omitió o se reutilizó la caché, ejecuta `bash gradlew build --rerun-tasks` cuando sea necesario. Un fallo bloquea la aceptación. Documenta referencia, revisión, cobertura efectiva, fallos y pendientes manuales por separado.
 - Actualiza el repositorio y resume lo cambiado y lo pendiente de probar. Mantén el estado de ROADMAP.md al cerrar hitos. Las propuestas requieren confirmación.
 - Actualiza README.md solo por petición expresa. Entrega el JAR solo si Tonicah lo solicita. Los cambios de documentación no requieren subir la versión del mod.
+
+## Eficiencia del desarrollo
+
+- Prepara y valida las especificaciones de cada bloque con Tonicah antes de implementarlo, preferiblemente en Instantánea.
+- Agrupa las modificaciones relacionadas y sus pruebas en bloques coherentes. Para cada bloque importante, utiliza una conversación de desarrollo nueva con la especificación acordada como referencia.
+- Evita las auditorías completas del repositorio salvo que la tarea o un fallo detectado las justifiquen. No releas documentación irrelevante ni repitas lecturas de archivos que no hayan cambiado y cuyo contenido ya esté disponible.
+- Limita la salida de compilación y pruebas a errores, advertencias relevantes, resultados y recuentos. Consulta registros detallados solo cuando sean necesarios para diagnosticar un problema.
+- Mantén las pruebas automáticas de regresión y los criterios de aceptación anteriores. Reduce el trabajo redundante, no las comprobaciones necesarias ni la calidad del código.
