@@ -17,7 +17,7 @@ Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods 
 
 La batería comprueba los cuatro porcentajes de conjuntos, límites, clasificaciones, selección de contribuyentes, prioridad de máscaras, convivencia con el traje, perfiles externos y heredados, recursos de inventario y paridad de 335 claves. La revisión de datos contrastó las cantidades de las once recetas nuevas con el diseño. Ninguna de estas comprobaciones ejecuta una partida ni certifica que Curios cargue los datos o dibuje los modelos.
 
-### Pruebas 79–89 · todas pendientes en Minecraft
+### Pruebas 79–89 · protocolo de Minecraft
 
 Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias de mundo separadas, primero sin Curios y después con él. Anotar versión de Curios, resto de mods, idioma, configuración y captura de cada resultado. Usar supervivencia, permiso 2 y monitor DEBUG. Comprobar primero que una instalación limpia tiene la adquisición natural deshabilitada. Para los sorteos activarla solo en la copia, sin inmunidad de prueba ni protección temporal. Aislar una vía y una condición por vez, aumentar solo su probabilidad en la copia si hace falta y restaurar después. Un frasco o un comando de infección no sustituye al sorteo.
 
@@ -34,6 +34,35 @@ Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias 
 | 87 | Probar ID y dos etiquetas de un mod, objeto no dañable, desgaste externo apagado y encendido, ID ausente, perfil erróneo y archivo anterior personalizado. Reiniciar y comprobar prioridad, avisos, porcentajes y conservación de originales. |
 | 88 | Alternar es_es y en_us. Revisar tooltips, cinco secciones de DEBUG, último riesgo y desgaste, Serene Seasons y Farmer’s Delight con y sin los mods. Repetir alimentación segura, inmunidad, minería y traje biológico. |
 | 89 | En servidor dedicado con dos clientes, usar porcentajes distintos de la configuración local. Verificar que manda el servidor, cada observador ve los cambios de visibilidad y equipo, rotura y reconexión sin duplicaciones. Repetir sin Curios. No sustituye a 46–48. |
+
+## Validación individual tras 01-B
+
+18/12/2026 · Vitalis 0.5.3. Tonicah comunicó estos resultados en partida individual durante la ronda 72–88. El commit/JAR exacto y la versión de Curios no se registraron durante esta sesión. Referencia automática anterior: Build #123, 73/73; no constituye una nueva ejecución. Se distinguen las confirmaciones de usuario, capturas y supuestos no comprobados.
+
+| Test | Resultado comunicado y alcance |
+| --- | --- |
+| 72 | Conforme con carga, inventarios, objetos y reconexión de la copia. No se detallaron avisos de registros ni todas las plazas antiguas. |
+| 73 | Conforme con catálogo y pestaña creativa de 13 principales. No se documentó la reserva por comando ni la selección antigua por índice. |
+| 74 | Confirmó el recorrido de cold agudo con sinusitis y otitis forzadas, ficha, DEBUG y recuperación. No quedó registrado el valor efectivo del multiplicador automático. |
+| 75 | Confirmó funcionamiento alimentario con los alimentos de referencia. Se acordó separar el JSON de alimentos. No se documentó una prueba de conflicto explícito de ID/etiquetas ni alimento sin clasificar. |
+| 76 | Confirmó los mensajes de muerte específicos y remitió a pruebas previas de muerte. No se repitió íntegramente el recorrido bilingüe, frasco y caso superviviente en esta revisión. El límite no letal es del asma, no de la neumonía. |
+| 77 | Tonicah indicó que la fotosensibilidad ya se había comprobado. No se registró una repetición de todos los niveles de luz ni del ajuste de intensidad. |
+| 78 | Confirmación general de conservación de configuraciones; sin detalle de todos los perfiles antiguos y reservas. |
+| 79 | Confirmó catálogo, iconos, recetas, fabricación, durabilidad y textos de las 13 prendas; los modelos vestidos se valoraron por separado. |
+| 80 | Confirmó carga y funcionamiento sin Curios, alternativas vanilla, equipo y DEBUG. No se documentó específicamente la exclusión de la bufanda ni cada comparación con objetos transportados. |
+| 81 | Confirmó seis ranuras, coexistencia con armadura, visibilidad, protección y ausencia de doble cómputo en el recorrido guiado. Falta evidencia del espacio cosmético y de otros accesorios. |
+| 82 | Confirmó comprobación de mascarillas, equipamiento, durabilidad y 50/85 %. El caso detallado de prioridad entre face, head y casco y su persistencia no quedó documentado. |
+| 83 | **Falló.** Capturas de skin Slim: cobertura incompleta y solapamientos en pantalones, botas y traje biológico. Posibles intersecciones en cuello, puños y cintura. Corrección 42; repetir ambos tipos de modelo, combinaciones y animaciones. |
+| 84 | **Parcial.** Capturas: chaqueta transpirable 60 %, gorro más bufanda más abrigo 79,2 %, impermeable 75 %, velo más chaqueta 82,5 %. No se completaron los conjuntos de calor, frío y lluvia ni el límite del 70 %. |
+| 85 | Capturas en pantano, invierno, supervivencia: malaria 0,005 % antes y 0,000875 % con 82,5 % de insectos; fiebre del pantano 0,005 % antes y 0,002 % con botas de vadeo al 60 %; riesgo conjunto 0,0029 % redondeado con ambos. Mascarilla sola: 0 % de reducción frente a malaria y pantano. Diferenciación principal comprobada. Faltan manglar, jungla y agua fuera de pantano. |
+| 86 | Confirmó desgaste al evitar malaria con velo y chaqueta tras elevar temporalmente la probabilidad en el JSON. No se documentaron negativos, contagio pese al equipo, rotura, reconexión o desgaste por combate. |
+| 87 | Confirmó perfil externo por ID de peto de hierro al 60 % frente al frío, en DEBUG y tooltip, sin desgaste adicional configurado. Faltan prioridad entre etiquetas, objeto no dañable, errores y migración específica. |
+| 88 | Confirmó inglés y español, nombres, descripciones y nueva sección Equipo. Integraciones y regresión detallada quedan en el protocolo anterior. |
+| 89 | Aplazado junto con 46–48. |
+
+Durante la sesión se indicó modificar temporalmente probabilidades de pantano/malaria, intervalos de escaneo y el perfil del peto de hierro. Se recordó restaurar originales; no se certificó que se restauraran. La propuesta de un selector de último sorteo por vía fue descartada: conservar DEBUG tal como está.
+
+[Correcciones aprobadas 42–43](fase-01-cierre.md): geometría y separación alimentaria. No repetir pruebas ya confirmadas sin motivo; conservar y completar los supuestos no cubiertos cuando corresponda.
 
 ## Mejoras 39–41
 

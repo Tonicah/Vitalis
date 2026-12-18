@@ -30,8 +30,9 @@
   - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Alcance comprobado y pendientes](docs/design/regresion.md).
   - [x] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas. Migraña fotosensible. [Regresión y validación pendiente](docs/design/regresion.md#mejoras-3941).
   - [x] **01-B · Implementación del [equipamiento de prevención](docs/design/fase-01-equipamiento.md).** 13 prendas, seis zonas, Curios opcional, alternativas vanilla, modelos, perfiles, desgaste y DEBUG. [Regresión automática](docs/design/regresion.md#equipamiento-01-b).
-  - [ ] Completar en Minecraft las pruebas 72–78, las [79–89 de vestuario](docs/design/regresion.md#equipamiento-01-b) y los supuestos anteriores sin comprobar. Mantener la adquisición natural desactivada de fábrica.
-  - [ ] Aplazadas las pruebas 46–48 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
+  - [x] Tonicah realizó la ronda individual 72–88; detectó defectos de geometría en 83 y confirmó protección, desgaste, perfiles externos y traducciones en el alcance registrado. [Resultados parciales y pendientes](docs/design/regresion.md#validación-individual-tras-01-b).
+  - [ ] [Correcciones 42–43](docs/design/fase-01-cierre.md) · Geometría del vestuario y configuración alimentaria independiente. Ejecutar regresión y repetir visuales/migración; conservar supuestos no comprobados. Mantener adquisición natural desactivada de fábrica.
+  - [ ] Aplazadas las pruebas 46–48 y 89 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
