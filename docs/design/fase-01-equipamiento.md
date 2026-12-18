@@ -48,6 +48,8 @@ Trece prendas, incluidas las dos mascarillas ya existentes. Los porcentajes expr
 | Botas de vadeo | Pies | Agua y pantano | 60 % | 32 | 6 cuero + 3 bolas de slime |
 
 - Elegir patrones de mesa de trabajo sencillos y reconocibles, manteniendo las cantidades acordadas. Usar etiquetas de materiales vanilla cuando sean adecuadas (por ejemplo, lana). Las recetas están diseñadas para poder cambiar posteriormente si se añaden textiles especializados.
+- Referencia artística aprobada: lámina «VITALIS · Vestuario inicial» (adjuntada por Tonicah a la conversación de implementación). Utilizarla para diseñar los modelos 3D vestibles, sus texturas pixel art y los iconos de inventario; no tratar la lámina como una textura ni extraer de ella recortes para los objetos. Crear recursos originales adecuados a la geometría y resolución de Minecraft, con siluetas y paletas coherentes. La lámina es una guía estética; no sustituye las protecciones, recetas ni demás reglas de esta especificación.
+- El gorro de lana es burdeos, de punto, con borde doblado y **pompón visible en la parte superior**, tanto en el modelo como en el icono. Esta corrección prevalece sobre la lámina general.
 - Estética antimosquitos: velo con malla alrededor del rostro y chaqueta clara inspirados en la ropa de apicultura. Son prendas de protección contra insectos dentro de la ficción de Vitalis, no nuevas entidades ni una recomendación real de prevención.
 - Botas de vadeo: goma impermeable y caña alta. Diferenciarlas visualmente de las botas impermeables normales.
 - Las prendas cotidianas no deben convertir el equipamiento especializado o una armadura de combate en algo obligatorio. No introducir estadísticas de combate adicionales para la ropa por defecto.
