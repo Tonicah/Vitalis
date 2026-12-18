@@ -27,21 +27,6 @@ El frío, la lluvia, los alimentos y las criaturas pueden convertirse en factore
 | **13** enfermedades principales | **13** prendas protectoras | **3** aumentos de microscopio |
 | 2 complicaciones exclusivas | 6 zonas de equipamiento | 4× · 10× · 40× |
 
-## Exploración y síntomas
-
-| Fiebre | Migraña | Peste crítica |
-| :---: | :---: | :---: |
-| ![Sudor en primera persona](docs/efectos/fiebre.png) | <img src="src/main/resources/assets/vitalis/textures/item/case_migraine.png" width="64" alt="Frasco de migraña"> | ![Niebla en primera persona](docs/efectos/fase-critica.png) |
-| Gotas de sudor | Fotosensibilidad | Visibilidad reducida |
-
-- Adquisición por proximidad, ambiente, minería, alimentación y aparición espontánea.
-- Incubación, cinco grados de gravedad, complicaciones, recuperación e inmunidad.
-- Sonidos, partículas, marcas faciales y gestos de tos, temblores y dolor abdominal.
-- Persistencia de los casos y compatibilidad con multijugador.
-
-> [!NOTE]
-> La adquisición natural está implementada, pero permanece desactivada por defecto. Consulta la [configuración del servidor](docs/design/contagios.md) para habilitarla. Los efectos visuales se pueden graduar mediante `firstPersonSymptomIntensity`.
-
 ## Equipamiento de prevención
 
 | Zona | Equipamiento |
