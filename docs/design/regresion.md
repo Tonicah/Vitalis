@@ -4,6 +4,26 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Correcciones 42–43
+
+18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions. En las revisiones indicadas se ejecutó `bash gradlew build` con `:test` y sin omisiones.
+
+| Revisión | Build | Resultado |
+| --- | --- | --- |
+| 1a46bbc · Referencia | [#127](https://github.com/Tonicah/Vitalis/actions/runs/50239170240) | 73/73 |
+| c717359 · Vestuario | [#129](https://github.com/Tonicah/Vitalis/actions/runs/50239719919) | 76/76 |
+| 4149eb0 · Ambas correcciones | [Rama #130](https://github.com/Tonicah/Vitalis/actions/runs/50239950876) y [PR #131](https://github.com/Tonicah/Vitalis/actions/runs/50239958467) | 83/83 en cada ejecución |
+
+**42.** La pernera original iba de −2,1 a +1,9 en X. No cubría la capa exterior de la skin. Las dos piernas usan ahora cajas centradas, con una caña más ancha que la pernera y una suela que cubre su extremo. Se ajustaron también la bufanda, los cuellos, el torso, la capucha y los puños. Tres pruebas comprueban dimensiones de piernas, botas, mangas y guantes en ambos lados, incluidas las mangas Slim, y opacidad del atlas en las regiones de piernas. No se renderizan fotogramas.
+
+**43.** Siete pruebas con archivos temporales cubren instalación limpia, perfiles antiguos con migración activada y desactivada, prioridades, reglas condicionales, copia del original, conservación de claves ajenas, archivo independiente previo, reinicios y rechazo de entradas inválidas. Se conserva la batería anterior de selección y sorteos. No se simularon fallos físicos de disco.
+
+### Validación pendiente en Minecraft
+
+1. Repetir 83 en Classic y Slim. Aislar pantalones y cada bota, combinar ambos y revisar de lado y por detrás. Probar también el traje biológico por piezas y completo, y la bufanda con cada chaqueta. Comprobar cintura, cuello, hombros, puños, rodillas y suelas en primera y tercera persona, caminando, agachado, nadando y girando la cabeza. Repetir con armadura vanilla y visibilidad Curios activada y desactivada. Registrar capturas y versiones.
+2. En una copia con JSON combinado, anotar una categoría propia, una probabilidad modificada y una regla condicional. Reiniciar dos veces. Verificar la copia, la separación de claves y el mismo resultado de selección en ambos arranques. Probar también con un archivo independiente previo y comprobar que permanece intacto. Seguir la [guía de recuperación](contagios.md#configuración-de-alimentos).
+3. Conservar pendientes los supuestos de 72–88 sin evidencia. Servidor dedicado y multijugador 46–48 y 89 siguen aplazados.
+
 ## Equipamiento 01-B
 
 18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions · `bash gradlew build`
@@ -62,7 +82,7 @@ Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias 
 
 Durante la sesión se indicó modificar temporalmente probabilidades de pantano/malaria, intervalos de escaneo y el perfil del peto de hierro. Se recordó restaurar originales; no se certificó que se restauraran. La propuesta de un selector de último sorteo por vía fue descartada: conservar DEBUG tal como está.
 
-[Correcciones aprobadas 42–43](fase-01-cierre.md): geometría y separación alimentaria. No repetir pruebas ya confirmadas sin motivo; conservar y completar los supuestos no cubiertos cuando corresponda.
+[Especificación de las correcciones 42–43](fase-01-cierre.md): geometría y separación alimentaria. No repetir pruebas ya confirmadas sin motivo; conservar y completar los supuestos no cubiertos cuando corresponda.
 
 ## Mejoras 39–41
 

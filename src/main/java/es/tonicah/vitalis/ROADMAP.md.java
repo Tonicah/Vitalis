@@ -1,0 +1,52 @@
+# Vitalis · Hoja de ruta
+
+[Mapa visual](README.md#hoja-de-ruta) · [Guía de juego](docs/guia.md)
+
+## Disponible en 0.5.3
+
+- [x] 13 enfermedades principales y 2 complicaciones exclusivas. Ocho perfiles reservados para desarrollo.
+- [x] Microscopio con puzle de Sculk independiente del diagnóstico.
+- [x] Sonidos, partículas, marcas faciales y tres gestos probados en el juego.
+
+## Próximas etapas
+
+- [ ] **01 · Adquisición, contagios y prevención.** Implementación de base validada parcialmente en partida individual, ampliación de alcance acordada. Activación natural deshabilitada por defecto. [Especificación técnica](docs/design/contagios.md).
+  - [x] Proximidad a mobs y jugadores, densidad, ambiente, minería y aparición espontánea.
+  - [x] Riesgo alimentario y compatibilidad opcional con Farmer's Delight y Serene Seasons.
+  - [x] Incubación, gravedad, complicaciones, simultaneidad, prevención, persistencia y comandos de administración.
+  - [x] Perfiles visuales por síntoma, con sudor, empañado, mareos y niebla gradual según síntomas.
+  - [x] Monitor DEBUG de administrador, con peligrosidad, última evaluación, último sorteo y último contagio. [Uso y criterios](docs/design/contagios.md#monitor-de-desarrollo).
+  - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
+  - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
+  - [x] Comprobados en partida individual la cancelación con ficha, las plazas independientes, la caducidad minera y el ciclo de cold con sinusitis e inmunidad.
+  - [x] Tonicah comunicó las 12 comprobaciones individuales de la tercera ronda, incluida la reinfección. [Alcance y límites](docs/design/fase-01-cuarta-ronda.md).
+  - [x] Cuarta ronda · DEBUG por filas, cadencia compartida y restauración del giro antes del HUD. [Regresión y protocolo](docs/design/regresion.md).
+  - [x] Cuarta ronda en partida individual · cuatro pestañas, dos combinaciones de síntomas, mareo sin textura morada, portal vanilla y guardado con 324 s conservados.
+  - [x] [Equilibrado y mejoras 27–30](docs/design/fase-01-equilibrado.md) · riesgos, evolución, inmunidad, barras, infección configurable, muerte directa e integraciones en DEBUG.
+  - [x] [Migración en memoria](docs/design/contagios.md#actualizar-una-instalación-anterior) de perfiles anteriores y regresión automática.
+  - [x] [Mejoras 31–32](docs/design/fase-01-idiomas.md) · Comandos en inglés y textos en español e inglés para DEBUG, mensajes, fichas, catálogo y microscopio.
+  - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
+  - [x] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma. Regresión automática de 60/60 pruebas superada.
+  - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Alcance comprobado y pendientes](docs/design/regresion.md).
+  - [x] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas. Migraña fotosensible. [Regresión y validación pendiente](docs/design/regresion.md#mejoras-3941).
+  - [x] **01-B · Implementación del [equipamiento de prevención](docs/design/fase-01-equipamiento.md).** 13 prendas, seis zonas, Curios opcional, alternativas vanilla, modelos, perfiles, desgaste y DEBUG. [Regresión automática](docs/design/regresion.md#equipamiento-01-b).
+  - [x] Tonicah realizó la ronda individual 72–88; detectó defectos de geometría en 83 y confirmó protección, desgaste, perfiles externos y traducciones en el alcance registrado. [Resultados parciales y pendientes](docs/design/regresion.md#validación-individual-tras-01-b).
+  - [x] [Correcciones 42–43](docs/design/fase-01-cierre.md) · Ajuste de perneras, botas, torso, cuello y mangas. Migración a [vitalis-food.json](docs/design/contagios.md#configuración-de-alimentos) con copia de seguridad. [83/83 pruebas automáticas](docs/design/regresion.md#correcciones-4243).
+  - [ ] Repetir la prueba visual 83 con Classic y Slim y verificar la migración en partida. Mantener abiertos los supuestos sin comprobar de 72–88.
+  - [ ] Aplazadas las pruebas 46–48 y 89 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
+- [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
+- [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
+- [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
+- [ ] **05 · Create.** Explorar una centrifugadora mecánica para el laboratorio.
+- [ ] **06 · Alimentación variada.** Dar a cada alimento ventajas propias y premiar la combinación de distintos nutrientes.
+  - **Compatibilidad opcional con Farmer's Delight y complementos.** Clasificar ingredientes y platos preparados mediante perfiles nutricionales configurables; validar sus etiquetas y excepciones.
+  - **Escáner nutricional.** Mostrar con barras los niveles del jugador y el aporte de cada comida en proteínas, carbohidratos, lípidos, fibra, vitaminas y minerales.
+  - **Etiquetas visuales.** Al pasar el cursor sobre un alimento, mostrar iconos y textos como «Rico en proteínas», «Rico en carbohidratos» o «Rico en lípidos».
+  - **Variedad.** Para mantener todas las bonificaciones a la vez, el jugador tendrá que combinar alimentos con aportes complementarios.
+
+## Decisiones para próximas sesiones
+
+- Tanto los tubos como los botes activan casos de prueba. Su tamaño es estético.
+- Las marcas se limitan a la cara. La varicela gustó. Las de anemia, gastroenteritis y Sculk se percibieron como sutiles y siguen sin cambios.
+- Los únicos gestos aprobados son tos, temblores y dolor abdominal.
+- Los sonidos empiezan a los 3 segundos si hay síntomas. Después se sortean pausas de 30 a 120 segundos. Los acúfenos son privados.

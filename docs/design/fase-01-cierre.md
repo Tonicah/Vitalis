@@ -1,6 +1,8 @@
 # Vitalis · Cierre de la fase 01 — Correcciones 42–43
 
-**Estado: especificación aprobada por Tonicah el 18/12/2026; pendiente de implementación.**
+**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Pendientes la prueba visual 83 y la migración en partida.**
+
+[Resultados y protocolo](regresion.md#correcciones-4243) · [Configuración y recuperación](contagios.md#configuración-de-alimentos).
 
 Rama: `vitalis/fase-01-idiomas`, [PR #2](https://github.com/Tonicah/Vitalis/pull/2). Mantener Vitalis 0.5.3, Minecraft 1.21.1, NeoForge 21.1.268 y Java 21. Leer [AGENTS.md](../../AGENTS.md), [ROADMAP.md](../../ROADMAP.md), [equipamiento 01-B](fase-01-equipamiento.md) y [regresión](regresion.md#validación-individual-tras-01-b). No fusionar con main, iniciar la fase 02, modificar README sin petición ni implementar la propuesta de selector de sorteos del DEBUG, descartada por Tonicah.
 
