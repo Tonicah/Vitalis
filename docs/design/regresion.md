@@ -4,6 +4,20 @@
 
 Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods y configuración, modo de juego, pasos, resultado esperado y observado, evidencia y estado (pasa, falla o pendiente). Repetir el recorrido básico y los apartados afectados por el cambio. Reservar la batería extensa para hitos.
 
+## Mejora 43-B
+
+18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21. GitHub Actions ejecutó `bash gradlew build` y la tarea `:test` en cada revisión, sin omisiones.
+
+| Revisión | Ejecución | Resultado |
+| --- | --- | --- |
+| 0497b42 · Referencia | [#136](https://github.com/Tonicah/Vitalis/actions/runs/50241942763) | 83/83 |
+| 4bce65d · Formato simplificado | [Rama #138](https://github.com/Tonicah/Vitalis/actions/runs/50242525286) y [PR #139](https://github.com/Tonicah/Vitalis/actions/runs/50242532592) | 88/88 |
+| 643c6aa · Excepciones en perfiles anteriores | [Rama #140](https://github.com/Tonicah/Vitalis/actions/runs/50242832904) y [PR #141](https://github.com/Tonicah/Vitalis/actions/runs/50242838986) | 89/89 |
+
+Se mantienen las 83 pruebas anteriores, adaptando el caso de coexistencia de archivos para comprobar las dos copias y la prioridad del independiente. Seis pruebas nuevas cubren el formato limpio, propagación de riesgos, coincidencias ordenadas con ambos valores de `migrateLegacyBalance`, reglas personalizadas o suprimidas, rechazo de archivos inválidos y excepciones iguales a un valor histórico. Se verifican las decisiones de selección de Farmer's Delight con la integración simulada, etiquetas y alimentos seguros o desconocidos.
+
+**Pendiente en Minecraft.** En una copia, anotar la regla efectiva de un alimento personalizado y uno de Farmer's Delight antes de actualizar. Comprobar la copia de seguridad y el [formato nuevo](contagios.md#configuración-de-alimentos). Reiniciar dos veces y comparar las reglas. Probar un cambio de `raw_meat` en dos alimentos y un ID asignado a `safe`. Confirmar que al comer un alimento seguro o sin clasificar se conserva el último sorteo. Queda pendiente la validación con los mods reales.
+
 ## Correcciones 42–43
 
 18/12/2026 · Vitalis 0.5.3 · Minecraft 1.21.1 · NeoForge 21.1.268 · Java 21 · GitHub Actions. En las revisiones indicadas se ejecutó `bash gradlew build` con `:test` y sin omisiones.
@@ -20,7 +34,7 @@ Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods 
 
 ### Validación en Minecraft comunicada y pendientes
 
-Tonicah comunicó que las prendas ya están arregladas y confirmó la presencia de `vitalis-food.json`, mostrando su contenido con las reglas de fábrica y `balanceProfile: 2`. No registró capturas, modelo de skin o cada animación de la revisión corregida, ni una comparación de reglas personalizadas antes/después de migrar. La comprobación de creación no certifica por sí sola la migración detallada. Tras revisar el archivo, aprobó [43-B: formato simplificado](fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria), todavía sin implementar. Conservar los siguientes supuestos pendientes:
+Tonicah comunicó que las prendas ya están arregladas y confirmó la presencia de `vitalis-food.json`, mostrando su contenido con las reglas de fábrica y `balanceProfile: 2`. No registró capturas, modelo de skin o cada animación de la revisión corregida, ni una comparación de reglas personalizadas antes/después de migrar. La comprobación de creación no certifica por sí sola la migración detallada. Tras revisar el archivo, aprobó [43-B: formato simplificado](fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria), implementado posteriormente. Conservar los siguientes supuestos pendientes:
 
 1. Repetir 83 en Classic y Slim. Aislar pantalones y cada bota, combinar ambos y revisar de lado y por detrás. Probar también el traje biológico por piezas y completo, y la bufanda con cada chaqueta. Comprobar cintura, cuello, hombros, puños, rodillas y suelas en primera y tercera persona, caminando, agachado, nadando y girando la cabeza. Repetir con armadura vanilla y visibilidad Curios activada y desactivada. Registrar capturas y versiones.
 2. En una copia con JSON combinado, anotar una categoría propia, una probabilidad modificada y una regla condicional. Reiniciar dos veces. Verificar la copia, la separación de claves y el mismo resultado de selección en ambos arranques. Probar también con un archivo independiente previo y comprobar que permanece intacto. Seguir la [guía de recuperación](contagios.md#configuración-de-alimentos).

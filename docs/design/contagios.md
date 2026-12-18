@@ -18,7 +18,7 @@ Los frascos de COVID-19, gripe de 1918 y conjuntivitis pierden su registro, sin 
 1. Cierra el mundo o servidor. Guarda copias de `config/vitalis-acquisition.json`, de `config/vitalis-food.json` si existe y del `vitalis-acquisition.toml` activo del servidor, incluido el del mundo si hay una configuración específica. Conserva una copia del mundo antes de probar.
 2. Al arrancar, `migrateLegacyBalance = true` interpreta los intervalos antiguos de 60 y 300 s como 5 s cada uno. Otros intervalos se respetan por separado. El registro indica los intervalos efectivos. El interruptor de adquisición se conserva.
 3. En un JSON sin `balanceProfile`, el servidor compara con el [perfil anterior](../../src/main/resources/migration/pre-balance.json) en memoria. Actualiza solo valores coincidentes de rareza, enfermedad (incluidos vectores completos), alimentos por lista de selectores y condición de mod, y entorno por disparador y ubicaciones. Respeta las reglas añadidas o con selectores distintos. Si la incubación personalizada impide acortar una duración, conserva la duración. La separación de alimentos conserva el original en una copia `.bak`.
-4. Si elegiste a propósito algún valor idéntico al antiguo, es indistinguible del predeterminado. Para fijarlo, copia a mano los demás cambios del [perfil actual](../../src/main/resources/vitalis-acquisition.json) y añade `"balanceProfile": 2` en la raíz para excluir ese JSON de la migración. Revisa `rarity`, `player`, `spontaneous`, `duration`, `stages`, `severity`, `immunity`, `environment[].chances` y, en el [archivo de alimentos](../../src/main/resources/vitalis-food.json), `food[].chance`. En TOML escribe los valores deseados de `exposureSeconds` y `spontaneousSeconds`. Para mantener los valores originales de ambos perfiles, usa `migrateLegacyBalance = false`. No dividas de nuevo las cifras ya migradas. Con el perfil 1 se comparan solo los alimentos con el [perfil alimentario anterior](../../src/main/resources/migration/pre-food-balance.json). Se conservan las probabilidades distintas de las de fábrica y los selectores personalizados.
+4. Si elegiste a propósito algún valor idéntico al antiguo, es indistinguible del predeterminado. Para fijarlo, copia a mano los demás cambios del [perfil actual](../../src/main/resources/vitalis-acquisition.json) y añade `"balanceProfile": 2` en la raíz para excluir ese JSON de la migración. Revisa `rarity`, `player`, `spontaneous`, `duration`, `stages`, `severity`, `immunity`, `environment[].chances` y, en el [archivo de alimentos](../../src/main/resources/vitalis-food.json), `categories` y las excepciones de `advancedRules`. En TOML escribe los valores deseados de `exposureSeconds` y `spontaneousSeconds`. Para mantener los valores originales de ambos perfiles, usa `migrateLegacyBalance = false`. No dividas de nuevo las cifras ya migradas. Con el perfil 1 se comparan solo los alimentos con el [perfil alimentario anterior](../../src/main/resources/migration/pre-food-balance.json). Se conservan las probabilidades distintas de las de fábrica y los selectores personalizados.
 5. Reinicia y comprueba el registro y las próximas evaluaciones en DEBUG. Con todos los candidatos disponibles y sin modificadores, la base espontánea suma 0,0222 %. Para volver atrás, restaura las copias con el mundo cerrado y desactiva la migración si mantienes este JAR.
 
 ## Proximidad (mobs y jugadores)
@@ -58,19 +58,39 @@ Al terminar de comer se evalúa el riesgo base de gastroenteritis. Los cocinados
 
 ### Configuración de alimentos
 
-Con el mundo o servidor cerrado, edita [vitalis-food.json](../../src/main/resources/vitalis-food.json) en `config/`. Reinicia para cargar los cambios. La lista `food` contiene las reglas en orden. Cada entrada combina selectores `items` (ID o etiqueta con `#`), una probabilidad `chance` entre 0 y 1 y una condición `farmersDelight` que, si vale `true`, exige la integración activa. Ejemplo de una entrada para añadir a la lista existente.
+Con el mundo o servidor cerrado, edita [vitalis-food.json](../../src/main/resources/vitalis-food.json) en `config/`. Reinicia para cargar los cambios. El archivo nuevo contiene solo las seis probabilidades y tus asignaciones por ID. El catálogo de Minecraft, Farmer's Delight y las etiquetas permanece dentro del mod.
 
 ```json
-{"items": ["otro_mod:trucha", "#otro_mod:pescado_crudo"], "chance": 0.02, "farmersDelight": false}
+{
+  "categories": {
+    "safe": 0.0,
+    "raw_fish": 0.02,
+    "raw_meat": 0.04,
+    "raw_poultry": 0.08,
+    "contaminated_food": 0.5,
+    "rotten_food": 0.8
+  },
+  "customFoods": {}
+}
 ```
 
-El archivo independiente manda en su totalidad. Las reglas antiguas no se suman ni rellenan listas vacías. Los multiplicadores generales siguen en el TOML, las estaciones de gastroenteritis en `vitalis-acquisition.json` y la ropa en su propio perfil.
+Por ejemplo, cambiar `"raw_meat": 0.04` a `"raw_meat": 0.06` sube del 4 % al 6 % el riesgo base de la ternera, el conejo, el beicon de Farmer's Delight y los alimentos asignados a esa categoría. Usa números de 0 a 1. `safe` debe valer 0. Se conservan los multiplicadores del TOML y el ajuste estacional de gastroenteritis del JSON general.
 
-**Primera actualización.** Si falta el archivo alimentario, Vitalis extrae las reglas originales y sus categorías. Si ya existe, lo valida sin sobrescribirlo. Antes de retirar las claves antiguas guarda `vitalis-acquisition.json.<número>.bak`. Solo sustituye el general tras comprobar la escritura del nuevo archivo. Conserva la copia hasta comprobar dos arranques.
+**Excepciones avanzadas.** Para fijar una probabilidad individual, añade el siguiente campo junto a `customFoods`, separándolo con una coma. Si ya existe, añade la entrada a su lista. El ejemplo aplica el 13 % a un ID y una etiqueta solo cuando la integración está activa. Usa `false` para quitar esa condición.
 
-Cada JSON tiene su propio perfil. Al separar un archivo sin versión se marca el de alimentos con `"balanceProfile": "legacy"`. Con `migrateLegacyBalance = true`, ese perfil compara con los valores anteriores al equilibrado y el 1 con los anteriores al ajuste alimentario. Solo cambian en memoria coincidencias de fábrica. El perfil 2 y un archivo independiente sin perfil usan sus valores literales. Con el interruptor en `false` se leen los originales. Para fijar valores nuevos usa el perfil 2 con las probabilidades finales deseadas.
+```json
+{
+  "advancedRules": [
+    {"items": ["otro_mod:trucha", "#otro_mod:pescado_crudo"], "chance": 0.13, "farmersDelight": true}
+  ]
+}
+```
 
-**Recuperación.** Si falla la lectura, validación o escritura, se desactivan las adquisiciones nuevas. Consulta el registro, detén el servidor y conserva los dos archivos. Corrige el formato, los permisos o el espacio disponible. Para repetir la extracción, aparta el archivo alimentario y restaura la copia combinada como `vitalis-acquisition.json` antes de reiniciar. Si ya tenías una configuración independiente personalizada, restaura esa copia también para que prevalezca.
+**Actualización.** El archivo independiente tiene prioridad sobre los alimentos del JSON combinado. Antes de reemplazar un archivo antiguo, Vitalis valida el resultado y guarda una copia con sufijo `.<número>.bak`. Convierte `foodCategories` en `customFoods` y solo exporta excepciones de `food` a `advancedRules`. Si se eliminaron, reemplazaron o reordenaron reglas, conserva la secuencia mediante `ruleOrder`. Deja ese campo intacto. Un archivo simplificado válido se lee sin reescribirlo.
+
+Los perfiles antiguos pueden conservar `balanceProfile`. Con `migrateLegacyBalance = true`, `legacy` aplica en memoria las equivalencias del perfil sin versión y `1` las del ajuste alimentario anterior. Con `false` se conservan los valores históricos. El perfil actual no requiere esa clave. Un reinicio no acumula factores.
+
+**Recuperación.** Ante un error se suspenden las adquisiciones nuevas. Consulta el registro, detén el servidor y conserva los archivos. Corrige el formato o los permisos. Para repetir la conversión del archivo independiente, restaura su copia como `vitalis-food.json`. Para extraer de nuevo desde el general, aparta el independiente y restaura la copia combinada como `vitalis-acquisition.json`. Reinicia y comprueba la selección de reglas.
 
 ### Clasificación por ID
 
@@ -78,7 +98,7 @@ Edita este campo en la raíz de `config/vitalis-food.json` y reinicia el servido
 
 ```json
 {
-  "foodCategories": {
+  "customFoods": {
     "otro_mod:venison": "raw_meat",
     "minecraft:chicken": "safe"
   }
@@ -89,8 +109,8 @@ Usa IDs completos en minúsculas aunque el mod aún no esté instalado. El event
 
 Se elige una sola coincidencia en este orden.
 
-1. ID de `foodCategories`.
-2. Reglas de `food` añadidas o distintas de fábrica, primero ID y luego etiqueta.
+1. ID de `customFoods`.
+2. Excepciones de `advancedRules`, primero ID y luego etiqueta.
 3. IDs integrados, incluidas las excepciones habilitadas de Farmer's Delight.
 4. Etiqueta `#vitalis:cooked_food` y etiquetas de categoría de Vitalis, en orden `safe`, `rotten_food`, `contaminated_food`, `raw_poultry`, `raw_fish`, `raw_meat`. Ejemplo de datapack en `data/vitalis/tags/item/raw_meat.json`.
 5. Etiquetas comunes `#c:foods/…`. En igualdad de prioridad gana la primera regla del archivo.

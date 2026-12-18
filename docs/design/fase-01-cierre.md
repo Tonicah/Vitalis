@@ -1,6 +1,6 @@
 # Vitalis · Cierre de la fase 01 — Correcciones 42–43
 
-**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Tonicah comunicó la corrección visual y la creación del archivo independiente; quedan verificaciones detalladas y el refinamiento 43-B.**
+**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Tonicah comunicó la corrección visual y la creación del archivo independiente; 43-B implementada y pendiente de comprobación en partida.**
 
 [Resultados y protocolo](regresion.md#correcciones-4243) · [Configuración y recuperación](contagios.md#configuración-de-alimentos).
 
@@ -30,7 +30,7 @@ Crear `config/vitalis-food.json` como fuente única de configuración de aliment
 
 ## 43-B · Formato simplificado de la configuración alimentaria
 
-**Aprobado por Tonicah tras comprobar la creación de `vitalis-food.json` el 18/12/2026. Pendiente de implementación.** Es un refinamiento de 43, no la mejora 44 de DEBUG (descartada). El archivo actual funciona como configuración separada, pero exporta demasiadas reglas internas y listas extensas que dificultan su lectura. El formato de uso habitual debe ser:
+**Aprobado por Tonicah tras comprobar la creación de `vitalis-food.json` el 18/12/2026. Implementada.** [Regresión 43-B](regresion.md#mejora-43-b). Es un refinamiento de 43, no la mejora 44 de DEBUG (descartada). El archivo de la mejora 43 exportaba las reglas internas. El formato habitual de 43-B es el siguiente.
 
 ```json
 {
