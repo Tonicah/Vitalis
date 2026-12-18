@@ -321,6 +321,7 @@ final class Exposure {
         var reduced = new double[CONDITIONS.length];
         var protections = new HashMap<Condition, List<Protection>>();
         var contributions = new ArrayList<Contribution>();
+        var evaluated = debug == null ? null : new java.util.LinkedHashSet<String>();
         var outfit = route == Route.PROXIMITY || route == Route.ENVIRONMENT
                 ? Outfit.equipped(player, AcquisitionConfig.CURIOS.get()) : List.<Outfit>of();
         for (var candidate : candidates) {
@@ -342,6 +343,7 @@ final class Exposure {
             double risk = raw * clothing.remaining(protectedRisk(1, worn));
             if (!worn.isEmpty()) contributions.add(new Contribution(condition, raw, worn));
             if (debug != null && !factors.isEmpty()) {
+                for (String factor : factors) evaluated.add(label("factor_" + factor));
                 trace.append("\n").append(DebugText.disease(condition.id));
                 for (String factor : factors) trace.append(" ").append(label("factor_" + factor));
                 trace.append(" −").append(DebugText.percent(1 - risk / raw));
@@ -403,7 +405,9 @@ final class Exposure {
         }
         if (debug != null && (route == Route.PROXIMITY || route == Route.ENVIRONMENT)) {
             double divisor = Math.max(1, total);
-            debug.lastRisk = label("without") + " " + DebugText.percent(total / divisor) + "\n"
+            debug.lastRisk = label("active_factors") + " "
+                    + (evaluated.isEmpty() ? label("none") : String.join(", ", evaluated)) + "\n"
+                    + label("without") + " " + DebugText.percent(total / divisor) + "\n"
                     + label("with") + " " + DebugText.percent(java.util.Arrays.stream(reduced).sum() / divisor);
         }
         if (outcome.prevented()) {
@@ -481,6 +485,8 @@ final class Exposure {
                                        java.util.Set<String> factors) {
         var worn = new ArrayList<Protection>();
         for (var piece : outfit) {
+            if (factors.contains("insects") && (piece.garment() == Garment.BASIC_MASK
+                    || piece.garment() == Garment.ADVANCED_MASK)) continue;
             var profile = profile(piece.stack());
             if (profile != null) {
                 double reduction = profile.reduction(factors);

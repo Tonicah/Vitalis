@@ -68,7 +68,16 @@ record Clothing(double maxProtection, Map<String, Profile> items, Map<String, Pr
 
     static Clothing load(AcquisitionRules rules) {
         try {
-            return load(FMLPaths.CONFIGDIR.get().resolve(FILE), rules.gear(), AcquisitionRules.defaults().gear());
+            var data = load(FMLPaths.CONFIGDIR.get().resolve(FILE), rules.gear(), AcquisitionRules.defaults().gear());
+            var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            for (String id : data.items.keySet()) {
+                if (!registry.containsKey(ResourceLocation.parse(id))) LogUtils.getLogger().warn("Vitalis: {} item {}", FILE, id);
+            }
+            for (String id : data.tags.keySet()) {
+                var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse(id));
+                if (registry.getTag(tag).isEmpty()) LogUtils.getLogger().warn("Vitalis: {} tag {}", FILE, id);
+            }
+            return data;
         } catch (IOException | RuntimeException error) {
             LogUtils.getLogger().warn("Vitalis: {}: {}", FILE, error.getMessage());
             return new Clothing(95, Map.of(), Map.of(), rules.gear());

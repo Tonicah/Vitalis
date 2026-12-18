@@ -19,7 +19,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 record Outfit(ItemStack stack, EquipmentSlot armor, String curio, boolean visible, Garment garment) {
     private static final EnumSet<EquipmentSlot> ARMOR = EnumSet.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
             EquipmentSlot.LEGS, EquipmentSlot.FEET);
-    private static Bridge bridge = connect();
+    private static final class OptionalSlots {
+        private static volatile Bridge bridge = connect();
+    }
 
     private record Bridge(Method inventory, Method slots, Method stacks, Method renders, Method active) {}
 
@@ -44,15 +46,14 @@ record Outfit(ItemStack stack, EquipmentSlot armor, String curio, boolean visibl
     }
 
     private static void failed(Throwable error) {
-        bridge = null;
+        OptionalSlots.bridge = null;
         com.mojang.logging.LogUtils.getLogger().warn("Vitalis: Curios {}", error.toString());
     }
 
     static List<Outfit> equipped(LivingEntity player, boolean curios) {
         var result = new ArrayList<Outfit>();
-        var occupied = new HashSet<String>();
-        var api = bridge;
-        if (curios && api != null) {
+        var api = curios ? OptionalSlots.bridge : null;
+        if (api != null) {
             try {
                 var inventory = (Optional<?>) api.inventory.invoke(null, player);
                 if (inventory.isPresent()) {
@@ -74,10 +75,16 @@ record Outfit(ItemStack stack, EquipmentSlot armor, String curio, boolean visibl
             }
         }
         for (var slot : ARMOR) add(result, player.getItemBySlot(slot), slot, null, true);
+        select(result);
+        return result;
+    }
+
+    static void select(List<Outfit> result) {
+        var occupied = new HashSet<String>();
         result.sort(java.util.Comparator.comparingInt(piece -> piece.curio == null ? 2 :
                 piece.garment != null && !piece.curio.equals(piece.garment.slot) ? 1 : 0));
-        result.removeIf(piece -> piece.garment != null && !occupied.add(piece.garment.slot));
-        return result;
+        result.removeIf(piece -> piece.garment != null && !piece.garment.biological()
+                && !occupied.add(piece.garment.slot));
     }
 
     private static void add(List<Outfit> result, ItemStack stack, EquipmentSlot armor, String curio, boolean visible) {

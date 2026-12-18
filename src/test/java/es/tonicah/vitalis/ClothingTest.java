@@ -121,4 +121,35 @@ class ClothingTest {
         assertFalse(Garment.MOSQUITO_VEIL.accepts("head", null));
         assertNull(Garment.WOOL_SCARF.vanilla);
     }
+    @Test void faceWinsEvenWhenHiddenAndSuitRemainsFunctional() {
+        var old = new Outfit(null, null, "head", true, Garment.BASIC_MASK);
+        var face = new Outfit(null, null, "face", false, Garment.ADVANCED_MASK);
+        var helmet = new Outfit(null, EquipmentSlot.HEAD, null, true, Garment.BASIC_MASK);
+        var suit = new Outfit(null, EquipmentSlot.CHEST, null, true, Garment.BIO_SUIT);
+        var coat = new Outfit(null, null, "body", true, Garment.WINTER_COAT);
+        var pieces = new java.util.ArrayList<>(List.of(helmet, old, face, suit, coat));
+        Outfit.select(pieces);
+        assertEquals(List.of(face, coat, suit), pieces);
+        pieces = new java.util.ArrayList<>(List.of(helmet, old));
+        Outfit.select(pieces);
+        assertEquals(List.of(old), pieces);
+    }
+
+    @Test void profilesAndDebugUseLocalizedFactors() throws Exception {
+        var session = new DebugMonitor.Session();
+        assertEquals(DebugText.label("na"), session.lastRisk);
+        assertEquals(DebugText.label("na"), session.lastWear);
+        for (String locale : List.of("es_es", "en_us")) {
+            var language = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/vitalis/lang",
+                    locale + ".json"))).getAsJsonObject();
+            for (String factor : Clothing.FACTORS) assertTrue(language.has("debug.vitalis.factor_" + factor));
+            for (var garment : Garment.values()) {
+                assertTrue(language.has("item.vitalis." + garment.id));
+                assertTrue(language.has("debug.vitalis.slot_" + garment.slot));
+            }
+            for (String key : List.of("gear", "last_risk", "last_wear", "active_factors")) {
+                assertTrue(language.has("debug.vitalis." + key));
+            }
+        }
+    }
 }

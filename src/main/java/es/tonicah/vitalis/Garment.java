@@ -45,8 +45,13 @@ enum Garment {
         return BY_ID.get(id);
     }
 
+    boolean biological() {
+        return id.startsWith("bio_");
+    }
+
     boolean accepts(String curio, EquipmentSlot armor) {
         if (curio == null) return armor != null && armor == vanilla;
+        if (biological()) return false;
         return slot.equals(curio) || curio.equals("head") && (this == BASIC_MASK || this == ADVANCED_MASK);
     }
 
@@ -61,6 +66,12 @@ enum Garment {
         Wearable(Properties properties, EquipmentSlot slot) {
             super(properties);
             this.slot = slot;
+        }
+
+        @Override public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(
+                net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+                net.minecraft.world.InteractionHand hand) {
+            return swapWithEquipmentSlot(this, level, player, hand);
         }
 
         @Override public EquipmentSlot getEquipmentSlot() {

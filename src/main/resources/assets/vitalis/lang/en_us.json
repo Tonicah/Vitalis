@@ -329,5 +329,9 @@
   "debug.vitalis.slot_necklace": "Neck",
   "debug.vitalis.slot_body": "Torso",
   "debug.vitalis.slot_legs": "Legs",
-  "debug.vitalis.slot_feet": "Feet"
+  "debug.vitalis.slot_feet": "Feet",
+  "curios.identifier.face": "Face",
+  "curios.identifier.legs": "Legs",
+  "curios.identifier.feet": "Feet",
+  "debug.vitalis.active_factors": "Factors evaluated"
 }
