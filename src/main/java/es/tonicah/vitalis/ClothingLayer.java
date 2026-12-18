@@ -33,11 +33,11 @@ final class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
     static void attach(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
-            if (renderer != null) renderer.addLayer(new ClothingLayer(renderer));
+            if (renderer != null) renderer.addLayer(new ClothingLayer(renderer, skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM));
         }
     }
 
-    private ClothingLayer(PlayerRenderer renderer) {
+    private ClothingLayer(PlayerRenderer renderer, boolean slim) {
         super(renderer);
         var model = renderer.getModel();
         add(Garment.STRAW_HAT, model.head, CubeListBuilder.create()
@@ -83,173 +83,121 @@ final class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<
                 .texOffs(0, 320).addBox(4F, -6F, -5F, 1F, 7F, 1F)
                 .texOffs(0, 320).addBox(4F, -6F, 4F, 1F, 7F, 1F));
         add(Garment.WOOL_SCARF, model.body, CubeListBuilder.create()
-                .texOffs(0, 384).addBox(-5F, -1F, -4F, 10F, 2F, 8F)
-                .texOffs(0, 352).addBox(-5.1F, 0F, -4.1F, 10F, 2F, 8F)
-                .texOffs(0, 352).addBox(1F, 1F, -3.9F, 3F, 6F, 1F)
-                .texOffs(0, 384).addBox(1F, 7F, -3.9F, 1F, 1F, 1F)
-                .texOffs(0, 384).addBox(3F, 7F, -3.9F, 1F, 1F, 1F));
+                .texOffs(0, 384).addBox(-4.78F, -.8F, -4.18F, 9.56F, 2F, 8.36F)
+                .texOffs(0, 352).addBox(-4.92F, .25F, -4.3F, 9.84F, 2F, 8.6F)
+                .texOffs(0, 352).addBox(1F, 1F, -3.85F, 3F, 6F, 1F)
+                .texOffs(0, 384).addBox(1F, 7F, -3.94F, 1F, 1F, 1F)
+                .texOffs(0, 384).addBox(3F, 7F, -3.94F, 1F, 1F, 1F));
         add(Garment.BREATHABLE_JACKET, model.body, CubeListBuilder.create()
-                .texOffs(0, 416).addBox(-4.5F, -0.4F, -2.6F, 9F, 13F, 5F)
+                .texOffs(0, 416).addBox(-4.58F, -.45F, -2.62F, 9.16F, 13.4F, 5.24F)
                 .texOffs(0, 800).addBox(-0.5F, 0F, -3F, 1F, 12F, 1F)
                 .texOffs(0, 416).addBox(-4F, 4F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 320).addBox(-4.1F, 4F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 320).addBox(-4.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 320).addBox(-4.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 320).addBox(-3F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 416).addBox(1F, 4F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 320).addBox(0.9F, 4F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 320).addBox(1.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 320).addBox(1.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 320).addBox(1F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 800).addBox(-0.5F, 3F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 800).addBox(-0.5F, 6F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 800).addBox(-0.5F, 9F, -3.4F, 1F, 1F, 1F));
-        add(Garment.BREATHABLE_JACKET, model.rightArm, CubeListBuilder.create()
-                .texOffs(0, 416).addBox(-3.6F, -2.4F, -2.5F, 5F, 6F, 5F)
-                .texOffs(0, 320).addBox(-3.7F, 2.5F, -2.6F, 5.2F, 1.5F, 5.2F));
-        add(Garment.BREATHABLE_JACKET, model.leftArm, CubeListBuilder.create()
-                .texOffs(0, 416).addBox(-1.4F, -2.4F, -2.5F, 5F, 6F, 5F)
-                .texOffs(0, 320).addBox(-1.5F, 2.5F, -2.6F, 5.2F, 1.5F, 5.2F));
+        sleeves(model, Garment.BREATHABLE_JACKET, slim, 416, 320);
         add(Garment.WINTER_COAT, model.body, CubeListBuilder.create()
-                .texOffs(0, 480).addBox(-4.5F, -0.4F, -2.6F, 9F, 13F, 5F)
+                .texOffs(0, 480).addBox(-4.58F, -.45F, -2.62F, 9.16F, 13.4F, 5.24F)
                 .texOffs(0, 512).addBox(-0.5F, 0F, -3F, 1F, 12F, 1F)
                 .texOffs(0, 480).addBox(-4F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 448).addBox(-4.1F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 448).addBox(-4.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 448).addBox(-4.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 448).addBox(-3F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 480).addBox(1F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 448).addBox(0.9F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 448).addBox(1.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 448).addBox(1.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 448).addBox(1F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 3F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 6F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 9F, -3.4F, 1F, 1F, 1F));
-        add(Garment.WINTER_COAT, model.rightArm, CubeListBuilder.create()
-                .texOffs(0, 480).addBox(-3.6F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 448).addBox(-3.7F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
-        add(Garment.WINTER_COAT, model.leftArm, CubeListBuilder.create()
-                .texOffs(0, 480).addBox(-1.4F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 448).addBox(-1.5F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
+        sleeves(model, Garment.WINTER_COAT, slim, 480, 448);
         add(Garment.RAINCOAT, model.body, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-4.5F, -0.4F, -2.6F, 9F, 13F, 5F)
+                .texOffs(0, 544).addBox(-4.58F, -.45F, -2.62F, 9.16F, 13.4F, 5.24F)
                 .texOffs(0, 576).addBox(-0.5F, 0F, -3F, 1F, 12F, 1F)
-                .texOffs(0, 544).addBox(-5F, -2F, 1F, 10F, 5F, 3F)
+                .texOffs(0, 544).addBox(-4.72F, -1.8F, 1F, 9.44F, 5F, 2.8F)
                 .texOffs(0, 544).addBox(-4F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 544).addBox(-4.1F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 544).addBox(-4.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 544).addBox(-4.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 544).addBox(-3F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 544).addBox(1F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 544).addBox(0.9F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 544).addBox(1.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 544).addBox(1.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 544).addBox(1F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 3F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 6F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 9F, -3.4F, 1F, 1F, 1F));
-        add(Garment.RAINCOAT, model.rightArm, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-3.6F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 544).addBox(-3.7F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
-        add(Garment.RAINCOAT, model.leftArm, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-1.4F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 544).addBox(-1.5F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
+        sleeves(model, Garment.RAINCOAT, slim, 544, 544);
         add(Garment.MOSQUITO_JACKET, model.body, CubeListBuilder.create()
-                .texOffs(0, 608).addBox(-4.5F, -0.4F, -2.6F, 9F, 13F, 5F)
+                .texOffs(0, 608).addBox(-4.58F, -.45F, -2.62F, 9.16F, 13.4F, 5.24F)
                 .texOffs(0, 320).addBox(-0.5F, 0F, -3F, 1F, 12F, 1F)
                 .texOffs(0, 608).addBox(-4F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 640).addBox(-4.1F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 640).addBox(-4.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 640).addBox(-4.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 640).addBox(-3F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 608).addBox(1F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 640).addBox(0.9F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 640).addBox(1.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 640).addBox(1.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 640).addBox(1F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 3F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 6F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 9F, -3.4F, 1F, 1F, 1F));
-        add(Garment.MOSQUITO_JACKET, model.rightArm, CubeListBuilder.create()
-                .texOffs(0, 608).addBox(-3.6F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 640).addBox(-3.7F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
-        add(Garment.MOSQUITO_JACKET, model.leftArm, CubeListBuilder.create()
-                .texOffs(0, 608).addBox(-1.4F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 640).addBox(-1.5F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F));
-        add(Garment.THERMAL_PANTS, model.leftLeg, CubeListBuilder.create()
-                .texOffs(0, 672).addBox(-2.1F, 0F, -2.4F, 4F, 12F, 5F)
-                .texOffs(0, 672).addBox(-2.25F, 0F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 704).addBox(-1.6F, 5F, -2.7F, 3F, 3F, 1F)
-                .texOffs(0, 672).addBox(-2.2F, 9F, -2.6F, 4.4F, 1F, 5.2F));
-        add(Garment.THERMAL_PANTS, model.rightLeg, CubeListBuilder.create()
-                .texOffs(0, 672).addBox(-2.1F, 0F, -2.4F, 4F, 12F, 5F)
-                .texOffs(0, 672).addBox(-2.25F, 0F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 704).addBox(-1.6F, 5F, -2.7F, 3F, 3F, 1F)
-                .texOffs(0, 672).addBox(-2.2F, 9F, -2.6F, 4.4F, 1F, 5.2F));
-        add(Garment.RAIN_BOOTS, model.leftLeg, CubeListBuilder.create()
-                .texOffs(0, 736).addBox(-2.1F, 6F, -2.4F, 4F, 6F, 5F)
-                .texOffs(0, 736).addBox(-2.25F, 6F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 736).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
-        add(Garment.RAIN_BOOTS, model.rightLeg, CubeListBuilder.create()
-                .texOffs(0, 736).addBox(-2.1F, 6F, -2.4F, 4F, 6F, 5F)
-                .texOffs(0, 736).addBox(-2.25F, 6F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 736).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
-        add(Garment.WADERS, model.leftLeg, CubeListBuilder.create()
-                .texOffs(0, 800).addBox(-2.1F, 2F, -2.4F, 4F, 10F, 5F)
-                .texOffs(0, 800).addBox(-2.25F, 2F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 800).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
-        add(Garment.WADERS, model.rightLeg, CubeListBuilder.create()
-                .texOffs(0, 800).addBox(-2.1F, 2F, -2.4F, 4F, 10F, 5F)
-                .texOffs(0, 800).addBox(-2.25F, 2F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 800).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
+        sleeves(model, Garment.MOSQUITO_JACKET, slim, 608, 640);
+        legs(model, Garment.THERMAL_PANTS);
+        legs(model, Garment.RAIN_BOOTS);
+        legs(model, Garment.WADERS);
         add(Garment.BIO_SUIT, model.body, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-4.5F, -0.4F, -2.6F, 9F, 13F, 5F)
+                .texOffs(0, 544).addBox(-4.58F, -.45F, -2.62F, 9.16F, 13.4F, 5.24F)
                 .texOffs(0, 576).addBox(-0.5F, 0F, -3F, 1F, 12F, 1F)
                 .texOffs(0, 544).addBox(-4F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 896).addBox(-4.1F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 896).addBox(-4.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 896).addBox(-4.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 896).addBox(-3F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 544).addBox(1F, 8F, -3.1F, 3F, 3F, 1F)
                 .texOffs(0, 896).addBox(0.9F, 8F, -3.3F, 3.2F, 1F, 1F)
-                .texOffs(0, 896).addBox(1.6F, -1F, -3.2F, 3F, 2F, 6F)
+                .texOffs(0, 896).addBox(1.6F, -.68F, -3.2F, 3F, 2F, 6F)
                 .texOffs(0, 896).addBox(1F, 0.6F, -3.3F, 2F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 3F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 6F, -3.4F, 1F, 1F, 1F)
                 .texOffs(0, 256).addBox(-0.5F, 9F, -3.4F, 1F, 1F, 1F)
-                .texOffs(0, 576).addBox(-4.6F, 8F, -3.5F, 9.2F, 1F, 6F));
-        add(Garment.BIO_SUIT, model.rightArm, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-3.6F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 896).addBox(-3.7F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F)
-                .texOffs(0, 576).addBox(-3.6F, 7F, -2.55F, 5F, 3F, 5F));
-        add(Garment.BIO_SUIT, model.leftArm, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-1.4F, -2.4F, -2.5F, 5F, 11F, 5F)
-                .texOffs(0, 896).addBox(-1.5F, 7.5F, -2.6F, 5.2F, 1.5F, 5.2F)
-                .texOffs(0, 576).addBox(-1.4F, 7F, -2.55F, 5F, 3F, 5F));
+                .texOffs(0, 576).addBox(-4.7F, 8F, -3.5F, 9.4F, 1F, 6.3F));
+        sleeves(model, Garment.BIO_SUIT, slim, 544, 896);
         add(Garment.BIO_SUIT, model.head, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-5F, -9F, -5F, 10F, 9F, 10F)
+                .texOffs(0, 544).addBox(-5.06F, -9.06F, -5.06F, 10.12F, 9.68F, 10.12F)
                 .texOffs(0, 576).addBox(-4.5F, -7.5F, -5.4F, 9F, 6F, 1F)
                 .texOffs(0, 832).addBox(-4F, -7F, -5.6F, 8F, 5F, 1F)
                 .texOffs(0, 864).addBox(-2F, -5F, -5.7F, 2F, 1F, 1F)
                 .texOffs(0, 864).addBox(-1F, -6F, -5.7F, 2F, 1F, 1F)
                 .texOffs(0, 864).addBox(0F, -7F, -5.7F, 2F, 1F, 1F)
                 .texOffs(0, 224).addBox(-2F, -2.5F, -6F, 4F, 3F, 2F));
-        add(Garment.BIO_LEGGINGS, model.leftLeg, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-2.1F, 0F, -2.4F, 4F, 12F, 5F)
-                .texOffs(0, 544).addBox(-2.25F, 0F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 896).addBox(-1.6F, 5F, -2.7F, 3F, 3F, 1F)
-                .texOffs(0, 544).addBox(-2.2F, 9F, -2.6F, 4.4F, 1F, 5.2F));
-        add(Garment.BIO_LEGGINGS, model.rightLeg, CubeListBuilder.create()
-                .texOffs(0, 544).addBox(-2.1F, 0F, -2.4F, 4F, 12F, 5F)
-                .texOffs(0, 544).addBox(-2.25F, 0F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 896).addBox(-1.6F, 5F, -2.7F, 3F, 3F, 1F)
-                .texOffs(0, 544).addBox(-2.2F, 9F, -2.6F, 4.4F, 1F, 5.2F));
-        add(Garment.BIO_BOOTS, model.leftLeg, CubeListBuilder.create()
-                .texOffs(0, 576).addBox(-2.1F, 6F, -2.4F, 4F, 6F, 5F)
-                .texOffs(0, 576).addBox(-2.25F, 6F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 576).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
-        add(Garment.BIO_BOOTS, model.rightLeg, CubeListBuilder.create()
-                .texOffs(0, 576).addBox(-2.1F, 6F, -2.4F, 4F, 6F, 5F)
-                .texOffs(0, 576).addBox(-2.25F, 6F, -2.7F, 4.5F, 1F, 5.5F)
-                .texOffs(0, 576).addBox(-2.25F, 9F, -3.8F, 4.5F, 3F, 6F)
-                .texOffs(0, 768).addBox(-2.3F, 11F, -3.9F, 4.6F, 1F, 6.4F));
+        legs(model, Garment.BIO_LEGGINGS);
+        legs(model, Garment.BIO_BOOTS);
+    }
+
+    private void legs(PlayerModel<?> model, Garment garment) {
+        add(garment, model.leftLeg, cubes(ClothingGeometry.leg(garment, true)));
+        add(garment, model.rightLeg, cubes(ClothingGeometry.leg(garment, false)));
+    }
+
+    private void sleeves(PlayerModel<?> model, Garment garment, boolean slim, int fabric, int trim) {
+        boolean shortSleeve = garment == Garment.BREATHABLE_JACKET;
+        boolean gloves = garment == Garment.BIO_SUIT;
+        add(garment, model.leftArm, cubes(ClothingGeometry.sleeve(slim, true, fabric, trim, shortSleeve, gloves)));
+        add(garment, model.rightArm, cubes(ClothingGeometry.sleeve(slim, false, fabric, trim, shortSleeve, gloves)));
+    }
+
+    private static CubeListBuilder cubes(List<ClothingGeometry.Box> boxes) {
+        var builder = CubeListBuilder.create();
+        for (var box : boxes) {
+            builder.texOffs(0, box.row()).addBox(box.x(), box.y(), box.z(), box.width(), box.height(), box.depth());
+        }
+        return builder;
     }
 
     private void add(Garment garment, ModelPart anchor, CubeListBuilder cubes) {
