@@ -86,7 +86,7 @@ final class FoodConfig {
         food.add("foodCategories", file.get("customFoods"));
         if (file.has("balanceProfile")) food.add("balanceProfile", file.get("balanceProfile"));
         AcquisitionFiles.validateFood(food);
-        var rules = BalanceMigration.read(general, food, migrate);
+        var rules = BalanceMigration.read(general, food, migrate, explicit);
         return new AcquisitionRules(rules.diseases(), rules.mobs(), rules.environment(), rules.food(),
                 rules.gear(), rules.miningBlocks(), rules.rarity(), rules.foodCategories(), risks, Set.copyOf(explicit));
     }

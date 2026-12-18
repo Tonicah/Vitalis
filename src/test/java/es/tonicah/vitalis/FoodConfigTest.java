@@ -104,6 +104,22 @@ class FoodConfigTest {
         }
     }
 
+    @Test void advancedRuleMatchingAnOldFactoryChanceStaysLiteral() throws Exception {
+        var file = clean();
+        file.addProperty("balanceProfile", 1);
+        file.add("advancedRules", JsonParser.parseString("""
+                [{"items":["minecraft:rotten_flesh"],"chance":0.25,"farmersDelight":false}]
+                """));
+        Files.writeString(path(), file.toString());
+        for (boolean migrate : List.of(true, false, true)) {
+            var rules = AcquisitionFiles.load(directory, migrate);
+            assertEquals(migrate ? .8 : .25, rules.food().get(2).chance());
+            assertEquals(.25, rules.food().getLast().chance());
+            assertEquals(.25, FoodRules.resolve(FoodRules.ordered(rules), true, "minecraft:rotten_flesh"::equals).chance());
+            assertEquals(file, saved());
+        }
+    }
+
     @Test void invalidSimplifiedFilesLeaveBothOriginalsIntact() throws Exception {
         var general = directory.resolve(AcquisitionRules.FILE);
         var combined = BalanceMigration.resource(AcquisitionRules.FILE);

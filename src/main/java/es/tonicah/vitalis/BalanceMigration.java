@@ -19,6 +19,11 @@ final class BalanceMigration {
     }
 
     static AcquisitionRules read(JsonObject acquisition, JsonObject food, boolean migrate) throws IOException {
+        return read(acquisition, food, migrate, java.util.Set.of());
+    }
+
+    static AcquisitionRules read(JsonObject acquisition, JsonObject food, boolean migrate,
+                                 java.util.Set<Integer> explicit) throws IOException {
         var local = acquisition.deepCopy();
         local.add("food", food.getAsJsonArray("food").deepCopy());
         local.add("foodCategories", food.has("foodCategories") ? food.get("foodCategories") : new JsonObject());
@@ -28,7 +33,7 @@ final class BalanceMigration {
             String profile = food.get("balanceProfile").getAsString();
             if ("1".equals(profile) || "legacy".equals(profile)) {
                 String prior = "1".equals(profile) ? "migration/pre-food-balance.json" : "migration/pre-balance.json";
-                mergeFood(local, resource(prior), resource(FoodConfig.CATALOG));
+                mergeFood(local, resource(prior), resource(FoodConfig.CATALOG), explicit);
             }
         }
         if (local.has("balanceProfile")) return parse(local);
@@ -57,9 +62,12 @@ final class BalanceMigration {
         return parse(local);
     }
 
-    private static void mergeFood(JsonObject local, JsonObject priorRules, JsonObject nextRules) {
-        for (var entry : local.getAsJsonArray("food")) {
-            var food = entry.getAsJsonObject();
+    private static void mergeFood(JsonObject local, JsonObject priorRules, JsonObject nextRules,
+                                  java.util.Set<Integer> explicit) {
+        var entries = local.getAsJsonArray("food");
+        for (int i = 0; i < entries.size(); i++) {
+            if (explicit.contains(i)) continue;
+            var food = entries.get(i).getAsJsonObject();
             var prior = match(priorRules, "food", food, "items", "farmersDelight");
             var next = match(nextRules, "food", food, "items", "farmersDelight");
             if (prior != null && next != null) merge(food, prior, next);
