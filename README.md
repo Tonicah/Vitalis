@@ -100,20 +100,11 @@ Configuración de alimentos y equipamiento mediante `vitalis-food.json` y `vital
 
 </div>
 
-```mermaid
-flowchart LR
-    A("✓ 01<br/>Contagios y<br/>prevención") --> B("02<br/>Tratamientos<br/>y vacunas")
-    B --> C("03<br/>Diagnóstico")
-    C --> D("04<br/>Cirugías")
-    D --> E("05<br/>Integración<br/>Create")
-    E --> F("06<br/>Nutrición")
-    classDef done fill:#164c45,stroke:#74ddae,stroke-width:3px,color:#ffffff
-    classDef next fill:#243d59,stroke:#79b8ff,stroke-width:2px,color:#ffffff
-    classDef future fill:#212a36,stroke:#64748b,color:#e7edf4
-    class A done
-    class B next
-    class C,D,E,F future
-```
+<div align="center">
+
+![Hoja de ruta de Vitalis](docs/roadmap-horizontal.svg)
+
+</div>
 
 | 🟢 Completada | 🔵 Próxima fase | ⚪ Planificadas |
 | :---: | :---: | :---: |
