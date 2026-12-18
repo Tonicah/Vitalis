@@ -32,7 +32,9 @@
   - [x] **01-B · Implementación del [equipamiento de prevención](docs/design/fase-01-equipamiento.md).** 13 prendas, seis zonas, Curios opcional, alternativas vanilla, modelos, perfiles, desgaste y DEBUG. [Regresión automática](docs/design/regresion.md#equipamiento-01-b).
   - [x] Tonicah realizó la ronda individual 72–88; detectó defectos de geometría en 83 y confirmó protección, desgaste, perfiles externos y traducciones en el alcance registrado. [Resultados parciales y pendientes](docs/design/regresion.md#validación-individual-tras-01-b).
   - [x] [Correcciones 42–43](docs/design/fase-01-cierre.md) · Ajuste de perneras, botas, torso, cuello y mangas. Migración a [vitalis-food.json](docs/design/contagios.md#configuración-de-alimentos) con copia de seguridad. [83/83 pruebas automáticas](docs/design/regresion.md#correcciones-4243).
-  - [ ] Repetir la prueba visual 83 con Classic y Slim y verificar la migración en partida. Mantener abiertos los supuestos sin comprobar de 72–88.
+  - [x] Tonicah comunicó que el vestuario está arreglado y que se generó el archivo independiente. [Alcance de la comprobación](docs/design/regresion.md#correcciones-4243).
+  - [ ] [43-B · Simplificar el formato alimentario](docs/design/fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria): categorías con probabilidades y solo excepciones de usuario; mantener migración compatible y regresión completa.
+  - [ ] Completar los supuestos visuales de Classic/Slim y la migración detallada en partida que no quedaron registrados. Mantener abiertos los supuestos sin comprobar de 72–88.
   - [ ] Aplazadas las pruebas 46–48 y 89 de servidor dedicado y multijugador. No bloquean iniciar la fase 02.
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociar cada remedio con su efecto. Diseñar recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.

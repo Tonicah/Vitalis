@@ -18,7 +18,9 @@ Anotar por sesión la fecha, versión y commit, Minecraft, NeoForge, Java, mods 
 
 **43.** Siete pruebas con archivos temporales cubren instalación limpia, perfiles antiguos con migración activada y desactivada, prioridades, reglas condicionales, copia del original, conservación de claves ajenas, archivo independiente previo, reinicios y rechazo de entradas inválidas. Se conserva la batería anterior de selección y sorteos. No se simularon fallos físicos de disco.
 
-### Validación pendiente en Minecraft
+### Validación en Minecraft comunicada y pendientes
+
+Tonicah comunicó que las prendas ya están arregladas y confirmó la presencia de `vitalis-food.json`, mostrando su contenido con las reglas de fábrica y `balanceProfile: 2`. No registró capturas, modelo de skin o cada animación de la revisión corregida, ni una comparación de reglas personalizadas antes/después de migrar. La comprobación de creación no certifica por sí sola la migración detallada. Tras revisar el archivo, aprobó [43-B: formato simplificado](fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria), todavía sin implementar. Conservar los siguientes supuestos pendientes:
 
 1. Repetir 83 en Classic y Slim. Aislar pantalones y cada bota, combinar ambos y revisar de lado y por detrás. Probar también el traje biológico por piezas y completo, y la bufanda con cada chaqueta. Comprobar cintura, cuello, hombros, puños, rodillas y suelas en primera y tercera persona, caminando, agachado, nadando y girando la cabeza. Repetir con armadura vanilla y visibilidad Curios activada y desactivada. Registrar capturas y versiones.
 2. En una copia con JSON combinado, anotar una categoría propia, una probabilidad modificada y una regla condicional. Reiniciar dos veces. Verificar la copia, la separación de claves y el mismo resultado de selección en ambos arranques. Probar también con un archivo independiente previo y comprobar que permanece intacto. Seguir la [guía de recuperación](contagios.md#configuración-de-alimentos).

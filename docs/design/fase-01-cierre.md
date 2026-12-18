@@ -1,6 +1,6 @@
 # Vitalis · Cierre de la fase 01 — Correcciones 42–43
 
-**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Pendientes la prueba visual 83 y la migración en partida.**
+**Estado: especificación aprobada por Tonicah el 18/12/2026; implementación y regresión automática completadas. Tonicah comunicó la corrección visual y la creación del archivo independiente; quedan verificaciones detalladas y el refinamiento 43-B.**
 
 [Resultados y protocolo](regresion.md#correcciones-4243) · [Configuración y recuperación](contagios.md#configuración-de-alimentos).
 
@@ -27,6 +27,41 @@ Crear `config/vitalis-food.json` como fuente única de configuración de aliment
 - No rebalancear. Valores base actuales: seguro 0 %, pescado crudo 2 %, carne cruda 4 %, pollo crudo 8 %, contaminado 50 %, podrido 80 %. Los valores personalizados prevalecen según las reglas vigentes y los modificadores estacionales permanecen.
 - Actualizar los archivos de ejemplo y la documentación sobre ubicación, formato, migración, precedencia, reinicio y recuperación ante errores. No añadir una configuración de nutrición ni nuevas funcionalidades.
 - Probar determinísticamente instalación limpia, migración de perfiles antiguos/personalizados, nueva fuente presente, validación de errores, idempotencia tras reiniciar, conservación de reglas no alimentarias, prioridad y ausencia de doble cómputo. Mantener toda cobertura anterior.
+
+## 43-B · Formato simplificado de la configuración alimentaria
+
+**Aprobado por Tonicah tras comprobar la creación de `vitalis-food.json` el 18/12/2026. Pendiente de implementación.** Es un refinamiento de 43, no la mejora 44 de DEBUG (descartada). El archivo actual funciona como configuración separada, pero exporta demasiadas reglas internas y listas extensas que dificultan su lectura. El formato de uso habitual debe ser:
+
+```json
+{
+  "categories": {
+    "safe": 0.0,
+    "raw_fish": 0.02,
+    "raw_meat": 0.04,
+    "raw_poultry": 0.08,
+    "contaminated_food": 0.5,
+    "rotten_food": 0.8
+  },
+  "customFoods": {}
+}
+```
+
+Ejemplo de personalización de `customFoods` (IDs y categorías):
+
+```json
+{
+  "minecraft:chicken": "safe",
+  "ejemplo:carne_cruda": "raw_meat",
+  "farmersdelight:bacon": "raw_meat"
+}
+```
+
+- El mod conserva internamente las clasificaciones, excepciones, etiquetas y reglas predeterminadas de Minecraft, Farmer's Delight y las etiquetas comunes/Vitalis. No volcarlas al archivo de usuario. Resolver las clasificaciones predeterminadas con las probabilidades de `categories`; cambiar una categoría debe afectar sus alimentos sin enumerarlos individualmente. `safe` conserva la semántica de riesgo cero y sin sorteo. Las demás probabilidades se validan en 0–1.
+- `customFoods` asigna una categoría por ID completo, incluso para mods que aún no estén instalados. Tiene prioridad sobre reglas integradas y etiquetas, como el anterior `foodCategories`. Conservar la compatibilidad opcional, los modificadores de Serene Seasons y el comportamiento actual de los sorteos y DEBUG.
+- No perder probabilidades individuales, selectores por etiquetas ni condiciones de mod configurados por usuarios en `food`. Conservar solo las excepciones realmente personalizadas mediante un apartado avanzado opcional, por ejemplo `advancedRules` con las reglas explícitas compatibles anteriores; no generarlo en instalaciones sin excepciones. Preservar su precedencia y orden: ID categorizado personalizado, excepciones explícitas por ID/etiqueta, reglas integradas y etiquetas. Los detalles de representación y metadatos de versión pueden ajustarse técnicamente sin aumentar la complejidad del archivo normal o cambiar su comportamiento.
+- Migrar desde los formatos anteriores, tanto el JSON independiente creado por 43 como el combinado anterior. Identificar las reglas de fábrica con sus perfiles históricos y conservar el significado de `balanceProfile` y la política de migración existente; no interpretar las reglas estándar copiadas como personalizaciones ni aplicar ajustes dos veces. Una regla personalizada que no pueda representarse por categoría debe permanecer como excepción avanzada. Priorizar la conservación ante ambigüedad. Guardar copia recuperable del archivo antes de migrar; validar antes de reemplazarlo, no sobrescribir configuraciones simplificadas válidas y hacer la migración idempotente.
+- Mantener las probabilidades base, multiplicadores, prioridades, compatibilidades y el resultado de las reglas previas para configuraciones sin cambios. No rebalancear, tocar el DEBUG, los modelos o la adquisición ajena a la comida. No añadir nutrientes, interfaz nueva ni otros sistemas.
+- Documentar el formato con ejemplos de cambio de categoría, asignación de alimentos y edición de excepciones avanzadas; mantener la guía de migración y recuperación. Añadir regresión determinista de la configuración limpia/simplificada, modificación de categoría aplicada a varios alimentos, IDs y etiquetas, migración de reglas de fábrica y personalizadas, archivos inválidos, reinicios y compatibilidad con los dos formatos antiguos. Comparar decisiones efectivas antes/después, incluyendo reglas de Farmer's Delight y alimentos seguros/sin clasificar. Ejecutar la batería completa y registrar Build y recuento reales.
 
 ## Criterios de entrega
 
