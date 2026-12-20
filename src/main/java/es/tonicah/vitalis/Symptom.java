@@ -25,7 +25,7 @@ enum Symptom {
             case MIGRAINE -> List.of(PULSE, SIGH);
             case MENIERE -> List.of(RING, MUFFLE, SIGH);
             case GASTROENTERITIS -> List.of(STOMACH, GASP, RETCH);
-            case APPENDICITIS -> List.of(GASP, SIGH, PULSE);
+            case APPENDICITIS -> List.of(GASP, SIGH, PULSE, RETCH);
             case STONES -> List.of(GASP, BREATH);
             case ANEMIA -> List.of(SIGH, PULSE, BREATH);
             case HYPOTHYROIDISM -> List.of(SHIVER, BREATH);
