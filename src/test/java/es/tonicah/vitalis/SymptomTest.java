@@ -9,6 +9,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SymptomTest {
+    @Test void appendicitisIncludesRetching() {
+        assertEquals(List.of(Symptom.GASP, Symptom.SIGH, Symptom.PULSE, Symptom.RETCH),
+                Symptom.profile(Condition.APPENDICITIS));
+    }
+
     @Test void allCasesHaveCues() {
         var used=EnumSet.noneOf(Symptom.class);
         for (Condition c:Condition.values()) {
