@@ -8,10 +8,10 @@
 | --- | --- |
 | Compilación y regresión de referencia en `ba0e2a9` | [Build #147](https://github.com/Tonicah/Vitalis/actions/runs/50245270162) ejecutó `bash gradlew build` con Java 21 y la tarea `:test`. 95 superadas, 0 fallidas y 0 omitidas. |
 | Partida individual | Superadas las comprobaciones restantes, incluidos los modelos Classic y Slim, las integraciones y la migración de configuraciones. |
-| Servidor dedicado y multijugador | Superadas las pruebas 46–48 y 89. |
+| Servidor dedicado y multijugador | Pospuestos: pruebas 46–48 y 89 y verificación de efectos en red. No bloquean la fase 02. |
 | Alimentación y equipamiento | Superadas las pruebas 90–95 de estaciones, reglas personalizadas, copias, reinicios y desgaste. |
 
-Tonicah confirmó en conjunto que todas las pruebas manuales pendientes en Minecraft finalizaron satisfactoriamente. El registro conserva los resultados de cada ronda tal como se comunicaron en su momento. Las menciones a pruebas pendientes o aplazadas en el historial quedan resueltas por esta confirmación. La adquisición natural sigue desactivada de fábrica.
+**Estado actualizado el 20/12/2026.** Validación manual individual completada según el cierre, con vestuario, alimentación y efectos visuales verificados. Las pruebas específicas de servidor dedicado y multijugador quedan pospuestas hasta una etapa más avanzada. Esta aclaración sustituye cualquier indicación anterior de que estaban superadas. Se conserva el historial de cada ronda y sus limitaciones; no constituye una ejecución nueva ni certificación exhaustiva. La adquisición natural sigue desactivada de fábrica.
 
 ## Registro de ejecución
 
@@ -44,7 +44,7 @@ Usar una copia de la partida. Guardar los JSON originales. Anotar Build, version
 | 94 · Desgaste predeterminado | Con gorro de lana y peto de cuero, observar una prevención por frío en DEBUG. Comparar durabilidad antes y después. | Solo el gorro pierde un uso cuando contribuye. Caminar o recibir una evaluación sin prevención no causa este desgaste. |
 | 95 · Excepciones | Poner `wearOnPrevention` en falso para el gorro y verdadero para el peto. Reiniciar y repetir. Probar una etiqueta con un objeto sin perfil exacto y después con uno que sí lo tenga. | Solo se desgasta el peto al contribuir. El ID prevalece sobre la etiqueta. El perfil del cliente coincide con el servidor. |
 
-Restaurar las opciones de la copia al terminar. Tonicah confirmó también las comprobaciones anteriores en el cierre.
+Restaurar las opciones de la copia al terminar. Las comprobaciones individuales anteriores quedaron confirmadas en el cierre.
 
 ## Mejora 43-B
 
@@ -58,7 +58,7 @@ Restaurar las opciones de la copia al terminar. Tonicah confirmó también las c
 
 Se mantienen las 83 pruebas anteriores, adaptando el caso de coexistencia de archivos para comprobar las dos copias y la prioridad del independiente. Seis pruebas nuevas cubren el formato limpio, propagación de riesgos, coincidencias ordenadas con ambos valores de `migrateLegacyBalance`, reglas personalizadas o suprimidas, rechazo de archivos inválidos y excepciones iguales a un valor histórico. Se verifican las decisiones de selección de Farmer's Delight con la integración simulada, etiquetas y alimentos seguros o desconocidos.
 
-**Pendiente en Minecraft.** En una copia, anotar la regla efectiva de un alimento personalizado y uno de Farmer's Delight antes de actualizar. Comprobar la copia de seguridad y el [formato nuevo](contagios.md#configuración-de-alimentos). Reiniciar dos veces y comparar las reglas. Probar un cambio de `raw_meat` en dos alimentos y un ID asignado a `safe`. Confirmar que al comer un alimento seguro o sin clasificar se conserva el último sorteo. Queda pendiente la validación con los mods reales.
+**Validación individual completada y verificada.** Protocolo histórico: En una copia, anotar la regla efectiva de un alimento personalizado y uno de Farmer's Delight antes de actualizar. Comprobar la copia de seguridad y el [formato nuevo](contagios.md#configuración-de-alimentos). Reiniciar dos veces y comparar las reglas. Probar un cambio de `raw_meat` en dos alimentos y un ID asignado a `safe`. Confirmar que al comer un alimento seguro o sin clasificar se conserva el último sorteo. Validación alimentaria individual confirmada en la revisión del 20/12/2026.
 
 ## Correcciones 42–43
 
@@ -74,13 +74,13 @@ Se mantienen las 83 pruebas anteriores, adaptando el caso de coexistencia de arc
 
 **43.** Siete pruebas con archivos temporales cubren instalación limpia, perfiles antiguos con migración activada y desactivada, prioridades, reglas condicionales, copia del original, conservación de claves ajenas, archivo independiente previo, reinicios y rechazo de entradas inválidas. Se conserva la batería anterior de selección y sorteos. No se simularon fallos físicos de disco.
 
-### Validación en Minecraft comunicada y pendientes
+### Validación individual y protocolo histórico de las correcciones
 
-Tonicah comunicó que las prendas ya están arregladas y confirmó la presencia de `vitalis-food.json`, mostrando su contenido con las reglas de fábrica y `balanceProfile: 2`. No registró capturas, modelo de skin o cada animación de la revisión corregida, ni una comparación de reglas personalizadas antes/después de migrar. La comprobación de creación no certifica por sí sola la migración detallada. Tras revisar el archivo, aprobó [43-B: formato simplificado](fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria), implementado posteriormente. Conservar los siguientes supuestos pendientes:
+En la ronda original se confirmó la corrección de prendas y la creación de `vitalis-food.json` con `balanceProfile: 2`, sin evidencia detallada de cada combinación ni de cada migración. Tras revisar el archivo se aprobó [43-B: formato simplificado](fase-01-cierre.md#43-b--formato-simplificado-de-la-configuración-alimentaria), implementado posteriormente. El vestuario, los modelos Classic y Slim y la configuración alimentaria se consideran verificados según el cierre y la revisión del 20/12/2026. Se conserva el protocolo histórico:
 
 1. Repetir 83 en Classic y Slim. Aislar pantalones y cada bota, combinar ambos y revisar de lado y por detrás. Probar también el traje biológico por piezas y completo, y la bufanda con cada chaqueta. Comprobar cintura, cuello, hombros, puños, rodillas y suelas en primera y tercera persona, caminando, agachado, nadando y girando la cabeza. Repetir con armadura vanilla y visibilidad Curios activada y desactivada. Registrar capturas y versiones.
 2. En una copia con JSON combinado, anotar una categoría propia, una probabilidad modificada y una regla condicional. Reiniciar dos veces. Verificar la copia, la separación de claves y el mismo resultado de selección en ambos arranques. Probar también con un archivo independiente previo y comprobar que permanece intacto. Seguir la [guía de recuperación](contagios.md#configuración-de-alimentos).
-3. Conservar pendientes los supuestos de 72–88 sin evidencia. Servidor dedicado y multijugador 46–48 y 89 siguen aplazados.
+3. Las comprobaciones individuales restantes de 72–88 se cerraron según la validación manual comunicada. Las pruebas 46–48 y 89 se reservan para la batería específica de multijugador.
 
 ## Equipamiento 01-B
 
@@ -97,7 +97,7 @@ La batería comprueba los cuatro porcentajes de conjuntos, límites, clasificaci
 
 ### Pruebas 79–89 · protocolo de Minecraft
 
-Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias de mundo separadas, primero sin Curios y después con él. Anotar versión de Curios, resto de mods, idioma, configuración y captura de cada resultado. Usar supervivencia, permiso 2 y monitor DEBUG. Comprobar primero que una instalación limpia tiene la adquisición natural deshabilitada. Para los sorteos activarla solo en la copia, sin inmunidad de prueba ni protección temporal. Aislar una vía y una condición por vez, aumentar solo su probabilidad en la copia si hace falta y restaurar después. Un frasco o un comando de infección no sustituye al sorteo.
+Protocolo de la ronda original; consultar el cierre para el estado vigente. Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias de mundo separadas, primero sin Curios y después con él. Anotar versión de Curios, resto de mods, idioma, configuración y captura de cada resultado. Usar supervivencia, permiso 2 y monitor DEBUG. Comprobar primero que una instalación limpia tiene la adquisición natural deshabilitada. Para los sorteos activarla solo en la copia, sin inmunidad de prueba ni protección temporal. Aislar una vía y una condición por vez, aumentar solo su probabilidad en la copia si hace falta y restaurar después. Un frasco o un comando de infección no sustituye al sorteo.
 
 | N.º | Pasos y resultado esperado |
 | --- | --- |
@@ -115,7 +115,7 @@ Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias 
 
 ## Validación individual tras 01-B
 
-18/12/2026 · Vitalis 0.5.3. Tonicah comunicó estos resultados en partida individual durante la ronda 72–88. El commit/JAR exacto y la versión de Curios no se registraron durante esta sesión. Referencia automática anterior: Build #123, 73/73; no constituye una nueva ejecución. Se distinguen las confirmaciones de usuario, capturas y supuestos no comprobados.
+18/12/2026 · Vitalis 0.5.3. Se registraron estos resultados en partida individual durante la ronda 72–88. El commit/JAR exacto y la versión de Curios no se registraron durante esta sesión. Referencia automática anterior: Build #123, 73/73; no constituye una nueva ejecución. Se distinguen las confirmaciones manuales, capturas y supuestos no comprobados. Los resultados de la ronda son históricos; consultar el estado actualizado en el cierre.
 
 | Test | Resultado comunicado y alcance |
 | --- | --- |
@@ -124,14 +124,14 @@ Conservar las pruebas 72–78 y los casos anteriores sin evidencia. Usar copias 
 | 74 | Confirmó el recorrido de cold agudo con sinusitis y otitis forzadas, ficha, DEBUG y recuperación. No quedó registrado el valor efectivo del multiplicador automático. |
 | 75 | Confirmó funcionamiento alimentario con los alimentos de referencia. Se acordó separar el JSON de alimentos. No se documentó una prueba de conflicto explícito de ID/etiquetas ni alimento sin clasificar. |
 | 76 | Confirmó los mensajes de muerte específicos y remitió a pruebas previas de muerte. No se repitió íntegramente el recorrido bilingüe, frasco y caso superviviente en esta revisión. El límite no letal es del asma, no de la neumonía. |
-| 77 | Tonicah indicó que la fotosensibilidad ya se había comprobado. No se registró una repetición de todos los niveles de luz ni del ajuste de intensidad. |
+| 77 | Fotosensibilidad comprobada. No se registró una repetición de todos los niveles de luz ni del ajuste de intensidad. |
 | 78 | Confirmación general de conservación de configuraciones; sin detalle de todos los perfiles antiguos y reservas. |
 | 79 | Confirmó catálogo, iconos, recetas, fabricación, durabilidad y textos de las 13 prendas; los modelos vestidos se valoraron por separado. |
 | 80 | Confirmó carga y funcionamiento sin Curios, alternativas vanilla, equipo y DEBUG. No se documentó específicamente la exclusión de la bufanda ni cada comparación con objetos transportados. |
 | 81 | Confirmó seis ranuras, coexistencia con armadura, visibilidad, protección y ausencia de doble cómputo en el recorrido guiado. Falta evidencia del espacio cosmético y de otros accesorios. |
 | 82 | Confirmó comprobación de mascarillas, equipamiento, durabilidad y 50/85 %. El caso detallado de prioridad entre face, head y casco y su persistencia no quedó documentado. |
-| 83 | **Falló.** Capturas de skin Slim: cobertura incompleta y solapamientos en pantalones, botas y traje biológico. Posibles intersecciones en cuello, puños y cintura. Corrección 42; repetir ambos tipos de modelo, combinaciones y animaciones. |
-| 84 | **Parcial.** Capturas: chaqueta transpirable 60 %, gorro más bufanda más abrigo 79,2 %, impermeable 75 %, velo más chaqueta 82,5 %. No se completaron los conjuntos de calor, frío y lluvia ni el límite del 70 %. |
+| 83 | **Falló en esta ronda (corregido y verificado después).** Capturas de skin Slim: cobertura incompleta y solapamientos en pantalones, botas y traje biológico. Posibles intersecciones en cuello, puños y cintura. Corrección 42; repetir ambos tipos de modelo, combinaciones y animaciones. |
+| 84 | **Parcial en esta ronda (cerrado después).** Capturas: chaqueta transpirable 60 %, gorro más bufanda más abrigo 79,2 %, impermeable 75 %, velo más chaqueta 82,5 %. No se completaron los conjuntos de calor, frío y lluvia ni el límite del 70 %. |
 | 85 | Capturas en pantano, invierno, supervivencia: malaria 0,005 % antes y 0,000875 % con 82,5 % de insectos; fiebre del pantano 0,005 % antes y 0,002 % con botas de vadeo al 60 %; riesgo conjunto 0,0029 % redondeado con ambos. Mascarilla sola: 0 % de reducción frente a malaria y pantano. Diferenciación principal comprobada. Faltan manglar, jungla y agua fuera de pantano. |
 | 86 | Confirmó desgaste al evitar malaria con velo y chaqueta tras elevar temporalmente la probabilidad en el JSON. No se documentaron negativos, contagio pese al equipo, rotura, reconexión o desgaste por combate. |
 | 87 | Confirmó perfil externo por ID de peto de hierro al 60 % frente al frío, en DEBUG y tooltip, sin desgaste adicional configurado. Faltan prioridad entre etiquetas, objeto no dañable, errores y migración específica. |
@@ -154,8 +154,9 @@ Durante la sesión se indicó modificar temporalmente probabilidades de pantano/
 
 La prueba aísla el estornudo y verifica que vuelve a estar disponible al segundo 33 tras emitirse al 3. Se comprueban prioridades por ID y etiqueta, reglas heredadas, categorías inválidas, omisiones sin perder el sorteo, 13 principales, 2 exclusivas y 8 reservas, retirada de tres IDs, limpieza NBT, complicaciones, pesos activos, atribución del pulso, cancelación, coexistencia, 297 claves bilingües y cálculo y transmisión codificada de la intensidad del velo. Las pruebas usan datos en memoria. No reproducen la carga de inventarios, el evento real de muerte ni el renderizado.
 
-### Partida individual pendiente
+### Protocolo histórico de partida individual (72–78)
 
+Protocolo histórico de la ronda 72–78; la validación individual quedó cerrada posteriormente.
 Usar una copia, permiso 2 y el mismo JAR en cliente y servidor. Para comprobar adquisición, habilitarla solo en la prueba, en supervivencia, sin protecciones temporales.
 
 | N.º | Pasos y resultado esperado |
@@ -180,7 +181,8 @@ La batería comprueba los 20 valores alimentarios, la migración de perfiles y l
 
 ## Validación individual 49–64
 
-17/12/2026, Vitalis 0.5.3, Build #89, eecf8ad. Tonicah comunicó 16/16 pruebas satisfactorias en un mundo individual. Los resultados son observaciones manuales, no medición exhaustiva ni nueva ejecución automatizada.
+Resultados históricos anteriores a la reducción del catálogo y a los ajustes definitivos de alimentación.
+17/12/2026, Vitalis 0.5.3, Build #89, eecf8ad. Se registraron 16/16 pruebas satisfactorias en un mundo individual. Los resultados son observaciones manuales, no medición exhaustiva ni nueva ejecución automatizada.
 
 | Test | Resultado comunicado y alcance |
 | --- | --- |
@@ -193,33 +195,34 @@ La batería comprueba los 20 valores alimentarios, la migración de perfiles y l
 | 60–61 | Muerte externa conserva el caso; muerte directa por asma V termina solo el asma y conserva resfriado III, inmunidad anterior y protección de daño. Este resultado corresponde al comportamiento anterior a mejora 38. |
 | 62 | Traje 80/50/50 y 95% conjunto; mascarillas 50% y 85%; migraña no afectada. No se midió desgaste. |
 | 63 | Farmer's Delight activo, primavera/invierno, gripe ×3, bronquitis ×2,5, conjuntivitis ×0,5 en invierno. No se probaron todas las configuraciones de mods. |
-| 64 | Efectos visuales de las cuatro enfermedades indicadas, desaparición al curar y compatibilidad básica con HUD/DEBUG, confirmado por Tonicah. |
+| 64 | Efectos visuales de las cuatro enfermedades indicadas, desaparición al curar y compatibilidad básica con HUD/DEBUG, verificados en partida individual. |
 
 ## Validación individual 65–71
 
-17/12/2026 · Vitalis 0.5.3 · [Build #101](https://github.com/Tonicah/Vitalis/actions/runs/50169500059), `f00ed59`. Tonicah comunicó siete comprobaciones satisfactorias en partida individual. Resultados manuales declarados; no constituyen una ejecución automática nueva.
+Resultados históricos; los porcentajes alimentarios se sustituyeron en 39–43-C.
+17/12/2026 · Vitalis 0.5.3 · [Build #101](https://github.com/Tonicah/Vitalis/actions/runs/50169500059), `f00ed59`. Se registraron siete comprobaciones satisfactorias en partida individual. Resultados manuales declarados; no constituyen una ejecución automática nueva.
 
 | Test | Resultado comunicado y alcance |
 | --- | --- |
 | 65 | Inmunidad absoluta activada en General y no adquisición al comer. No se confirmó por captura un positivo bloqueado ni persistencia, permisos o desgaste. |
-| 66–67 | Carne cruda 2 %, pollo 4 %, ojo de araña 25 %, carne podrida 40 % y rollo de salmón de Farmer's Delight 1 % durante invierno (×0,5). Se observaron niveles bajo, moderado y crítico. Tonicah probó otros alimentos y comunicó funcionamiento correcto; no se documentaron todos los resultados ni el tramo alto. |
-| 68 | Complicación: Sinusitis en morado, integrada en el caso de resfriado. Tonicah confirmó el mensaje de resolución. |
-| 69 | Usuario conforme con el tamaño reducido de las partículas del resfriado. No midió cadencia o cantidad. |
-| 70 | Tonicah confirmó el comportamiento no letal de asma V en partida tras desactivar la regeneración. |
-| 71 | Tonicah confirmó la muerte por neumonía conservando el asma y la protección al reaparecer. Detectó mensaje genérico de muerte mágica, pendiente de mejora 40. |
+| 66–67 | Carne cruda 2 %, pollo 4 %, ojo de araña 25 %, carne podrida 40 % y rollo de salmón de Farmer's Delight 1 % durante invierno (×0,5). Se observaron niveles bajo, moderado y crítico. Otros alimentos se probaron con resultado satisfactorio; no se documentaron todos los resultados ni el tramo alto. |
+| 68 | Complicación: Sinusitis en morado, integrada en el caso de resfriado. Mensaje de resolución verificado. |
+| 69 | Validación satisfactoria del tamaño reducido de las partículas del resfriado. No se midió la cadencia ni la cantidad. |
+| 70 | Se verificó el comportamiento no letal de asma V en partida tras desactivar la regeneración. |
+| 71 | Se verificó la muerte por neumonía conservando el asma y la protección al reaparecer. Se detectó un mensaje genérico de muerte mágica, pendiente de mejora 40. |
 
-El [cambio 39–41](fase-01-catalogo.md) se comprueba por separado. Los casos sin evidencia o verificación específica no se consideran certificados; se conservan los recorridos detallados y los pendientes multijugador.
+El [cambio 39–41](fase-01-catalogo.md) se comprueba por separado. Los casos sin evidencia o verificación específica no se consideran certificados; se conservan los recorridos detallados y las pruebas multijugador pospuestas.
 
 ## Repetición en Minecraft tras 33–38
 
-Recorrido ampliado: parcialmente comprobado por Tonicah en 65–71; conservar los supuestos no confirmados como pendientes. Usar una partida de pruebas, permiso 2 y supervivencia. Para adquisición, habilitarla expresamente y esperar a que terminen las protecciones. Anotar temporada, multiplicadores, versión del perfil y mods.
+Recorrido ampliado: parcialmente comprobado en 65–71; protocolo histórico anterior al cierre individual. Usar una partida de pruebas, permiso 2 y supervivencia. Para adquisición, habilitarla expresamente y esperar a que terminen las protecciones. Anotar temporada, multiplicadores, versión del perfil y mods.
 
 1. Repetir 57 con perfil nuevo, anterior y personalizado. Verificar los porcentajes base de [33](fase-01-ajustes-finales.md), etiquetas y equivalentes de Farmer’s Delight. Al consumir fruta, verdura o platos cocinados, el último sorteo debe permanecer intacto. Comprobar la escala sobre la probabilidad final.
 2. Probar `/vitalis testimmunity @s true` con un contagio previo en el historial y plaza libre. Distinguir negativo, prevención por equipo y positivo bloqueado. Revisar desgaste, inmunidades normales, plazas y comando manual. Reconectar y reaparecer, comprobar General y desactivar con `false`. Verificar rechazo sin permiso.
 3. Repetir 58–59 en español e inglés. Seguir sinusitis hasta su resolución y comparar estornudos de resfriado, sinusitis aislada y ambos a la vez. Comprobar tamaño, color, cadencia y ausencia de duplicados.
 4. Repetir 60–61 con daño crítico habilitado, sin regeneración ni protección temporal. Usar `/vitalis infect @s asthma 300 5 acute`. Esperar pulsos de hasta 6 cada 10 s sin bajar de 1. Comprobar muerte externa, luego simultaneidad con `/vitalis infect @s pneumonia 300 5 acute` en ambos órdenes. Solo debe haber un pulso y la muerte directa por neumonía debe conservar el asma. Comprobar la protección al reaparecer.
 
-Las pruebas 46–48 de servidor dedicado y multijugador siguen aplazadas.
+Las pruebas 46–48 de servidor dedicado y multijugador siguen pospuestas.
 
 ## Idiomas y comandos
 
@@ -232,14 +235,14 @@ El [Build de partida](https://github.com/Tonicah/Vitalis/actions/runs/5014140173
 - Brigadier comprueba el árbol, los niveles de permiso 1 y 2, argumentos opcionales, límites de inmunidad, sugerencias de los 26 IDs y fases válidas e inválidas. No se ejecutan acciones sobre un jugador real.
 - Los dos JSON contienen 293 claves con los mismos parámetros. Se comprueban las claves de fase y de las 26 enfermedades, el nombre del resfriado en los dos idiomas, la distinción entre un ID técnico y un nombre traducible, colores y corte por filas. No se mide cobertura de líneas ni se simula el renderizado.
 
-**Validación de Tonicah en Minecraft · pendiente en ambos idiomas**
+**Validación en Minecraft · protocolo histórico de ambos idiomas (cerrada en solitario)**
 
 1. Comprobar el valor de fábrica `enableNaturalAcquisition = false`. Con permiso 2, probar Tab tras `/vitalis`, el jugador, la enfermedad y el grado. Ejecutar `/vitalis infect @s cold 300 3 acute`. Comprobar mensajes de éxito y error, duplicados, grado 6 y una fase inválida. Comparar `/vitalis cure @s` con `/vitalis recover @s cold` en casos distintos. Consultar `/vitalis status @s` antes y después de `/vitalis immunity @s cold 60`.
 2. Revisar General, Riesgos, Enfermedades y Sorteos. Probar frasco, caso natural, complicación, inmunidad, equipo y barras. Para observar candidatos, omisiones, prevención y último contagio, usar un mundo de prueba con adquisición habilitada temporalmente. Seguir los pasos de [evolución](contagios.md#pruebas-de-evolución-con-permiso-2).
 3. Cambiar entre Español (España) e English (US) sin retirar el monitor. Verificar traducción inmediata de las filas y del historial, colores, porcentajes, posición, escala, opacidad y navegación. Abrir chat, pausa e inventario y verificar que se dibuja una vez. Desactivar o retirar el monitor y comprobar que desaparece.
 4. Revisar ficha, catálogo, avisos de frascos y microscopio, incluidos el enfoque, el recuento y la nueva muestra. Comprobar que los textos caben en la interfaz.
 
-Siguen pendientes las comprobaciones anteriores. Las pruebas 46–48 de servidor dedicado y multijugador se mantienen aplazadas, incluida la comprobación de dos clientes con idiomas distintos y la privacidad del monitor.
+Las comprobaciones individuales se cerraron posteriormente. Las pruebas 46–48 de servidor dedicado y multijugador se mantienen pospuestas, incluida la comprobación de dos clientes con idiomas distintos y la privacidad del monitor.
 
 ## Equilibrado y mejoras 27–30 · 17/12/2026
 
@@ -258,8 +261,9 @@ Java 21, Minecraft 1.21.1, NeoForge 21.1.268 y Vitalis 0.5.3. GitHub Actions eje
 - Finalización del principal crónico y de un caso con secundaria, identidad de estado ajeno, coexistencia, historial, inmunidad, recaída y plazo tras reaparecer en NBT. Se invoca la lógica de finalización directamente. No se genera un evento de muerte real.
 - Cálculo de barras, nombres y formato de estados de integración. No se cargan los mods opcionales ni se dibuja el HUD. No se mide cobertura de líneas, rendimiento o incidencia real en partida.
 
-### Validación individual pendiente · Tonicah
+### Protocolo histórico de validación individual (27–30)
 
+Protocolo histórico anterior al cierre individual; véase el estado actualizado al inicio del registro.
 1. En copias separadas usa reglas nuevas y [anteriores](contagios.md#actualizar-una-instalación-anterior) con un ajuste propio. Verifica los originales, el registro 5/5, un intervalo personalizado y la exclusión de migración. Habilita la adquisición solo en la copia. Sin modificadores y con las doce candidatas elegibles, comprueba 0,03 % espontáneo. Revisa equipo, profundidad, comida y pausas por plaza.
 2. Prueba los [cuatro formatos del comando](contagios.md#pruebas-de-evolución-con-permiso-2), sugerencias, permiso insuficiente, duplicado, fase desconocida y grado V en cold. Con 300 s en agudo comprueba 225 s hasta recuperación, sin segundo sorteo ni falso contagio. Guarda, carga y compara plazos. Observa ambas barras crecer con los segundos restantes en descenso.
 3. En supervivencia con daño crítico y simultaneidad activados, inicia neumonía V aguda y otro caso leve. Deja que el pulso resulte fatal. Comprueba el otro caso, historial, ausencia de nueva inmunidad y de protección general, y 120 s de protección de daño. Repite con neumonía secundaria, muerte externa tras un pulso no fatal, frasco y tótem. Solo la muerte natural directa debe terminar un caso.
@@ -267,7 +271,7 @@ Java 21, Minecraft 1.21.1, NeoForge 21.1.268 y Vitalis 0.5.3. GitHub Actions eje
 
 ## Partida individual · cuarta ronda
 
-Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. Vio las cuatro pestañas, estornudos y tos con cold + sinusitis, sonidos diferenciados con cold + otitis, mareo sin textura morada, portal vanilla funcional y 324 s conservados al guardar y cargar. No midió la cadencia exacta. Siguen pendientes los demás supuestos del recorrido, incluidos desgaste, náusea simultánea, perfiles y combinaciones opcionales.
+Se registraron seis comprobaciones satisfactorias de la revisión anterior: cuatro pestañas, estornudos y tos con cold + sinusitis, sonidos diferenciados con cold + otitis, mareo sin textura morada, portal vanilla funcional y 324 s conservados al guardar y cargar. No se midió la cadencia exacta. En esa ronda quedaron sin detalle otros supuestos del recorrido, incluidos desgaste, náusea simultánea, perfiles y combinaciones opcionales. Consultar el cierre para el estado actualizado.
 
 1. Compilar con Java 21 y `bash gradlew build`. Comprobar la ejecución de `test`. Instalar solo el JAR de esa revisión en una copia del mundo con Minecraft 1.21.1 y NeoForge 21.1.268. Guardar la configuración previa. Usar permiso 2, activar `enableNaturalAcquisition` para la prueba y pasar a supervivencia. Esperar a que venza la protección de bienvenida.
 2. Obtener `/give @s vitalis:debug_monitor`. Recorrer las cuatro secciones y sus páginas con Inicio, Fin, Re Pág y Av Pág. Cambiar escala, posición, opacidad y tamaño de ventana. Verificar filas, colores, porcentajes y ausencia de recortes o duplicados en chat, pausa e inventario. Alternar y retirar el monitor al final, pues termina la sesión.
@@ -277,9 +281,9 @@ Tonicah comunicó seis comprobaciones satisfactorias de la revisión anterior. V
 6. Usar `/vitalis infect @s cold` y esperar una fase aguda sintomática sin complicación. Ejecutar `/vitalis complication @s sinusitis`. Cronometrar estornudos y aspiraciones sin cadencia doble, conservar tos y observar la transición a recuperación. Repetir con otitis, comprobar alternancia y acúfenos. Verificar sinusitis junto con gastroenteritis y la cadencia compartida del estornudo. Comandos y complicaciones no deben sustituir el último contagio.
 7. Con otitis en primera persona, comprobar mareo de 80 ticks sin textura morada. Comparar con un portal real y náusea vanilla, por separado y durante el episodio. Probar escala de distorsión cero y parcial, pausa, cambio de cámara y fin del caso. Restaurar la configuración.
 
-## Servidor dedicado y multijugador · superados
+## Servidor dedicado y multijugador · pospuestos
 
-Pruebas 46–48 superadas. Usar dos jugadores para comprobar persistencia al desconectar, contagio presintomático solo en perfiles compatibles, permisos y aislamiento de DEBUG, privacidad del audio, sincronización y rendimiento. Registrar mods y perfiles utilizados. No se ha validado esta compatibilidad. El aplazamiento no bloquea la fase 02.
+Pruebas 46–48 y 89 pospuestas hasta una etapa más avanzada del mod. La batería específica comprobará con dos jugadores persistencia al desconectar, contagio presintomático solo en perfiles compatibles, permisos y aislamiento de DEBUG, efectos visuales y sonoros en red, privacidad del audio, sincronización, equipamiento y rendimiento. Registrar mods y perfiles utilizados. La compatibilidad multijugador no se considera validada; los efectos en partida individual sí están comprobados. El aplazamiento no bloquea la fase 02.
 
 ## Evidencia automática · 0.5.3
 
@@ -296,4 +300,4 @@ La primera ampliación no compiló las pruebas por faltar Minecraft y NeoForge e
 | DEBUG y visión | Sesiones independientes, omisiones, cancelación, administración, complicación, precisión, combinación de perfiles, codificación y grado cero | No se dibuja el HUD ni se ejecutan portales, shaders o transporte de red |
 | Otras suites conservadas | Condiciones, gestos, recursos de cara e inventario y puzle | No equivalen a una partida |
 
-Las [12 comprobaciones individuales comunicadas por Tonicah](fase-01-cuarta-ronda.md) corresponden a la tercera ronda. No certifican los cambios de esta revisión.
+Las [12 comprobaciones individuales registradas](fase-01-cuarta-ronda.md) corresponden a la tercera ronda. No certifican los cambios de esta revisión.

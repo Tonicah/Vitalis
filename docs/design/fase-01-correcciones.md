@@ -1,5 +1,7 @@
 # Fase 01 — Correcciones finales y monitor de desarrollo
 
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
 Especificación aprobada tras las primeras pruebas en Minecraft. Implementar en `vitalis/fase-01` (PR #1), respetando AGENTS.md.
 
 ## Correcciones visuales

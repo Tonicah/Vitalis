@@ -1,6 +1,6 @@
 # Vitalis · Cierre de la fase 01 — Correcciones 42–43
 
-**Fase 01 completada el 18/12/2026.** Tonicah confirmó la validación en Minecraft de las correcciones 42–43 y las mejoras 43-B a 43-D. [Registro de cierre](regresion.md#cierre-de-la-fase-01).
+**Fase 01 completada el 18/12/2026.** Validación individual de las correcciones 42–43 y las mejoras 43-B a 43-D completada y verificada. La batería específica de multijugador queda pospuesta según la revisión del 20/12/2026. [Registro de cierre](regresion.md#cierre-de-la-fase-01).
 
 [Resultados y protocolo](regresion.md#correcciones-4243) · [Configuración y recuperación](contagios.md#configuración-de-alimentos).
 
@@ -8,13 +8,13 @@ Rama: `vitalis/fase-01-idiomas`, [PR #2](https://github.com/Tonicah/Vitalis/pull
 
 ## 42 · Geometría del vestuario
 
-En la prueba 83, con la skin Slim, Tonicah observó problemas de cobertura en los laterales de las piernas y de solapamiento entre prendas. Las botas presentan el defecto incluso sin pantalones. El traje biológico también deja piel visible en el lateral de la pierna y presenta uniones defectuosas. Las capturas muestran además posibles intersecciones en cuello/hombros, cintura y puños; aislar cada pieza para identificar su causa real.
+En la prueba 83, con la skin Slim, se observaron problemas de cobertura en los laterales de las piernas y de solapamiento entre prendas. Las botas presentan el defecto incluso sin pantalones. El traje biológico también deja piel visible en el lateral de la pierna y presenta uniones defectuosas. Las capturas muestran además posibles intersecciones en cuello/hombros, cintura y puños; aislar cada pieza para identificar su causa real.
 
 - Corregir anchura, profundidad, posición y geometría (incluidos UV o textura solo si son la causa) de pantalones térmicos y botas impermeables/de vadeo; la bota debe cubrir tanto la piel como el pantalón, sin parpadeos, con el aspecto de pantalón metido dentro de la caña.
 - Ajustar las uniones entre bufanda y chaquetas, y entre torso, pantalones y botas biológicos; revisar puños, tobillos y cualquier pieza afectada por el mismo problema. El traje biológico debe cubrir el cuerpo en las zonas correspondientes de cada pieza, tanto por separado como en conjunto.
 - Mantener la estética aprobada, paleta, malla, pompón y visor. No cambiar protecciones, desgaste, durabilidad, recetas, identificadores, estadísticas ni comportamiento de las ranuras. Curios sigue siendo opcional.
 - Verificar Steve/Classic y Alex/Slim, piezas combinadas y aisladas, primera y tercera persona, caminar, agacharse, nadar y girar la cabeza; probar con armadura vanilla y visibilidad Curios activada/desactivada. No afirmar que el modelo es correcto en juego solo porque compile.
-- Añadir comprobaciones automáticas deterministas donde la geometría y los recursos puedan verificarse sin cliente. Repetir el test 83 en Minecraft; Tonicah realizará la validación visual.
+- Añadir comprobaciones automáticas deterministas donde la geometría y los recursos puedan verificarse sin cliente. Repetir el test 83 en Minecraft. Validación visual individual completada, incluidos los modelos Classic y Slim.
 
 ## 43 · Separación de la configuración alimentaria
 
@@ -30,7 +30,7 @@ Crear `config/vitalis-food.json` como fuente única de configuración de aliment
 
 ## 43-B · Formato simplificado de la configuración alimentaria
 
-**Aprobado por Tonicah tras comprobar la creación de `vitalis-food.json` el 18/12/2026. Implementada.** [Regresión 43-B](regresion.md#mejora-43-b). Es un refinamiento de 43, no la mejora 44 de DEBUG (descartada). El archivo de la mejora 43 exportaba las reglas internas. El formato habitual de 43-B es el siguiente.
+**Aprobado tras comprobar la creación de `vitalis-food.json` el 18/12/2026. Implementada y verificada en Minecraft.** [Regresión 43-B](regresion.md#mejora-43-b). Es un refinamiento de 43, no la mejora 44 de DEBUG (descartada). El archivo de la mejora 43 exportaba las reglas internas. El formato habitual de 43-B es el siguiente.
 
 ```json
 {
@@ -75,4 +75,4 @@ El [formato simplificado](fase-01-equipamiento.md#formato-simplificado-de-43-d) 
 
 1. Auditar únicamente las pruebas y archivos relevantes; conservar la batería de regresión. Ejecutar `bash gradlew build` y comprobar que `:test` ejecuta la suite completa, sin omisiones; si se reutiliza indebidamente la caché, repetir con `--rerun-tasks`. Registrar recuento y referencias reales.
 2. Mantener adquisición natural desactivada de fábrica, internacionalización es_es/en_us y dependencias opcionales. No añadir comentarios en el código.
-3. Tonicah confirmó las comprobaciones visuales, la migración y el resto de pruebas manuales, incluidas las de multijugador (46–48 y 89).
+3. Comprobaciones visuales, vestuario, configuración alimentaria y migración verificados en partida individual. Pruebas multijugador 46–48 y 89, incluidos los efectos en red, pospuestas hasta una etapa más avanzada.

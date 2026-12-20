@@ -1,16 +1,18 @@
 # Fase 01 — Equilibrado final y mejoras 27–30
 
-Estado: diseño acordado con Tonicah el 17/12/2026, implementado en la rama y pendiente de validación en Minecraft. Rama vitalis/fase-01, PR #1. Leer AGENTS.md. No incrementar versión, fusionar ni empezar medicamentos.
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
+Estado: diseño aprobado el 17/12/2026, implementado en la rama (validación individual completada posteriormente; multijugador pospuesto). Rama vitalis/fase-01, PR #1. Leer AGENTS.md. No incrementar versión, fusionar ni empezar medicamentos.
 
 ## Referencia y validación de cuarta ronda
 
-Build #67, c8f03e52: 36 pruebas automáticas aprobadas (20 existentes y 16 añadidas). Tonicah comunica seis comprobaciones individuales satisfactorias: cuatro pestañas DEBUG, cold + sinusitis (estornudos y tos, sin medir cadencia exacta), cold + otitis (sonidos distintos), mareo sin textura morada, portal vanilla funcional y guardado/carga con 324 s restantes conservados. No implica validación exhaustiva de náusea vanilla simultánea, durabilidad de cada pieza, todos los perfiles o combinaciones opcionales. Multijugador/servidor dedicado aplazados expresamente, sin bloquear fase 02.
+Build #67, c8f03e52: 36 pruebas automáticas aprobadas (20 existentes y 16 añadidas). Se registraron seis comprobaciones individuales satisfactorias: cuatro pestañas DEBUG, cold + sinusitis (estornudos y tos, sin medir cadencia exacta), cold + otitis (sonidos distintos), mareo sin textura morada, portal vanilla funcional y guardado/carga con 324 s restantes conservados. No implica validación exhaustiva de náusea vanilla simultánea, durabilidad de cada pieza, todos los perfiles o combinaciones opcionales. Multijugador/servidor dedicado aplazados expresamente, sin bloquear fase 02.
 
 ## Adquisición
 
 Porcentajes humanos en este documento: dividir entre 100 para JSON (0,03% = 0.0003). No redondear durante el sorteo.
 - TOML por defecto: exposureSeconds=5 y spontaneousSeconds=5, independientes y configurables. Alimentación solo al completar consumo. Mantener escalonamiento, consulta localizada compartida, orden, exclusiones, plazas y pausas. Minería sigue integrada en el sorteo ambiental; ventana de 120 s intacta.
-- Mantener adquisición natural deshabilitada por defecto hasta validación final de Tonicah. Conservar multiplicadores globales, estacionales, densidad, profundidad, actividad, descanso y protección. No introducir escalado automático por intervalo sin aprobación.
+- Mantener adquisición natural deshabilitada por defecto según la configuración aprobada. Conservar multiplicadores globales, estacionales, densidad, profundidad, actividad, descanso y protección. No introducir escalado automático por intervalo sin aprobación.
 
 ### Espontánea
 
@@ -116,4 +118,4 @@ Ejecutar referencia si es posible, reutilizar pruebas y añadir cobertura determ
 - Estados de integraciones presentes/ausentes/desactivadas/error y no aplicabilidad estacional cuando sea comprobable; verificar visualmente en Minecraft.
 - Compatibilidad de configuración antigua y personalizada sin sobrescritura silenciosa.
 
-Compilar, ejecutar batería completa, verificar recuento y ejecución real de test, informar resultados y cobertura efectiva. Actualizar contagios.md, regresion.md, ROADMAP y PR #1. No escribir comentarios en código. No afirmar que riesgos de juego han sido validados solo por pruebas unitarias. Validación final en Minecraft por Tonicah antes de habilitar adquisición natural de fábrica o cerrar fase 01. Multijugador aplazado como se acordó.
+Compilar, ejecutar batería completa, verificar recuento y ejecución real de test, informar resultados y cobertura efectiva. Actualizar contagios.md, regresion.md, ROADMAP y PR #1. No escribir comentarios en código. No afirmar que riesgos de juego han sido validados solo por pruebas unitarias. Validación individual final completada; mantener adquisición natural deshabilitada de fábrica. Multijugador aplazado como se acordó.

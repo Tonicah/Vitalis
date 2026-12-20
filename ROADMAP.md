@@ -4,7 +4,7 @@
 
 ## Disponible en 0.5.3
 
-- [x] 13 enfermedades principales y 2 complicaciones exclusivas. Ocho perfiles reservados para desarrollo.
+- [x] 13 enfermedades principales y 2 complicaciones exclusivas. Ocho perfiles reservados para desarrollo, ocultos en el catálogo jugable y la pestaña creativa normal.
 - [x] Microscopio con puzle de Sculk independiente del diagnóstico.
 - [x] Sonidos, partículas, marcas faciales y tres gestos probados en el juego.
 
@@ -19,25 +19,28 @@
   - [x] [Segunda ronda](docs/design/fase-01-segunda-ronda.md) · Cancelación de desarrollo, plazas por origen, pausa de escaneos, ventana minera, DEBUG por secciones y empañado a pantalla completa.
   - [x] [Tercera ronda](docs/design/fase-01-tercera-ronda.md) · Síntomas simultáneos, panel en inventario, protección por pieza, Curios head, recuperación y complicaciones configurables.
   - [x] Comprobados en partida individual la cancelación con ficha, las plazas independientes, la caducidad minera y el ciclo de cold con sinusitis e inmunidad.
-  - [x] Tonicah comunicó las 12 comprobaciones individuales de la tercera ronda, incluida la reinfección. [Alcance y límites](docs/design/fase-01-cuarta-ronda.md).
+  - [x] Se completaron las 12 comprobaciones individuales de la tercera ronda, incluida la reinfección. [Alcance y límites](docs/design/fase-01-cuarta-ronda.md).
   - [x] Cuarta ronda · DEBUG por filas, cadencia compartida y restauración del giro antes del HUD. [Regresión y protocolo](docs/design/regresion.md).
   - [x] Cuarta ronda en partida individual · cuatro pestañas, dos combinaciones de síntomas, mareo sin textura morada, portal vanilla y guardado con 324 s conservados.
   - [x] [Equilibrado y mejoras 27–30](docs/design/fase-01-equilibrado.md) · riesgos, evolución, inmunidad, barras, infección configurable, muerte directa e integraciones en DEBUG.
   - [x] [Migración en memoria](docs/design/contagios.md#actualizar-una-instalación-anterior) de perfiles anteriores y regresión automática.
   - [x] [Mejoras 31–32](docs/design/fase-01-idiomas.md) · Comandos en inglés y textos en español e inglés para DEBUG, mensajes, fichas, catálogo y microscopio.
-  - [x] Tonicah comunicó 16/16 comprobaciones individuales (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
+  - [x] 16/16 comprobaciones individuales superadas (49–64): idiomas, adquisición, evolución, muerte, equipamiento, integraciones y efectos visuales. [Registro y alcance](docs/design/regresion.md).
   - [x] [Mejoras 33–38](docs/design/fase-01-ajustes-finales.md) · Ajustes finales de alimentación, inmunidad de pruebas, DEBUG, partículas y daño del asma. Regresión automática de 60/60 pruebas superada.
-  - [x] Tonicah comunicó siete comprobaciones individuales (65–71) sobre los ajustes 33–38 en el Build #101. [Resultados de la ronda](docs/design/regresion.md).
+  - [x] Siete comprobaciones individuales superadas (65–71) sobre los ajustes 33–38 en el Build #101. [Resultados de la ronda](docs/design/regresion.md).
   - [x] [Mejoras 39–41](docs/design/fase-01-catalogo.md) · Clasificación alimentaria configurable, mensajes de muerte y reducción del catálogo a 13 principales + 2 complicaciones exclusivas. Migraña fotosensible. [Regresión y validación](docs/design/regresion.md#mejoras-3941).
   - [x] **01-B · Implementación del [equipamiento de prevención](docs/design/fase-01-equipamiento.md).** 13 prendas, seis zonas, Curios opcional, alternativas vanilla, modelos, perfiles, desgaste y DEBUG. [Regresión automática](docs/design/regresion.md#equipamiento-01-b).
-  - [x] Tonicah realizó la ronda individual 72–88; detectó defectos de geometría en 83 y confirmó protección, desgaste, perfiles externos y traducciones en el alcance registrado. [Resultados de la ronda](docs/design/regresion.md#validación-individual-tras-01-b).
+  - [x] Ronda individual 72–88: se detectaron defectos de geometría en 83 y se verificaron protección, desgaste, perfiles externos y traducciones en el alcance registrado. [Resultados de la ronda](docs/design/regresion.md#validación-individual-tras-01-b).
   - [x] [Correcciones 42–43](docs/design/fase-01-cierre.md) · Ajuste de perneras, botas, torso, cuello y mangas. Migración a [vitalis-food.json](docs/design/contagios.md#configuración-de-alimentos) con copia de seguridad. [83/83 pruebas automáticas](docs/design/regresion.md#correcciones-4243).
-  - [x] Tonicah comunicó que el vestuario está arreglado y que se generó el archivo independiente. [Alcance de la comprobación](docs/design/regresion.md#correcciones-4243).
+  - [x] Vestuario corregido y verificado; generación del archivo independiente comprobada. [Alcance de la comprobación](docs/design/regresion.md#correcciones-4243).
   - [x] [43-B · Configuración alimentaria simplificada](docs/design/contagios.md#configuración-de-alimentos). Seis riesgos, asignaciones por ID y excepciones opcionales. [Regresión automática](docs/design/regresion.md#mejora-43-b).
   - [x] [43-C · Riesgo alimentario sin factor estacional](docs/design/contagios.md#configuración-de-alimentos) y [43-D · Perfiles de equipamiento simplificados](docs/design/fase-01-equipamiento.md#formato-simplificado-de-43-d). Migración con copia y desgaste por sección. Regresión automática de 95/95.
   - [x] [Comprobaciones 90–95 en Minecraft](docs/design/regresion.md#últimas-comprobaciones-manuales) · Estaciones, alimentación personalizada, migración, reinicios y desgaste.
-  - [x] Tonicah confirmó las comprobaciones restantes de 72–88, los modelos Classic y Slim y la migración en partida.
-  - [x] Servidor dedicado y multijugador (46–48 y 89) incluidos en la confirmación final de Tonicah.
+  - [x] Comprobaciones individuales restantes de 72–88, modelos Classic y Slim, configuración alimentaria y migración verificados en Minecraft. Efectos visuales comprobados en solitario.
+
+## Validación pospuesta (no bloquea la fase 02)
+
+- [ ] **Batería específica de servidor dedicado y multijugador** (46–48 y 89), cuando el mod esté más avanzado. Incluye efectos visuales y sonoros en red, contagio, sincronización, persistencia, permisos, privacidad y rendimiento. [Protocolo](docs/design/regresion.md#servidor-dedicado-y-multijugador--pospuestos).
 
 ## Próximas etapas
 

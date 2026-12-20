@@ -1,6 +1,8 @@
 # Fase 01 · Comandos e internacionalización (mejoras 31–32)
 
-Acordado con Tonicah el 17/12/2026. Partir de main integrado (PR #1 cerrado), en la rama vitalis/fase-01-idiomas. Leer AGENTS.md y ROADMAP.md. No iniciar fase 02 ni cambiar equilibrado, versión 0.5.3 o estado predeterminado de adquisición natural. No fusionar sin aprobación.
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
+Aprobado el 17/12/2026. Partir de main integrado (PR #1 cerrado), en la rama vitalis/fase-01-idiomas. Leer AGENTS.md y ROADMAP.md. No iniciar fase 02 ni cambiar equilibrado, versión 0.5.3 o estado predeterminado de adquisición natural. No fusionar sin aprobación.
 
 ## MEJORA-31 · Comandos en inglés
 
@@ -27,6 +29,6 @@ Centralizar textos visibles restantes mediante componentes traducibles y paráme
 
 ## Verificación y documentación
 
-Auditar únicamente código y pruebas relacionados. Ejecutar referencia y batería completa conforme a AGENTS.md, incluyendo build con Java 21 y :test efectivamente ejecutada. Añadir regresión determinista para árbol de comandos en inglés, argumentos/fases, validaciones y permisos cuando sea viable, paridad de claves y parámetros, resolución de nombres de enfermedades sin perder IDs y presentación DEBUG (separar lógica comprobable de renderizado). No debilitar las 48 pruebas existentes. Validación manual por Tonicah: probar ambos idiomas, casos/complicaciones/inmunidades/sorteos, cambio de idioma, barras, colores y las cuatro pestañas; comprobar comandos y sugerencias, y registrar límites de pruebas de multijugador. Mantener toda validación anterior pendiente.
+Auditar únicamente código y pruebas relacionados. Ejecutar referencia y batería completa conforme a AGENTS.md, incluyendo build con Java 21 y :test efectivamente ejecutada. Añadir regresión determinista para árbol de comandos en inglés, argumentos/fases, validaciones y permisos cuando sea viable, paridad de claves y parámetros, resolución de nombres de enfermedades sin perder IDs y presentación DEBUG (separar lógica comprobable de renderizado). No debilitar las 48 pruebas existentes. Protocolo de validación manual: probar ambos idiomas, casos/complicaciones/inmunidades/sorteos, cambio de idioma, barras, colores y las cuatro pestañas; comprobar comandos y sugerencias, y registrar límites de pruebas de multijugador. Validación individual cerrada posteriormente; las comprobaciones en multijugador permanecen pospuestas.
 
 Actualizar AGENTS.md con regla permanente de usar claves traducibles para textos visibles, mantener es_es y en_us sincronizados, no añadir idiomas sin aprobación y consultar recursos de traducción solo si el cambio los afecta. Actualizar ROADMAP, documentación técnica y ejemplos de README afectados por la nueva sintaxis, sin alterar su diseño ni incorporar cambios visuales de otra rama. Abrir un PR nuevo hacia main, no reutilizar el PR #1 cerrado. Informar cobertura real, fallos y pendientes manuales. No escribir comentarios en código ni entregar JAR salvo petición.

@@ -1,5 +1,7 @@
 # Fase 01 — Segunda ronda de pruebas
 
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
 Implementar estas correcciones en la rama vitalis/fase-01, PR #1. Leer AGENTS.md. No reimplementar funcionalidades anteriores que ya funcionen. No equilibrar probabilidades todavía.
 
 ## BUG-08 — Prioridad: cancelación de casos
@@ -23,4 +25,4 @@ Colores: azul para números y tiempos, verde para estado correcto/riesgo bajo/ne
 Separar límites configurables de casos generales y de origen alimentario (propuesta inicial 1 cada uno), permitiendo coexistencia; clasificar por vía real de adquisición, evitar duplicar una misma enfermedad y contar incubaciones para reservar plazas. Complicaciones secundarias independientes del límite. Al alcanzar el límite general suspender las evaluaciones de adquisición por proximidad, entorno, minería y aparición espontánea antes de cualquier búsqueda costosa; no generar registros repetitivos de omisión. Mantener registro minero acotado, evolución, complicaciones, síntomas, recuperación, inmunidad y capacidad de contagiar a otros jugadores. Evaluaciones alimentarias siguen habilitadas si hay plaza alimentaria; cuando se alcance ese límite suspender solo esa vía. Reanudar automáticamente cada vía al liberar plaza. DEBUG debe mostrar ambos contadores y estado activo/pausado, motivo y disponibilidad de próxima evaluación. No mostrar datos antiguos como actuales. Si la alimentación aún no está completa, preparar la separación sin desarrollar la fase de nutrición ni ampliar el alcance.
 
 ## Validación
-Priorizar BUG-08 para desbloquear pruebas manuales. Compilar y ejecutar únicamente pruebas automáticas existentes relevantes, sin auditorías generales ni baterías nuevas innecesarias. La validación en Minecraft corresponde a Tonicah. Actualizar documentación técnica y ROADMAP según estado real, no README salvo petición expresa. Sin comentarios en código nuevo/modificado. No fusionar PR #1 ni incrementar versión. Resumir cambios, compilación y pendientes.
+Priorizar BUG-08 para desbloquear pruebas manuales. Compilar y ejecutar únicamente pruebas automáticas existentes relevantes, sin auditorías generales ni baterías nuevas innecesarias. La validación manual se realiza en Minecraft. Actualizar documentación técnica y ROADMAP según estado real, no README salvo petición expresa. Sin comentarios en código nuevo/modificado. No fusionar PR #1 ni incrementar versión. Resumir cambios, compilación y pendientes.

@@ -1,6 +1,8 @@
 # Fase 01 · Ajustes finales (33–38)
 
-Especificación para Work a partir de las decisiones de Tonicah del 17/12/2026 y de las pruebas individuales 49–64. Implementadas en 0.5.3. [Resultados automáticos y validación en Minecraft](regresion.md#cierre-de-la-fase-01). La adquisición natural sigue desactivada de fábrica.
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
+Especificación de las decisiones aprobadas del 17/12/2026 y de las pruebas individuales 49–64. Implementadas en 0.5.3. [Resultados automáticos y validación en Minecraft](regresion.md#cierre-de-la-fase-01). La adquisición natural sigue desactivada de fábrica.
 
 - 33: cocinado, fruta y verdura 0%; pescado crudo 2%; carne cruda 4%; pollo 8%; ojo de araña 50%; carne podrida 80%. Aplicar a selectores y Farmer's Delight equivalentes. Migración en memoria de valores de fábrica de los perfiles anteriores; conservar personalizaciones y opción de exclusión.
 - 34: /vitalis testimmunity <player> <enabled>, permiso 2. Estado por jugador, desactivado inicialmente; indicador General. El NBT del jugador conserva el estado al desconectar y reaparecer hasta desactivarlo expresamente. Mantener elegibilidad, sorteos, probabilidades, equipo y desgaste previo; bloquear solamente el inicio del caso natural que habría ocurrido. No alterar historial de infección, recaídas, inmunidad ni comandos manuales. Un positivo bloqueado se distingue del negativo y del último contagio. No equivale a quitar inmunidades normales o plazas ocupadas.

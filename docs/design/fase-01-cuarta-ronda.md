@@ -1,10 +1,12 @@
 # Fase 01 — Cuarta ronda: legibilidad, síntomas y regresión
 
+> **Documento histórico de la fase 01.** Los requisitos y resultados corresponden a su ronda. Para el estado vigente (validación individual completada y multijugador pospuesto), consultar el [registro de cierre](regresion.md#cierre-de-la-fase-01).
+
 Trabajar en vitalis/fase-01, PR #1. Leer AGENTS.md. Base de referencia de la tercera ronda: 0c53d54. No modificar código fuera del alcance, no introducir nuevas dependencias obligatorias, no equilibrar todavía las probabilidades, duraciones ni grados, no incrementar versión ni fusionar con main.
 
 ## Estado de validación manual
 
-Tonicah ha completado las 12 comprobaciones previstas en solitario de la tercera ronda. Los resultados se registran como validación manual comunicada por Tonicah, no como pruebas automáticas ni certificación exhaustiva:
+Se completaron las 12 comprobaciones previstas en solitario de la tercera ronda. Los resultados se registran como validación manual, no como pruebas automáticas ni certificación exhaustiva:
 - BUG-09: DEBUG en chat, pausa e inventario, retirada/recogida y alternancia de activación.
 - BUG-10: el último sorteo se actualiza y el último contagio efectivo permanece después de cancelar y realizar nuevas evaluaciones. Las omisiones no borran el último sorteo real.
 - BUG-11/12/13: identificadores canónicos, cuenta atrás de protección e inmunidades específicas o ninguna.
@@ -13,9 +15,9 @@ Tonicah ha completado las 12 comprobaciones previstas en solitario de la tercera
 - MEJORA-16: equipo biológico y mascarilla combinados; riesgo 2,25% sin equipo, 0,05625% con conjunto y máscara básica; confirmación de 0,1125% con el conjunto sin máscara. Reparto acordado 80/50/50, total 95%. No se ha comprobado exhaustivamente la durabilidad de cada pieza nueva ni todas las combinaciones.
 - MEJORA-17: recuperación administrativa con inmunidad y protección. Caducidad de inmunidad mediante comando confirmada.
 - MEJORA-18: ranura head de Curios disponible sin configuración manual.
-- BUG-20: conjuntivitis general y gastroenteritis alimentaria coexistentes; se oyen aspiración nasal y arcadas. La conjuntivitis conserva únicamente SNIFF por decisión de Tonicah: no añadir sonido de roce ocular.
+- BUG-20: conjuntivitis general y gastroenteritis alimentaria coexistentes; se oyen aspiración nasal y arcadas. La conjuntivitis conserva únicamente SNIFF según el diseño aprobado: no añadir sonido de roce ocular.
 - MEJORA-21: complicación forzada de cold en fase aguda sin plaza adicional, identificada como administrativa; prueba de otitis confirmada. La sinusitis comparte sonidos con cold, por lo que la alternancia exacta no fue distinguible auditivamente.
-- Reinfección natural después de caducar la inmunidad: Tonicah comunica que ha terminado la prueba.
+- Reinfección natural después de caducar la inmunidad: prueba manual completada.
 
 Las pruebas de servidor dedicado y multijugador (46–48 de la primera batería) se aplazan explícitamente a una de las últimas etapas del desarrollo. No bloquear el inicio de la fase 02 por esas pruebas, pero conservarlas como pendientes, sin afirmar compatibilidad multijugador validada. Otras combinaciones de mods, perfiles no comprobados y condiciones especiales siguen pendientes según la especificación original.
 
@@ -34,7 +36,7 @@ Eliminar notación científica visible (1E+1%, 5E+1%, etc.) y decimales excesivo
 
 ## MEJORA-25 — Síntomas sonoros compartidos
 
-Actualmente se alternan los casos y complicaciones sin prioridad por gravedad, con temporizadores separados. Tonicah ha comprobado la coexistencia de síntomas distintos, pero cold y sinusitis comparten SNEEZE y SNIFF: su coincidencia no debe duplicar la cadencia del mismo síntoma. Mantener un único estado/cadencia efectiva por síntoma compartido mientras coincidan, y conservar los sonidos exclusivos (p. ej. COUGH de cold, RING/MUFFLE de otitis). No eliminar todos los sonidos comunes ni silenciar una complicación cuyo perfil sea un subconjunto del principal. No crear un segundo disparo del mismo síntoma por cada caso ni multiplicar la cadencia al agregar perfiles idénticos. Evitar repeticiones por cambio de fase o fin de un caso; respetar los intervalos 30–120 s, separación mínima global existente, privacidad, volumen, espectador, incubación y asintomáticos. Mantener alternancia/fairness de sonidos distintos, sin prioridad por gravedad y sin bloquear sonidos exclusivos. Si los perfiles son idénticos, compartir emisiones en lugar de exigir alternancia artificial. Reutilizar planificador existente y datos acotados; no realizar escaneos nuevos. No alterar otros perfiles sonoros ni frascos sin necesidad.
+Actualmente se alternan los casos y complicaciones sin prioridad por gravedad, con temporizadores separados. Se comprobó la coexistencia de síntomas distintos, pero cold y sinusitis comparten SNEEZE y SNIFF: su coincidencia no debe duplicar la cadencia del mismo síntoma. Mantener un único estado/cadencia efectiva por síntoma compartido mientras coincidan, y conservar los sonidos exclusivos (p. ej. COUGH de cold, RING/MUFFLE de otitis). No eliminar todos los sonidos comunes ni silenciar una complicación cuyo perfil sea un subconjunto del principal. No crear un segundo disparo del mismo síntoma por cada caso ni multiplicar la cadencia al agregar perfiles idénticos. Evitar repeticiones por cambio de fase o fin de un caso; respetar los intervalos 30–120 s, separación mínima global existente, privacidad, volumen, espectador, incubación y asintomáticos. Mantener alternancia/fairness de sonidos distintos, sin prioridad por gravedad y sin bloquear sonidos exclusivos. Si los perfiles son idénticos, compartir emisiones en lugar de exigir alternancia artificial. Reutilizar planificador existente y datos acotados; no realizar escaneos nuevos. No alterar otros perfiles sonoros ni frascos sin necesidad.
 
 ## MEJORA-26 — Mareo sin textura de portal
 
@@ -61,10 +63,10 @@ Crear un protocolo de regresión manual breve en docs/design/ que incluya instal
 
 ## Propuestas pendientes de confirmación, no implementar por defecto
 
-- MEJORA-22/23: comandos administrativos para seleccionar gravedad al infectar y avanzar a una fase concreta. Si Tonicah los aprueba, diseñarlos con permisos 2, validación de parámetros y reutilización de transiciones reales, sin otorgar ventajas a jugadores normales ni falsificar el registro de contagios. No confundir avance de pruebas con recuperación natural.
-- Multiplicador de complicación según gravedad: propuesta sin aprobación definitiva. No cambiar las probabilidades de complicación en esta ronda; abordar en el futuro equilibrado si Tonicah lo confirma.
+- MEJORA-22/23: comandos administrativos para seleccionar gravedad al infectar y avanzar a una fase concreta. Una vez aprobados, diseñarlos con permisos 2, validación de parámetros y reutilización de transiciones reales, sin otorgar ventajas a jugadores normales ni falsificar el registro de contagios. No confundir avance de pruebas con recuperación natural.
+- Multiplicador de complicación según gravedad: propuesta sin aprobación definitiva. No cambiar las probabilidades de complicación en esta ronda; abordar en el futuro equilibrado si se aprueba.
 - No añadir desenfoque real, texturas nuevas para conjuntivitis, medicamentos ni nutrición en esta ronda.
 
 ## Entrega
 
-Implementar únicamente MEJORA-24/25/26 y consolidación de regresión. Priorizar pruebas deterministas de lógica y cambios acotados. Actualizar documentación técnica, protocolo de pruebas, ROADMAP y PR #1 según resultados reales. README solo por petición expresa. No escribir comentarios en código nuevo/modificado. No fusionar, publicar ni incrementar 0.5.3. La validación visual y sonora corresponde a Tonicah; la batería multijugador se aplaza. El próximo trabajo tras comprobar esta ronda es el equilibrado de la fase 01, separado de las correcciones.
+Implementar únicamente MEJORA-24/25/26 y consolidación de regresión. Priorizar pruebas deterministas de lógica y cambios acotados. Actualizar documentación técnica, protocolo de pruebas, ROADMAP y PR #1 según resultados reales. README solo por petición expresa. No escribir comentarios en código nuevo/modificado. No fusionar, publicar ni incrementar 0.5.3. Realizar validación visual y sonora en Minecraft; la batería multijugador se aplaza. El próximo trabajo tras comprobar esta ronda es el equilibrado de la fase 01, separado de las correcciones.

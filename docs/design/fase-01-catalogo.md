@@ -1,10 +1,10 @@
 # Fase 01 · Compatibilidad, mensajes de muerte y catálogo (39–41)
 
-Acuerdos de Tonicah del 17/12/2026, posteriores a las comprobaciones individuales 65–71. **Implementado en el PR #2.** [Configuración alimentaria](contagios.md#clasificación-por-id) · [Migración de partidas](contagios.md#actualizar-una-instalación-anterior) · [Resultados y validación final](regresion.md#cierre-de-la-fase-01).
+Decisiones aprobadas del 17/12/2026, posteriores a las comprobaciones individuales 65–71. **Implementado en el PR #2.** [Configuración alimentaria](contagios.md#clasificación-por-id) · [Migración de partidas](contagios.md#actualizar-una-instalación-anterior) · [Resultados y validación final](regresion.md#cierre-de-la-fase-01).
 
 ## 39 · Compatibilidad alimentaria universal y configurable
 
-Reutilizar `config/vitalis-acquisition.json` y los selectores por ID y etiqueta que ya existen: no duplicar el motor de riesgos. Incorporar una clasificación explícita personalizable por ID de objeto, aplicable a cualquier mod sin dependencias obligatorias. Permitir que los creadores de modpacks añadan alimentos desconocidos o sobrescriban los conocidos, asignándoles una categoría. Los siguientes nombres son los identificadores admitidos para la configuración:
+En la mejora 39 se reutilizó `config/vitalis-acquisition.json` (la fuente alimentaria definitiva desde 43 es `config/vitalis-food.json`) y los selectores por ID y etiqueta que ya existían: no duplicar el motor de riesgos. Incorporar una clasificación explícita personalizable por ID de objeto, aplicable a cualquier mod sin dependencias obligatorias. Permitir que los creadores de modpacks añadan alimentos desconocidos o sobrescriban los conocidos, asignándoles una categoría. Los siguientes nombres son los identificadores admitidos para la configuración:
 
 | Categoría | Riesgo base |
 | --- | ---: |
@@ -15,13 +15,13 @@ Reutilizar `config/vitalis-acquisition.json` y los selectores por ID y etiqueta 
 | `contaminated_food` | 50 % |
 | `rotten_food` | 80 % |
 
-Prioridad: clasificación o regla explícita personalizada > reglas específicas integradas por ID > etiquetas de Vitalis ampliables con datapacks > etiquetas comunes de NeoForge > alimento no clasificado (0 %). Resolver una sola regla; no sumar riesgos por pertenecer a varias etiquetas. Conservar probabilidades y reglas personalizadas anteriores, las excepciones de Farmer's Delight y los modificadores estacionales. Validar IDs, categorías y coexistencia con selectores anteriores; un ID configurado no convierte un objeto en comestible. Usar, por ejemplo, `otro_mod:venison` como `raw_meat` sin exigir que el mod esté instalado.
+Prioridad: clasificación o regla explícita personalizada > reglas específicas integradas por ID > etiquetas de Vitalis ampliables con datapacks > etiquetas comunes de NeoForge > alimento no clasificado (0 %). Resolver una sola regla; no sumar riesgos por pertenecer a varias etiquetas. Conservar probabilidades y reglas personalizadas anteriores, las excepciones de Farmer's Delight y, en la revisión histórica de 39, los modificadores estacionales. Desde 43-C, el consumo es independiente de la estación. Validar IDs, categorías y coexistencia con selectores anteriores; un ID configurado no convierte un objeto en comestible. Usar, por ejemplo, `otro_mod:venison` como `raw_meat` sin exigir que el mod esté instalado.
 
 La evaluación sigue realizándose al finalizar el consumo, sin nuevos escaneos periódicos. DEBUG debe distinguir la procedencia de la regla (configuración personalizada, etiqueta propia/común, regla integrada, integración Farmer's Delight o sin clasificar). Los alimentos con riesgo cero siguen sin sorteo ni alteración del último sorteo válido. Si se muestra la clasificación de un alimento sin riesgo, hacerlo sin fabricar un sorteo.
 
 ## 40 · Mensajes de muerte por enfermedad
 
-Sustituir el mensaje genérico de daño mágico por uno que identifique la enfermedad que realmente provocó la muerte, con textos traducibles en español e inglés (p. ej. «Tonicah ha fallecido a causa de una neumonía»). Mensajes coherentes con el diagnóstico o complicación real, sin variantes aleatorias inconexas ni referencias a enfermedades que el caso no incluye. Reutilizar la atribución de muerte existente; no atribuir muertes externas ni modificar el comportamiento de otros daños, el límite no letal del asma, las inmunidades, los casos coexistentes o la protección al reaparecer.
+Sustituir el mensaje genérico de daño mágico por uno que identifique la enfermedad que realmente provocó la muerte, con textos traducibles en español e inglés (p. ej. «El jugador ha fallecido a causa de una neumonía»). Mensajes coherentes con el diagnóstico o complicación real, sin variantes aleatorias inconexas ni referencias a enfermedades que el caso no incluye. Reutilizar la atribución de muerte existente; no atribuir muertes externas ni modificar el comportamiento de otros daños, el límite no letal del asma, las inmunidades, los casos coexistentes o la protección al reaparecer.
 
 ## 41 · Catálogo de enfermedades
 
@@ -71,7 +71,7 @@ Retirar los registros de enfermedad, efectos, frascos, recetas, reglas de adquis
 | Herpes zóster | `shingles` | 02 · Tratamientos e historial de varicela |
 | Enfermedad de Ménière | `meniere` | Reevaluar frente a la otitis |
 
-No participar en adquisición natural, recaídas nuevas, catálogo jugable ni pestaña creativa normal. Conservar registros, código, frascos y recursos para desarrollo y compatibilidad. Separar explícitamente el acceso de pruebas del catálogo jugable; no implica que deban volver todas obligatoriamente.
+No participar en adquisición natural ni recaídas nuevas; los perfiles reservados no se muestran en el catálogo jugable ni en la pestaña creativa normal. Se conservan las referencias históricas en documentación y los recursos de desarrollo. Conservar registros, código, frascos y recursos para desarrollo y compatibilidad. Separar explícitamente el acceso de pruebas del catálogo jugable; no implica que deban volver todas obligatoriamente.
 
 ### Migraña y sensibilidad a la luz
 
