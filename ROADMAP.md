@@ -48,6 +48,7 @@
 - [ ] **03 · Diagnóstico.** Conectar las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñar la primera intervención interactiva.
 - [ ] **05 · Create.** Explorar una centrifugadora mecánica para el laboratorio.
+  - **Minería automatizada (pospuesta desde la fase 01).** Evaluar el riesgo respiratorio por actividad de maquinaria minera cercana al jugador, incluida la de Create, sin escaneos periódicos de bloques ni sobrecarga del servidor. Diseñar y validar la compatibilidad en esta fase.
 - [ ] **06 · Alimentación variada.** Dar a cada alimento ventajas propias y premiar la combinación de distintos nutrientes.
   - **Compatibilidad opcional con Farmer's Delight y complementos.** Clasificar ingredientes y platos preparados mediante perfiles nutricionales configurables; validar sus etiquetas y excepciones.
   - **Escáner nutricional.** Mostrar con barras los niveles del jugador y el aporte de cada comida en proteínas, carbohidratos, lípidos, fibra, vitaminas y minerales.
