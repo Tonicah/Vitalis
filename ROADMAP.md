@@ -44,6 +44,8 @@
 
 ## Próximas etapas
 
+- [ ] **01.1 · Refinamiento de efectos visuales en primera persona.** [Diseño acordado](docs/design/fase-01-1-efectos.md). Revisamos las 13 enfermedades y 2 complicaciones; limitamos las nuevas animaciones corporales en primera persona a gestos de mano a la cara. Implementación y validación pendientes, antes de la fase 02.
+
 - [ ] **02 · Medicamentos, tratamientos y vacunas.** Asociaremos cada remedio con su efecto. Diseñaremos recetas, vacunación y protección artificial.
 - [ ] **03 · Diagnóstico.** Conectaremos las muestras y el puzle del microscopio con la ficha clínica.
 - [ ] **04 · Cirugías.** Diseñaremos la primera intervención interactiva.
@@ -59,5 +61,5 @@
 
 - Mantenemos los tubos y los botes como activadores de casos de prueba. Su tamaño es estético.
 - Limitamos las marcas a la cara. Nos convencieron las de varicela. Mantenemos sin cambios las de anemia, gastroenteritis y Sculk, que percibimos como sutiles.
-- Hemos aprobado únicamente los gestos de tos, temblores y dolor abdominal.
+- Conservamos los gestos existentes en tercera persona. Para las nuevas animaciones corporales en primera persona aplicaremos exclusivamente el criterio de mano a la cara definido en la fase 01.1.
 - Mantenemos el inicio de los sonidos a los 3 segundos si hay síntomas, con pausas aleatorias de 30 a 120 segundos y acúfenos privados.
