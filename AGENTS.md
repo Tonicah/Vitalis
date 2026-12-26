@@ -22,3 +22,10 @@
 - Evita las auditorías completas del repositorio salvo que la tarea o un fallo detectado las justifiquen. No releas documentación irrelevante ni repitas lecturas de archivos que no hayan cambiado y cuyo contenido ya esté disponible.
 - Limita la salida de compilación y pruebas a errores, advertencias relevantes, resultados y recuentos. Consulta registros detallados solo cuando sean necesarios para diagnosticar un problema.
 - Mantén las pruebas automáticas de regresión y los criterios de aceptación anteriores. Reduce el trabajo redundante, no las comprobaciones necesarias ni la calidad del código.
+
+## Pruebas visuales inmediatas
+
+- Para cada nueva animación o efecto visual, sonoro o de cámara, incorporamos comandos de desarrollo que permitan reproducirlo inmediatamente, de forma individual, sin contraer la enfermedad ni esperar sorteos, incubación o intervalos naturales.
+- Agrupamos estos comandos en una sección de pruebas de Vitalis, con autocompletado, identificadores descriptivos y selección de grado cuando corresponda. Reutilizamos la lógica real del efecto, respetando sus tiempos configurados; permitimos detener y limpiar la prueba para repetirla sin residuos.
+- Restringimos los comandos a administradores o al entorno de desarrollo. Las pruebas aisladas no alteran contagios, progresión ni salud de forma persistente; cualquier prueba de daño o muerte requiere una acción explícita diferenciada.
+- Documentamos los comandos y sus pasos de comprobación manual al implementar cada bloque. No sustituimos las pruebas automáticas ni las comprobaciones de evolución natural.
