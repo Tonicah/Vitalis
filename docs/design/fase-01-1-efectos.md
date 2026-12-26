@@ -10,7 +10,7 @@ Las únicas animaciones corporales nuevas en primera persona serán gestos de ll
 
 | Afección | Diseño |
 |---|---|
-| Asma | Revisada previamente; conservar su perfil diferenciado de crisis respiratoria y visión de túnel. Detalles previos no recuperados íntegramente en esta sesión. |
+| Asma | Conservar el perfil de crisis respiratoria y visión de túnel. Durante la crisis, mostrar las burbujas de oxígeno del HUD de Minecraft, con agotamiento gradual dependiente del grado; al agotarse, comenzar daño progresivo. Véase el diseño específico de asma. |
 | Bronquitis aguda | Sacudidas claras hacia abajo al toser, recuperación y posible segundo golpe; desenfoque 2–3 s y mano a la cara. Sin túnel ni taquicardia nuevos. |
 | Varicela | Mantener efectos actuales. Ajuste de equilibrio separado: objetivo de contagio acumulado del 80 % tras 1–2 min de proximidad entre jugadores sin protección ni inmunidad. |
 | Resfriado común | Sacudida brusca y cierre breve de ojos al estornudar; gesto de mano a la cara en tos y estornudo. Sin desenfoque prolongado. |
@@ -27,6 +27,15 @@ Las únicas animaciones corporales nuevas en primera persona serán gestos de ll
 | Otitis media | Mareos, inclinación lateral y desenfoque 6–8 s según gravedad; silenciar el ambiente en el oído afectado dejando únicamente el acúfeno, con audición normal en el otro. Sin gesto de mano al oído. |
 
 Conjuntivitis, COVID-19 y gripe española siguen eliminadas. No reactivar perfiles reservados.
+
+## Asma: crisis respiratoria e inhalador
+
+- Al comenzar una crisis, mostrar el indicador de oxígeno con las burbujas habituales de Minecraft, incluso fuera del agua.
+- Las burbujas disminuyen progresivamente, nunca de forma instantánea. La velocidad de agotamiento aumenta con el grado de la enfermedad (I a V).
+- Mientras quede oxígeno, el indicador sirve de aviso y margen de reacción. Al agotarse, comienza la pérdida gradual de vida por falta de aire.
+- El inhalador interrumpe la crisis y detiene el daño asociado. Su implementación como medicamento corresponde a la fase 02.
+- Pendiente de concretar: tiempos por grado, frecuencia y cantidad de daño, recuperación del oxígeno y coexistencia con la respiración bajo el agua. No fijamos valores todavía.
+- Validar que la crisis y el daño cesan correctamente y que la fase 1.1 no depende de un medicamento aún no implementado.
 
 ## Pendiente de implementación y validación
 
