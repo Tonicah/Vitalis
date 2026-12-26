@@ -37,6 +37,17 @@ Conjuntivitis, COVID-19 y gripe española siguen eliminadas. No reactivar perfil
 - Pendiente de concretar: tiempos por grado, frecuencia y cantidad de daño, recuperación del oxígeno y coexistencia con la respiración bajo el agua. No fijamos valores todavía.
 - Validar que la crisis y el daño cesan correctamente y que la fase 1.1 no depende de un medicamento aún no implementado.
 
+## Configuración de tiempos y efectos
+
+Expondremos en la configuración los tiempos de las nuevas animaciones y efectos de la fase 1.1 para permitir su ajuste manual sin recompilar el mod. Los valores acordados en el catálogo servirán de referencia inicial.
+
+- Duración de gestos de mano a la cara y efectos de cámara, desenfoque, oscurecimiento, náuseas, escalofríos y desvanecimiento, según corresponda a cada afección.
+- Duración, intervalo entre episodios y recuperación de los efectos nuevos cuando sean aplicables.
+- Asma: tiempo de agotamiento del oxígeno configurable independientemente para cada grado I–V, manteniendo por defecto una reducción progresivamente más rápida con la gravedad.
+- Transformaciones de Sculk y End: tiempos de progresión de las etapas cuando correspondan.
+
+Propuesta técnica pendiente de concretar: expresar tiempos en segundos, validar valores y conservar valores predeterminados; decidir estructura y nombre del archivo durante la implementación. No modificar configuraciones ni código en esta revisión documental.
+
 ## Pendiente de implementación y validación
 
 - [ ] Concretar parámetros no cerrados, etapas de corrupción, frecuencia y recuperación de episodios, compatibilidad de renderizado y mezcla estéreo.
