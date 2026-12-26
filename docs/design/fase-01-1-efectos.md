@@ -31,10 +31,11 @@ Conjuntivitis, COVID-19 y gripe española siguen eliminadas. No reactivar perfil
 ## Asma: crisis respiratoria e inhalador
 
 - Al comenzar una crisis, mostrar el indicador de oxígeno con las burbujas habituales de Minecraft, incluso fuera del agua.
-- Las burbujas disminuyen progresivamente, nunca de forma instantánea. La velocidad de agotamiento aumenta con el grado de la enfermedad (I a V).
+- Las burbujas disminuyen progresivamente, nunca de forma instantánea. Solo aparecen en grados III, IV y V; los grados I y II conservan síntomas respiratorios sin pérdida de oxígeno.
 - Mientras quede oxígeno, el indicador sirve de aviso y margen de reacción. Al agotarse, comienza la pérdida gradual de vida por falta de aire.
 - El inhalador interrumpe la crisis y detiene el daño asociado. Su implementación como medicamento corresponde a la fase 02.
-- Pendiente de concretar: tiempos por grado, frecuencia y cantidad de daño, recuperación del oxígeno y coexistencia con la respiración bajo el agua. No fijamos valores todavía.
+- Valores iniciales aprobados y configurables: crisis de 5, 10, 25, 30 y 35 segundos en grados I a V respectivamente. Agotamiento del oxígeno en grados III, IV y V tras 20, 15 y 10 segundos respectivamente. Daño tras agotamiento: un corazón (2 puntos de salud) cada 2 segundos. Intervalo entre crisis: 120–240 segundos. Recuperación del oxígeno entre crisis.
+- Pendiente de validar el equilibrio en juego, la coexistencia con la respiración bajo el agua y el comportamiento antes de disponer del inhalador.
 - Validar que la crisis y el daño cesan correctamente y que la fase 1.1 no depende de un medicamento aún no implementado.
 
 ## Configuración de tiempos y efectos
@@ -43,7 +44,7 @@ Expondremos en la configuración los tiempos de las nuevas animaciones y efectos
 
 - Duración de gestos de mano a la cara y efectos de cámara, desenfoque, oscurecimiento, náuseas, escalofríos y desvanecimiento, según corresponda a cada afección.
 - Duración, intervalo entre episodios y recuperación de los efectos nuevos cuando sean aplicables.
-- Asma: tiempo de agotamiento del oxígeno configurable independientemente para cada grado I–V, manteniendo por defecto una reducción progresivamente más rápida con la gravedad.
+- Asma: tiempo de agotamiento del oxígeno configurable independientemente para cada grado III–V, manteniendo por defecto una reducción progresivamente más rápida con la gravedad.
 - Transformaciones de Sculk y End: tiempos de progresión de las etapas cuando correspondan.
 
 Decisión aprobada: integrar los parámetros en la configuración existente, sin crear otro archivo. Organizar por enfermedad, con nombres descriptivos y estructura común; expresar tiempos en segundos y probabilidades en porcentajes de 0 a 100. Documentar cada parámetro y su valor predeterminado, indicando cuándo se evalúa cada probabilidad. Validar rangos y conservar valores predeterminados. Adaptar la estructura técnica al formato existente durante la implementación. No modificar configuraciones ni código en esta revisión documental.
@@ -52,6 +53,7 @@ Decisión aprobada: integrar los parámetros en la configuración existente, sin
 
 - [ ] Concretar parámetros no cerrados, etapas de corrupción, frecuencia y recuperación de episodios, compatibilidad de renderizado y mezcla estéreo.
 - [ ] Implementar efectos y gestos compartidos, configuración del vómito y ajuste de contagio de varicela.
+- [ ] Incorporar comandos de reproducción inmediata de efectos según [AGENTS.md](../../AGENTS.md#pruebas-visuales-inmediatas).
 - [ ] Validar en Minecraft primera y tercera persona, objetos equipados, gravedad, recuperación, sonido por canal y protección de construcciones; revisar regresiones y sincronización multijugador.
 - [ ] Actualizar documentación de juego y estado de la fase tras comprobar resultados.
 
