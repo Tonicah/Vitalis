@@ -46,7 +46,7 @@ Expondremos en la configuración los tiempos de las nuevas animaciones y efectos
 - Asma: tiempo de agotamiento del oxígeno configurable independientemente para cada grado I–V, manteniendo por defecto una reducción progresivamente más rápida con la gravedad.
 - Transformaciones de Sculk y End: tiempos de progresión de las etapas cuando correspondan.
 
-Propuesta técnica pendiente de concretar: expresar tiempos en segundos, validar valores y conservar valores predeterminados; decidir estructura y nombre del archivo durante la implementación. No modificar configuraciones ni código en esta revisión documental.
+Decisión aprobada: integrar los parámetros en la configuración existente, sin crear otro archivo. Organizar por enfermedad, con nombres descriptivos y estructura común; expresar tiempos en segundos y probabilidades en porcentajes de 0 a 100. Documentar cada parámetro y su valor predeterminado, indicando cuándo se evalúa cada probabilidad. Validar rangos y conservar valores predeterminados. Adaptar la estructura técnica al formato existente durante la implementación. No modificar configuraciones ni código en esta revisión documental.
 
 ## Pendiente de implementación y validación
 
