@@ -1,0 +1,38 @@
+# Fase 1.1 · Refinamiento de efectos visuales en primera persona
+
+Diseño acordado el 26/12/2026. Implementación y validación pendientes. Complementamos la fase 01 antes de abordar medicamentos, tratamientos y vacunas (02). Reforzamos la percepción de los síntomas existentes para incentivar el tratamiento, sin convertir las molestias en una experiencia injugable. No implementamos medicamentos en esta fase.
+
+## Criterio transversal de animación
+
+Las únicas animaciones corporales nuevas en primera persona serán gestos de llevar la mano secundaria a la cara (tos, estornudo y puente de la nariz). No animaremos manos hacia abdomen u oído, temblores de manos/brazos ni rigidez animada de brazos. Conservamos los gestos existentes en tercera persona y los efectos de cámara, pantalla, sonido y transformación visual acordados. Reutilizamos el gesto de tos en tercera persona para estornudos; sincronizamos sonido, gesto y cámara sin desequipar objetos. Resolver posteriormente la compatibilidad con objetos en mano secundaria, incluido el escudo.
+
+## Catálogo
+
+| Afección | Diseño |
+|---|---|
+| Asma | Revisada previamente; conservar su perfil diferenciado de crisis respiratoria y visión de túnel. Detalles previos no recuperados íntegramente en esta sesión. |
+| Bronquitis aguda | Sacudidas claras hacia abajo al toser, recuperación y posible segundo golpe; desenfoque 2–3 s y mano a la cara. Sin túnel ni taquicardia nuevos. |
+| Varicela | Mantener efectos actuales. Ajuste de equilibrio separado: objetivo de contagio acumulado del 80 % tras 1–2 min de proximidad entre jugadores sin protección ni inmunidad. |
+| Resfriado común | Sacudida brusca y cierre breve de ojos al estornudar; gesto de mano a la cara en tos y estornudo. Sin desenfoque prolongado. |
+| Gripe | Escalofríos de 5–8 s, temblor de cámara y desenfoque intermitente; gesto de tos. |
+| Neumonía | Visión de túnel progresiva y recuperación lenta, desenfoque y gesto de tos. |
+| Gastroenteritis | Náuseas de 8–10 s con balanceo y desenfoque; arcadas con inclinación hacia abajo. Vómito estilizado con sacudidas de cámara y partículas discretas; en tercera persona encorvarse y bajar la cabeza. Opción de configuración para desactivar la representación del vómito en ambas vistas, conservando náuseas y arcadas. Sin gesto abdominal nuevo en primera persona. |
+| Migraña | Deslumbramiento intenso según iluminación, alivio en oscuridad y desenfoque pulsátil 6–10 s. En episodios graves, dos variantes: oscurecimiento de media pantalla o manchas en el lado derecho. Sin nueva enfermedad de cefalea en racimos ni sacudidas. |
+| Malaria | Ataques de 10–15 s con temblor intenso de cámara, desenfoque intermitente y oscurecimiento progresivo en casos graves; recuperación parcial entre episodios. |
+| Peste bubónica | Deterioro visual persistente, pérdida de enfoque y debilidad. Desvanecimiento solo en grado V: cámara inestable, caída y negro con recuperación gradual; en tercera persona tambaleo, desplome y breve permanencia en suelo. |
+| Fiebre del pantano | Escalofríos de 5–8 s y desenfoque creciente con gravedad. Sin túnel ni desmayo. No añadir temblor de manos; concretar si se requiere temblor de cámara al implementar. |
+| Corrupción de Sculk | Transformación corporal por etapas, vetas azuladas y pulsos visuales; pérdida gradual de visión en etapas avanzadas y rastro de bloques Sculk únicamente sobre bloques convertibles, evitando dañar construcciones. Muerte al 100 % de corrupción. |
+| Cristalización del End | Formaciones cristalinas violetas progresivas en manos y brazos como cambio visual, no animación de rigidez; visión turbia y fragmentos como cristal agrietado en etapas avanzadas. |
+| Sinusitis | Desenfoque 4–6 s, mano secundaria al puente de la nariz y gesto de estornudo. Sin pérdida de visión nueva. |
+| Otitis media | Mareos, inclinación lateral y desenfoque 6–8 s según gravedad; silenciar el ambiente en el oído afectado dejando únicamente el acúfeno, con audición normal en el otro. Sin gesto de mano al oído. |
+
+Conjuntivitis, COVID-19 y gripe española siguen eliminadas. No reactivar perfiles reservados.
+
+## Pendiente de implementación y validación
+
+- [ ] Concretar parámetros no cerrados, etapas de corrupción, frecuencia y recuperación de episodios, compatibilidad de renderizado y mezcla estéreo.
+- [ ] Implementar efectos y gestos compartidos, configuración del vómito y ajuste de contagio de varicela.
+- [ ] Validar en Minecraft primera y tercera persona, objetos equipados, gravedad, recuperación, sonido por canal y protección de construcciones; revisar regresiones y sincronización multijugador.
+- [ ] Actualizar documentación de juego y estado de la fase tras comprobar resultados.
+
+No se ha modificado código ni versión. La fase 02 permanece pendiente.
